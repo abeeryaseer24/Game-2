@@ -33,6 +33,8 @@ export interface Storylet {
   cooldownDays?: number;
   once?: boolean;
   queuedOnly?: boolean;
+  /** Fires only in extreme states (regime change, collapse). Excluded from reachability tests; still reported when dead. */
+  rare?: boolean;
   interrupt?: boolean;
   expiresInDays?: number;
   defaultChoice?: number;

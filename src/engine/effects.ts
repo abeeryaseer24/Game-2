@@ -5,6 +5,7 @@ import { addFact } from './facts';
 import { log } from './log';
 import { clamp, remember } from './memory';
 import { scheduleItem } from './queue';
+import { setRegime } from './regime';
 import { renderTemplate } from './templates';
 import type { Rng } from './rng';
 import type { Effect, GameState, Stats } from './types';
@@ -84,6 +85,14 @@ function applyEffect(s: GameState, e: Effect, ctx: EffectCtx): void {
       c.status = e.to;
       if (e.to !== 'active') c.post = null;
     }
+    return;
+  }
+  if ('base' in e) {
+    s.powerBases[e.base] = clamp(0, 100, s.powerBases[e.base] + e.delta);
+    return;
+  }
+  if ('regime' in e) {
+    setRegime(s, e.regime);
     return;
   }
   if ('log' in e) {

@@ -42,5 +42,6 @@ export function checkCondition(s: GameState, c: Condition | undefined, cast: Cas
     return f !== undefined && f.public === c.eq;
   }
   if ('role' in c) return c.role.includes(s.meta.role);
+  if ('regime' in c) return c.regime.includes(s.regime.type);
   return false;
 }

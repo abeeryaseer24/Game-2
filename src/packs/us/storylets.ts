@@ -357,6 +357,144 @@ export const US_STORYLETS: Storylet[] = [
   },
 
   {
+    id: 'army-ultimatum',
+    rare: true,
+    countries: ['*'],
+    roles: ['head'],
+    cooldownDays: 90,
+    when: (s) => s.regime.type !== 'democracy' && s.powerBases.army < 60,
+    cast: { general: { from: sel.kind('officer'), weight: (c) => c.traits.integrity } },
+    title: '{general.name} asks to see you alone',
+    text:
+      '{general.name} ({general.title}) does not sit down. The army, you are told, will not be used against its own people. The sentence is delivered politely, and it is not a request.',
+    choices: [
+      {
+        label: 'Lift the emergency',
+        effects: [
+          { regime: 'democracy' },
+          { stat: 'leadershipSecurity', delta: -10 },
+          { base: 'army', delta: 10 },
+          { memory: 'complimented', who: '@general', about: '$player' },
+        ],
+        outcome: 'You end the emergency that evening. {general.name} salutes on the way out.',
+      },
+      {
+        label: 'Retire {general.name} tonight',
+        cost: { pc: 10 },
+        effects: [
+          { status: '@general', to: 'retired' },
+          { base: 'army', delta: -12 },
+          { memory: 'betrayed', who: '@general', about: '$player' },
+          {
+            fact: {
+              subjectId: '$player',
+              kind: 'purge',
+              summary: 'the overnight removal of {general.name}',
+              severity: 0.6,
+              evidence: 0.7,
+              knownBy: ['@general'],
+              implicates: ['$player'],
+            },
+          },
+        ],
+        outcome: 'A car collects {general.name} at midnight. The new chairman is younger and more grateful.',
+      },
+      {
+        label: 'Promise it will be over within the month',
+        effects: [
+          { memory: 'favour', who: '@general', about: '$player', scale: 0.5 },
+          { schedule: { inDays: [30, 30], when: { regime: ['emergency', 'dictatorship'] }, effects: [{ memory: 'promiseBroken', who: '@general', about: '$player' }] } },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: 'officers-sound-you-out',
+    rare: true,
+    countries: ['*'],
+    roles: ['opposition', 'minorOpposition', 'extraParliamentary'],
+    cooldownDays: 120,
+    when: (s) => s.regime.type !== 'democracy' || s.stats.stability < 40,
+    cast: { officer: { from: sel.kind('officer'), where: (c) => c.traits.ambition > 0.6 } },
+    title: 'A message from {officer.name}',
+    text:
+      'It comes through a cousin of a driver of a friend. {officer.name} ({officer.title}) would like you to know that, should the streets fill, certain units might find themselves unable to receive orders.',
+    choices: [
+      {
+        label: 'Send word back: you understand',
+        effects: [
+          { base: 'army', delta: 10 },
+          { memory: 'favour', who: '@officer', about: '$player' },
+          {
+            fact: {
+              subjectId: '$player',
+              kind: 'sedition',
+              summary: 'your understanding with {officer.name}',
+              severity: 0.85,
+              evidence: 0.4,
+              knownBy: ['@officer'],
+              implicates: ['$player', '@officer'],
+            },
+          },
+        ],
+        outcome: 'Nothing is written. Everything is understood.',
+      },
+      {
+        label: 'Ignore it',
+        effects: [],
+      },
+      {
+        label: 'Report the approach to the government',
+        effects: [
+          { status: '@officer', to: 'detained' },
+          { stat: 'approval', delta: 2 },
+          { base: 'army', delta: -8 },
+        ],
+        outcome: '{officer.name} is arrested at a checkpoint. Some officers will remember who reported it.',
+      },
+    ],
+  },
+
+  {
+    id: 'tycoon-funds-street',
+    rare: true,
+    countries: ['*'],
+    roles: ['opposition', 'minorOpposition', 'extraParliamentary'],
+    cooldownDays: 120,
+    when: (s) => s.powerBases.street >= 30,
+    cast: { tycoon: { from: sel.kind('tycoon'), where: (c, s) => opinion(s, c.id, s.meta.playerId) > 0 } },
+    title: '{tycoon.name} offers to pay for the movement',
+    text:
+      'Buses, sound systems, lawyers for the arrested, food for the camps. {tycoon.name} will pay for all of it, through intermediaries, and asks only to be remembered when the time comes.',
+    choices: [
+      {
+        label: 'Take the money',
+        effects: [
+          { base: 'street', delta: 8 },
+          { memory: 'favour', who: '@tycoon', about: '$player' },
+          {
+            fact: {
+              subjectId: '$player',
+              kind: 'funding',
+              summary: "{tycoon.name}'s money behind the protests",
+              severity: 0.6,
+              evidence: 0.5,
+              knownBy: ['@tycoon'],
+              implicates: ['$player', '@tycoon'],
+            },
+          },
+        ],
+        outcome: 'The buses arrive on Monday. Nobody asks who paid for them, yet.',
+      },
+      {
+        label: 'Refuse: the movement must stay clean',
+        effects: [{ memory: 'insulted', who: '@tycoon', about: '$player', scale: 0.5 }, { stat: 'approval', delta: 1 }],
+      },
+    ],
+  },
+
+  {
     id: 'quiet-week',
     countries: ['*'],
     roles: '*',

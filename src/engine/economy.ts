@@ -49,12 +49,11 @@ export function tickOpinionMonthly(s: GameState, r: Rng): void {
   const player = s.characters[s.meta.playerId];
   const ownFactions = Object.values(s.factions).filter((f) => f.partyId === player?.partyId);
   const mood = ownFactions.length ? ownFactions.reduce((a, f) => a + f.mood * f.strength, 0) / ownFactions.length : 0;
-  const target =
-    50 +
-    4 * (e.gdpGrowth - e.trendGrowth) -
-    3 * (e.inflation - e.targetInflation) -
-    2.5 * (e.unemployment - e.naturalUnemployment) +
-    mood * 5;
+  const economy =
+    4 * (e.gdpGrowth - e.trendGrowth) - 3 * (e.inflation - e.targetInflation) - 2.5 * (e.unemployment - e.naturalUnemployment);
+  // In government you own the economy; in opposition the government's failures are your gain.
+  const governing = s.meta.role === 'head' || s.meta.role === 'juniorPartner';
+  const target = (governing ? 50 + economy : 42 - 0.5 * economy) + mood * 5;
   addStat(s, 'approval', 0.25 * (target - s.stats.approval) + r.normal(0, 1));
   const crackdowns = typeof s.flags.openCrackdowns === 'number' ? s.flags.openCrackdowns : 0;
   addStat(s, 'stability', 0.2 * (55 + s.stats.approval * 0.2 - 10 * crackdowns - s.stats.stability));

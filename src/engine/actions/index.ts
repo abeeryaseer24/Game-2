@@ -2,6 +2,7 @@ import { registerBusinessActions } from './business';
 import { registerCovertActions } from './covert';
 import { registerMediaActions } from './media';
 import { registerPeopleActions } from './people';
+import { registerRegimeActions } from './regime';
 import { allActions } from './registry';
 
 let registered = false;
@@ -16,6 +17,7 @@ export function ensureActions(): void {
   registerCovertActions();
   registerMediaActions();
   registerBusinessActions();
+  registerRegimeActions();
   registered = true;
 }
 

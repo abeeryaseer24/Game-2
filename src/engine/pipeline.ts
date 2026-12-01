@@ -12,6 +12,7 @@ import { pruneMemory } from './memory';
 import { getPack } from './pack';
 import { fireQueue } from './queue';
 import { rng, type Rng } from './rng';
+import { partyRulesSuspended, termLimitsApply, tickRegimeMonthly } from './regime';
 import { tickScandals } from './scandals';
 import { expirePending, rollStorylets, type Storylet } from './storylets';
 import { dayToIso, daysBetween, isFirstOfMonth, isMonday } from './time';
@@ -30,9 +31,9 @@ export interface Interrupt {
 const STOPPING: ReadonlySet<Interrupt['kind']> = new Set(['decision', 'scandal', 'ended']);
 
 export function checkEnd(s: GameState): string | null {
-  if (s.stats.leadershipSecurity <= 0) return 'removedByParty';
+  if (s.stats.leadershipSecurity <= 0 && !partyRulesSuspended(s)) return 'removedByParty';
   const pack = getPack(s.meta.countryId);
-  if (s.meta.role === 'head' && pack.termCapDays !== null) {
+  if (s.meta.role === 'head' && pack.termCapDays !== null && termLimitsApply(s)) {
     if (daysBetween(pack.presentDay.termStart, s.meta.date) >= pack.termCapDays) return 'termLimit';
   }
   return null;
@@ -57,6 +58,8 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
     tickEconomyMonthly(s, r);
     tickOpinionMonthly(s, r);
     tickBusinessMonthly(s, r);
+    const fell = tickRegimeMonthly(s, r);
+    if (fell) s.meta.ended = { reason: fell, day: s.meta.day };
     tickLeadershipMonthly(s);
     for (const c of Object.values(s.characters)) pruneMemory(c, s.meta.day);
     reviewGoals(s);
@@ -80,7 +83,7 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
     if (!pendingBefore.has(p.id) && p.interrupt) interrupts.push({ kind: 'decision', refId: p.id, text: p.title });
   }
 
-  const ended = checkEnd(s);
+  const ended = s.meta.ended?.reason ?? checkEnd(s);
   if (ended) {
     s.meta.ended = { reason: ended, day: s.meta.day };
     log(s, 'ended', `The run ends: ${ended}.`, { tags: ['ended', ended] });

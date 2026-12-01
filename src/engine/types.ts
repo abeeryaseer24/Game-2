@@ -237,7 +237,8 @@ export type Condition =
   | { alive: Ref }
   | { opinion: { from: Ref; about: Ref }; lt?: number; gt?: number }
   | { factPublic: Ref; eq: boolean }
-  | { role: Role[] };
+  | { role: Role[] }
+  | { regime: RegimeType[] };
 
 export type Effect =
   | { stat: keyof Stats; delta: number }
@@ -248,6 +249,8 @@ export type Effect =
   | { policy: PolicySpec }
   | { faction: string; mood?: number; strength?: number }
   | { status: Ref; to: CharacterStatus }
+  | { base: keyof PowerBases; delta: number }
+  | { regime: RegimeType }
   | { log: string; tags?: string[] };
 
 export interface PendingDecision {

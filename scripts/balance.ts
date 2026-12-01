@@ -32,7 +32,29 @@ function paramsFor(s: GameState, id: string, r: Rng): PlayerAction['params'] | n
   const pickId = (xs: { id: string }[]) => (xs.length ? r.pick(xs).id : null);
   switch (id) {
     case 'speech':
+    case 'declareEmergency':
+    case 'purgeCourts':
+    case 'suspendElections':
+    case 'proclaimRule':
+    case 'organiseRally':
+    case 'buildNetwork':
+    case 'courtOfficers':
+    case 'generalStrike':
+    case 'launchUprising':
       return {};
+    case 'shutOutlet': {
+      const open = Object.values(s.outlets).filter((o) => !o.banned);
+      return open.length ? { outletId: r.pick(open).id } : null;
+    }
+    case 'courtTycoon': {
+      const t = pickId(others(s).filter((c) => c.kind === 'tycoon'));
+      return t ? { targetId: t } : null;
+    }
+    case 'regulate':
+    case 'nationalise': {
+      const cos = Object.values(s.companies).filter((c) => c.status === 'private');
+      return cos.length && r.chance(0.3) ? { companyId: r.pick(cos).id } : null;
+    }
     case 'praise':
     case 'rebuke': {
       const t = pickId(party);
