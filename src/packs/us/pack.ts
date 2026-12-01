@@ -6,8 +6,9 @@
 import type { CountryPack, PersonSeed } from '../../engine/pack';
 import { US_CRISIS_STORYLETS, US_HAZARDS, US_WORLD_STORYLETS } from './crises';
 import { US_BUDGET, US_FINANCE_STORYLETS, US_LAW_STORYLETS } from './finance';
-import { US_BILLS, US_ORDERS } from './legislation';
+import { SPORTS_BETTING, US_BILLS, US_ORDERS } from './legislation';
 import { US_NAMES } from './names';
+import { US_HQ, US_LOBBY, US_MORE_COMPANIES, US_SOCIETY_PEOPLE, US_SOCIETY_STORYLETS } from './society';
 import { US_NATIONS } from './world';
 import { senateClassUp, US_UNITS } from './states';
 import { US_STORYLETS } from './storylets';
@@ -47,6 +48,7 @@ export const US_PACK: CountryPack = {
     { id: 'shout', name: 'Shout', lean: 0.3, reach: 0.8, relation: 0 },
   ],
   companies: [
+    ...US_MORE_COMPANIES,
     { id: 'co-halcyon', name: 'Halcyon Motors', sector: 'tech', ownerId: 'ty-varn', value: 900, lean: 0.3, outletIds: [] },
     { id: 'co-apex', name: 'Apex Orbital', sector: 'defence', ownerId: 'ty-varn', value: 350, lean: 0.3, outletIds: [] },
     { id: 'co-shout', name: 'Shout Inc.', sector: 'media', ownerId: 'ty-varn', value: 40, lean: 0.4, outletIds: ['shout'] },
@@ -182,6 +184,8 @@ export const US_PACK: CountryPack = {
     { id: 'judge-castellane', nickname: 'the Great Dissenter', age: 81, name: 'Miriam Castellane', kind: 'judge', ideology: -0.5, title: 'Associate Justice', traits: { integrity: 0.85, temper: 0.6 },
       bio: 'Writes the dissents law students memorise. Eighty-one, and not retiring, whatever anyone suggests.' },
 
+    ...US_SOCIETY_PEOPLE,
+
     { id: 'activist-1', name: 'Dana Ruiz-Holt', kind: 'activist', title: 'Organiser, Fair Wages Coalition' },
   ],
   benchPerFaction: 3,
@@ -255,7 +259,7 @@ export const US_PACK: CountryPack = {
   inauguration: '01-20',
   senateClassUp,
   hazards: US_HAZARDS,
-  bills: US_BILLS,
+  bills: [...US_BILLS, SPORTS_BETTING].map((b) => ({ ...b, ...(US_LOBBY[b.id] ? { lobby: US_LOBBY[b.id] } : {}) })),
   agencies: [
     { id: 'doj', name: 'Department of Justice', post: 'Attorney General', independence: 0.55 },
     { id: 'fbi', name: 'Federal Bureau of Investigation', post: 'Director, Federal Bureau of Investigation', independence: 0.8 },
@@ -275,5 +279,8 @@ export const US_PACK: CountryPack = {
   orders: US_ORDERS,
   congress: { lowerChamber: 'house', filibusterChamber: 'senate', cloture: 60 },
   fiscal: { yearStart: '10-01', firstDeadline: '2027-01-30', blockingChamber: 'senate', blockingSeats: 41, majorityChamber: 'house' },
-  storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS, ...US_LAW_STORYLETS],
+  storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS, ...US_LAW_STORYLETS, ...US_SOCIETY_STORYLETS],
 };
+
+// Headquarters for the original companies.
+for (const c of US_PACK.companies) if (!c.hqState && US_HQ[c.id]) c.hqState = US_HQ[c.id];

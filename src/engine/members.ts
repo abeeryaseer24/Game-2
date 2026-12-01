@@ -177,3 +177,23 @@ export function replaceMember(m: Member, party: string, partyIdeology: number, n
   m.donors = [];
   m.characterId = null;
 }
+
+/** Each member takes money from one to three funders close to their politics, preferring home-state companies. */
+export function assignDonors(s: GameState, r: Rng): void {
+  const funders: { id: string; lean: number; state: string | null }[] = [
+    ...Object.values(s.companies).map((c) => ({ id: c.id, lean: c.lean, state: c.hqState ?? null })),
+    ...Object.values(s.campaign.groups)
+      .filter((g) => g.kind === 'interest' || g.kind === 'superPac')
+      .map((g) => ({ id: g.id, lean: g.lean, state: null })),
+  ];
+  if (funders.length === 0) return;
+  for (const m of s.legislature.members) {
+    const n = r.int(1, 3);
+    const picked = new Set<string>();
+    for (let i = 0; i < n; i++) {
+      const f = r.weighted(funders, (x) => (picked.has(x.id) ? 0 : (x.state === m.state ? 3 : 1) / (0.15 + Math.abs(x.lean - m.ideology))));
+      if (f) picked.add(f.id);
+    }
+    m.donors = [...picked];
+  }
+}

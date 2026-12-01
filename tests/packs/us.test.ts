@@ -12,6 +12,7 @@ const REAL = [
   'buttigieg', 'hegseth', 'whitmer', 'shapiro', 'scalise', 'mccarthy', 'graham', 'manchin', 'sinema', 'fetterman',
   'musk', 'huang', 'bezos', 'zuckerberg', 'murdoch', 'altman', 'thiel', 'koch', 'soros', 'rogan', 'carlson', 'maddow',
   'kimmel', 'colbert', 'fallon', 'swift', 'roberts', 'sotomayor', 'kavanaugh', 'carter', 'reagan', 'osteen', 'fain',
+  'brady', 'kelce', 'mahomes', 'lebron', 'mcgregor', 'biles', 'pulisic', 'rapinoe', 'goodell', 'mickelson', 'dimon', 'bourla', 'powell',
 ];
 
 describe('US pack', () => {

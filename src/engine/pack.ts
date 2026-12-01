@@ -96,6 +96,8 @@ export interface BillDef {
   /** 1–5: how much history will remember it. */
   significance: number;
   effects: Effect[];
+  /** Companies or groups that want it (+1) or fight it (−1); their members vote accordingly. */
+  lobby?: Record<string, number>;
 }
 
 export interface OrderDef {

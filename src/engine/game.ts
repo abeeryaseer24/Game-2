@@ -5,7 +5,7 @@
 import { ensureActions, performAction, type PlayerAction } from './actions';
 import { reviewGoals } from './ai';
 import { initCampaign, twoParties } from './elections';
-import { generateMembers, seatNotables } from './members';
+import { assignDonors, generateMembers, seatNotables } from './members';
 import { linkHeads } from './agencies';
 import { applyNameOverrides } from './names';
 import { getPack, type CountryPack, type PersonSeed } from './pack';
@@ -172,6 +172,7 @@ export function createGame(opts: NewGameOptions): GameState {
     Object.values(s.characters).filter((c) => c.kind === 'legislator' || /Senate|House Minority|Senator/.test(c.post ?? c.title)),
   );
   s.campaign = initCampaign(s, pack);
+  assignDonors(s, r);
   linkHeads(s);
   if (s.meta.role === 'head') s.meta.termStart = pack.presentDay.termStart;
   // Every party leader holds the office their party's position gives them.

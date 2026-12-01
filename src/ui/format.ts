@@ -65,6 +65,7 @@ export const KIND_LABEL: Record<Character['kind'], string> = {
   tycoon: 'Tycoons',
   officer: 'Military',
   personality: 'Media and culture',
+  athlete: 'Sport',
   judge: 'The Court',
   foreignLeader: 'Foreign leaders',
 };

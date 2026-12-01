@@ -54,6 +54,7 @@ export type CharacterKind =
   | 'officer'
   | 'personality'
   | 'judge'
+  | 'athlete'
   | 'foreignLeader';
 
 export type CharacterStatus = 'active' | 'detained' | 'exiled' | 'dead' | 'retired';
@@ -144,7 +145,7 @@ export interface Outlet {
   banned: boolean;
 }
 
-export type Sector = 'tech' | 'chips' | 'ai' | 'energy' | 'finance' | 'media' | 'defence' | 'retail' | 'crypto';
+export type Sector = 'tech' | 'chips' | 'ai' | 'energy' | 'finance' | 'media' | 'defence' | 'retail' | 'crypto' | 'pharma' | 'autos' | 'airlines' | 'agriculture' | 'telecom' | 'sports' | 'prisons';
 
 export interface Company {
   id: string;
@@ -156,6 +157,8 @@ export interface Company {
   lean: number;
   status: 'private' | 'nationalised';
   outletIds: string[];
+  /** Headquarters state, where closures and layoffs land. */
+  hqState?: string;
 }
 
 /** Each base's disposition toward the player, 0–100. */
@@ -463,6 +466,7 @@ export type Effect =
   | { endCrisis: Ref; outcome: 'handled' | 'botched' | 'ended' }
   | { group: string; relation: number }
   | { budget: string; delta: number }
+  | { funds: number }
   | { review: string }
   | { counsel: 'independent' | 'loyal' | 'fire' }
   | { justice: 'ideologue' | 'moderate' | 'loyalist' }

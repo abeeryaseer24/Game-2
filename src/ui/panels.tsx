@@ -4,7 +4,7 @@ import { choiceCost, findStorylet, getPack, PC_FLOOR, renderTemplate, type Chara
 import { KIND_LABEL, MEMORY_LABEL, money, shortDate, STAGE_LABEL, STAGES } from './format';
 import { useDesk } from './store';
 
-const SHOW_KINDS: Character['kind'][] = ['minister', 'partyFigure', 'legislator', 'officer', 'official', 'judge', 'tycoon', 'personality', 'journalist', 'donor', 'activist'];
+const SHOW_KINDS: Character['kind'][] = ['minister', 'partyFigure', 'legislator', 'officer', 'official', 'judge', 'tycoon', 'personality', 'athlete', 'journalist', 'donor', 'activist'];
 
 export function Wire({ g }: { g: GameState }) {
   const entries = g.history.slice(-60).reverse();

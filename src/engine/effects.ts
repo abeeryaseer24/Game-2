@@ -152,6 +152,12 @@ function applyEffect(s: GameState, e: Effect, ctx: EffectCtx): void {
     nominateJustice(s, e.justice, ctx.r);
     return;
   }
+  if ('funds' in e) {
+    const p = s.meta.playerPartyId;
+    s.campaign.funds[p] = (s.campaign.funds[p] ?? 0) + e.funds;
+    s.campaign.raised[p] = (s.campaign.raised[p] ?? 0) + e.funds;
+    return;
+  }
   if ('budget' in e) {
     changeLine(s, e.budget, e.delta);
     return;

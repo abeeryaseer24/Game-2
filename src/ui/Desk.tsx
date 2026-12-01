@@ -13,10 +13,11 @@ import { CardIndex, CrisisBoard, Docket, Files, Slip, Telex, Wire } from './pane
 import { PhoneRoom } from './PhoneRoom';
 import { PressRoom } from './PressRoom';
 import { SituationRoom } from './SituationRoom';
+import { SocietyRoom } from './SocietyRoom';
 import { TreasuryRoom } from './TreasuryRoom';
 import { useDesk } from './store';
 
-export type Room = 'desk' | 'cabinet' | 'congress' | 'treasury' | 'agencies' | 'press' | 'phone' | 'situation' | 'campaign';
+export type Room = 'desk' | 'cabinet' | 'congress' | 'treasury' | 'agencies' | 'society' | 'press' | 'phone' | 'situation' | 'campaign';
 
 const ROOMS: { id: Room; label: string }[] = [
   { id: 'desk', label: 'Desk' },
@@ -24,6 +25,7 @@ const ROOMS: { id: Room; label: string }[] = [
   { id: 'congress', label: 'Congress' },
   { id: 'treasury', label: 'Treasury' },
   { id: 'agencies', label: 'Agencies' },
+  { id: 'society', label: 'Society' },
   { id: 'press', label: 'Press' },
   { id: 'phone', label: 'Phone' },
   { id: 'situation', label: 'Situation' },
@@ -125,6 +127,8 @@ export function Desk() {
               <Dossier g={g} />
               <ActionTray g={g} />
             </>
+          ) : room === 'society' ? (
+            <SocietyRoom g={g} />
           ) : room === 'agencies' ? (
             <AgenciesRoom g={g} />
           ) : room === 'treasury' ? (

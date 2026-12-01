@@ -67,3 +67,8 @@ export const US_ORDERS: OrderDef[] = [
   { id: 'eo-drill', title: 'Unleash American energy', summary: 'Reopens federal land and waters to drilling.', ideology: 0.5, significance: 1,
     effects: [{ memory: 'favour', who: 'ty-kroft', about: '$player' }, { group: 'grp-climate', relation: -0.2 }] },
 ];
+
+export const SPORTS_BETTING: BillDef = {
+  id: 'sports-betting', title: 'Sports Wagering Integrity Act', summary: 'Legalises and taxes sports betting nationwide.', ideology: 0.15, significance: 2,
+  effects: [{ budget: 'otherRevenue', delta: 12 }, { memory: 'favour', who: 'ty-hollister', about: '$player' }, { group: 'grp-faith', relation: -0.1 }],
+};

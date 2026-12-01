@@ -492,3 +492,10 @@ table.ledger { width: 100%; border-collapse: collapse; font: .86rem var(--type);
 .justice { display: grid; grid-template-columns: 1fr 100px 60px; gap: 10px; align-items: center; padding: 4px 0; border-bottom: 1px dotted #c9bfa6; }
 .justice .lean { width: 100px; margin: 0; }
 .justice small { font: .74rem var(--sans); color: var(--muted); text-align: right; }
+
+/* Society */
+.room-society { display: grid; gap: 22px; }
+.room-society td { font-size: .84rem; }
+.room-society tr.gone td { color: var(--muted); }
+.rcard.athlete { border-top-color: #b27a1e; }
+.nick-line { font: italic .82rem var(--serif); color: var(--stamp); margin: -4px 0 8px; }
