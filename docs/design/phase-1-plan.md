@@ -279,7 +279,9 @@ tests/            mirrors src (engine/*.test.ts, packs/us.test.ts, persist/saves
 - [ ] Fail → implement → pass; run `npm run balance -- --runs 100 --days 730` and record the output in the commit message body.
 - [ ] Commit `Add headless balance runner`.
 
-### Task 12: Debug console mockup (for approval, not built)
+### Task 17: Debug console mockup (for approval, not built)
+
+_(Was Task 12; moved after the addendum tasks.)_
 
 **Files:** create `docs/design/mockups/debug-console.html` (self-contained, static, fake data)
 
@@ -287,6 +289,15 @@ The phase-1 spec asks for "a plain debug UI to poke it", and the hard rule is th
 
 - [ ] Write the mockup, open it in the browser pane, screenshot it, check it against the anti-goal list (§2).
 - [ ] Commit `Add debug console mockup`, push, and present it to the author. Building the console waits for approval.
+
+### Tasks 13–16: Addendum 1 (money, regimes, names)
+
+Spec: `docs/design/addendum-1-power-money-names.md`. All numbers live there.
+
+- **Task 13, state additions and save v2.** Add `companies`, `powerBases` and `regime` to `GameState`, add `bio` to `Character`, add `tycoon` to `CharacterKind`, and add the `influence` goal. `SAVE_VERSION = 2` with migration `1 → 2` filling defaults. Test: a v1 save loads with democracy defaults.
+- **Task 14, business.** `src/engine/business.ts` (`tickBusinessMonthly`), `src/engine/actions/business.ts` (`courtTycoon`, `regulate`, `nationalise`), plus US tycoon analogues and companies in the pack. Tests: a warm tycoon donates; a hostile owner's outlet drags approval; nationalising makes every other tycoon feel threatened; elites follow tycoon opinion.
+- **Task 15, regimes.** `src/engine/regime.ts` (`tickRegimeMonthly`: base drift, coups, revolutions; `resolveUprising`), `src/engine/actions/regime.ts` (the head path and the opposition path). End reasons `deposed | overthrown | crushed | exiled`; dictatorship disables `removedByParty` and `termLimit`. Tests: each step's preconditions are refused cleanly; `proclaimRule` reaches dictatorship; a dictatorship with army 10 is eventually deposed; a successful uprising makes the player head; a failed one ends the run; storylets for the officers, the army ultimatum and a tycoon offering to fund the street lint clean.
+- **Task 16, name file.** `applyNameOverrides(state, map)`: unknown ids are reported, not thrown; names only. `createGame` accepts `nameOverrides`. Test: overrides rename characters, companies, outlets and parties, and leave ids and logic untouched.
 
 ---
 
