@@ -4,7 +4,7 @@
  */
 import type { CharacterKind } from '../types';
 
-export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle';
+export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money';
 
 export interface ParamSpec {
   key: string;
@@ -20,7 +20,7 @@ export interface ParamSpec {
   ownOpen?: boolean;
 }
 
-export type ActionGroup = 'people' | 'media' | 'money' | 'covert' | 'street' | 'state';
+export type ActionGroup = 'people' | 'media' | 'money' | 'covert' | 'street' | 'state' | 'campaign';
 
 export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec[] }> = {
   praise: { group: 'people', params: [{ key: 'targetId', kind: 'character', label: 'Who' }] },
@@ -65,4 +65,16 @@ export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec
   purgeCourts: { group: 'state', params: [] },
   suspendElections: { group: 'state', params: [] },
   proclaimRule: { group: 'state', params: [] },
+  runAds: {
+    group: 'campaign',
+    params: [
+      { key: 'unitId', kind: 'unit', label: 'Where' },
+      { key: 'amount', kind: 'money', label: 'How much ($M)' },
+    ],
+  },
+  holdRally: { group: 'campaign', params: [{ key: 'unitId', kind: 'unit', label: 'Where' }] },
+  openOffice: { group: 'campaign', params: [{ key: 'unitId', kind: 'unit', label: 'Where' }] },
+  fundraiser: { group: 'campaign', params: [] },
+  courtGroup: { group: 'campaign', params: [{ key: 'groupId', kind: 'group', label: 'Which group' }] },
+  autoCampaign: { group: 'campaign', params: [{ key: 'amount', kind: 'money', label: 'How much ($M)' }] },
 };

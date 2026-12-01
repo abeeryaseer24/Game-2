@@ -3,7 +3,7 @@
  * themselves and are looked up by GameState.meta.countryId.
  */
 import type { Storylet } from './storylets';
-import type { Chamber, Character, Company, Economy, Faction, Outlet, Party, PowerBases, Stats, Traits } from './types';
+import type { Chamber, Character, Company, Economy, ElectoralUnit, Faction, FundingGroup, Outlet, Party, PowerBases, Stats, Traits } from './types';
 
 export interface PersonSeed {
   id: string;
@@ -15,6 +15,7 @@ export interface PersonSeed {
   outletId?: string | null;
   post?: string | null;
   bio?: string;
+  nickname?: string;
   traits?: Partial<Traits>;
   ideology?: number;
   /** Party leaders: the player takes the chosen party's leader slot. */
@@ -44,6 +45,15 @@ export interface CountryPack {
   presentDay: { accurateTo: string; verified: boolean; governingPartyId: string; termStart: string };
   offices: { head: string; opposition: string; minorOpposition: string };
   names: { first: string[]; last: string[] };
+  units: ElectoralUnit[];
+  groups: Omit<FundingGroup, 'relation' | 'backing'>[];
+  /** Every general election in the run, in order. */
+  electionCalendar: { date: string; kind: 'presidential' | 'midterm' }[];
+  /** Primary contests as month-day with the share of delegates each awards. */
+  primaryCalendar: { monthDay: string; label: string; share: number }[];
+  /** Month-day power changes hands after a presidential election. */
+  inauguration: string;
+  senateClassUp: (year: number) => 1 | 2 | 3;
   storylets: Storylet[];
 }
 

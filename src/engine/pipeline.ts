@@ -4,6 +4,8 @@
  */
 import { checkPromises } from './actions/people';
 import { tickBusinessMonthly } from './business';
+import { runElectionDay } from './electionDay';
+import { daysToElection, publishPoll, tickCampaignMonthly } from './elections';
 import { aiDaily, reviewGoals, tickLeadershipMonthly } from './ai';
 import { tickEconomyMonthly, tickOpinionMonthly } from './economy';
 import { rollLeaks } from './facts';
@@ -23,18 +25,18 @@ export const SPAN_DAYS = { day: 1, week: 7, month: 30 } as const;
 export type Span = keyof typeof SPAN_DAYS;
 
 export interface Interrupt {
-  kind: 'decision' | 'scandal' | 'ended' | 'monthlyReport';
+  kind: 'decision' | 'scandal' | 'election' | 'ended' | 'monthlyReport';
   refId: string | null;
   text: string;
 }
 
-const STOPPING: ReadonlySet<Interrupt['kind']> = new Set(['decision', 'scandal', 'ended']);
+const STOPPING: ReadonlySet<Interrupt['kind']> = new Set(['decision', 'scandal', 'election', 'ended']);
 
 export function checkEnd(s: GameState): string | null {
   if (s.stats.leadershipSecurity <= 0 && !partyRulesSuspended(s)) return 'removedByParty';
   const pack = getPack(s.meta.countryId);
-  if (s.meta.role === 'head' && pack.termCapDays !== null && termLimitsApply(s)) {
-    if (daysBetween(pack.presentDay.termStart, s.meta.date) >= pack.termCapDays) return 'termLimit';
+  if (s.meta.role === 'head' && pack.termCapDays !== null && termLimitsApply(s) && s.meta.termStart) {
+    if (daysBetween(s.meta.termStart, s.meta.date) >= pack.termCapDays) return 'termLimit';
   }
   return null;
 }
@@ -58,6 +60,7 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
     tickEconomyMonthly(s, r);
     tickOpinionMonthly(s, r);
     tickBusinessMonthly(s, r);
+    tickCampaignMonthly(s, r);
     const fell = tickRegimeMonthly(s, r);
     if (fell) s.meta.ended = { reason: fell, day: s.meta.day };
     tickLeadershipMonthly(s);
@@ -65,6 +68,10 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
     reviewGoals(s);
     interrupts.push({ kind: 'monthlyReport', refId: null, text: `Monthly figures for ${s.meta.date.slice(0, 7)}.` });
   }
+
+  if (isMonday(s.meta.date) && daysToElection(s) < 400) publishPoll(s, r);
+  const electionEnd = runElectionDay(s, r, interrupts);
+  if (electionEnd && !s.meta.ended) s.meta.ended = { reason: electionEnd, day: s.meta.day };
 
   checkPromises(s);
   aiDaily(s, r);

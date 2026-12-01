@@ -4,6 +4,7 @@
  */
 import { ensureActions, performAction, type PlayerAction } from './actions';
 import { reviewGoals } from './ai';
+import { initCampaign } from './elections';
 import { applyNameOverrides } from './names';
 import { getPack, type CountryPack, type PersonSeed } from './pack';
 import { AP_PER_WEEK, newEntries } from './pipeline';
@@ -83,6 +84,7 @@ function makeCharacter(seed: PersonSeed, pack: CountryPack, r: Rng, name: () => 
     status: 'active',
     post: seed.post ?? null,
     bio: seed.bio ?? '',
+    nickname: seed.nickname ?? '',
     goal: { kind: 'loyal', target: null },
     memory: [],
   };
@@ -122,6 +124,7 @@ export function createGame(opts: NewGameOptions): GameState {
       role: 'opposition',
       playerId: leaderSeed.id,
       playerPartyId: opts.partyId,
+      termStart: null,
       ended: null,
     },
     stats: { ...pack.stats, ap: AP_PER_WEEK },
@@ -134,6 +137,7 @@ export function createGame(opts: NewGameOptions): GameState {
     companies: Object.fromEntries(pack.companies.map((c) => [c.id, { ...c, outletIds: [...c.outletIds], status: 'private' as const }])),
     powerBases: { ...pack.powerBases },
     regime: defaultRegime(0, pack.institutions.pressFreedom, pack.institutions.judicialIndependence),
+    campaign: undefined as unknown as GameState['campaign'],
     facts: {},
     scandals: {},
     pending: [],
@@ -145,6 +149,8 @@ export function createGame(opts: NewGameOptions): GameState {
   };
 
   s.meta.role = deriveRole(s);
+  s.campaign = initCampaign(s, pack);
+  if (s.meta.role === 'head') s.meta.termStart = pack.presentDay.termStart;
   // Every party leader holds the office their party's position gives them.
   for (const p of pack.people.filter((x) => x.leaderOf)) {
     const c = s.characters[p.id]!;

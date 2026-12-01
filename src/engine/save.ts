@@ -2,10 +2,12 @@
  * Versioned save format. A save is a JSON envelope around GameState;
  * migrations upgrade older envelopes one version at a time.
  */
+import { initCampaign } from './elections';
+import { getPack, hasPack } from './pack';
 import { defaultRegime, DEFAULT_POWER_BASES } from './regime';
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const SAVE_FORMAT = 'mandate-save';
 
 export interface SaveEnvelope {
@@ -35,6 +37,13 @@ export const MIGRATIONS: Record<number, Migration> = {
     st.regime ??= defaultRegime(st.meta?.day ?? 0);
     for (const o of Object.values(st.outlets ?? {}) as Record<string, unknown>[]) o.banned ??= false;
     for (const c of Object.values(st.characters ?? {}) as Record<string, unknown>[]) c.bio ??= '';
+  },
+  // v3 added the campaign, the player's term start and press nicknames.
+  2: (env) => {
+    const st = env.state as Record<string, any>;
+    for (const c of Object.values(st.characters ?? {}) as Record<string, unknown>[]) c.nickname ??= '';
+    st.meta.termStart ??= st.meta.role === 'head' && hasPack(st.meta.countryId) ? getPack(st.meta.countryId).presentDay.termStart : null;
+    if (!st.campaign && hasPack(st.meta.countryId)) st.campaign = initCampaign(st as GameState, getPack(st.meta.countryId));
   },
 };
 

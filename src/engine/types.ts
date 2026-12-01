@@ -76,6 +76,8 @@ export interface Character {
   post: string | null;
   /** One line of in-world background, shown on the dossier. */
   bio: string;
+  /** What the papers call them. */
+  nickname: string;
   goal: Goal;
   memory: MemoryEntry[];
 }
@@ -145,6 +147,103 @@ export interface Regime {
   pressFreedom: number;
   judicialIndependence: number;
   electionsSuspended: boolean;
+}
+
+/** Static pack data: one unit that awards electoral votes. */
+export interface ElectoralUnit {
+  id: string;
+  name: string;
+  state: string;
+  ev: number;
+  /** Partisan lean in points, positive = the first (right) party. */
+  lean: number;
+  /** Votes cast, millions. Districts carry 0 here (their voters count in the statewide unit). */
+  votes: number;
+  close: number;
+  x: number;
+  y: number;
+  senateClasses: (1 | 2 | 3)[];
+  districtTurnout?: number;
+}
+
+export type GroupKind = 'committee' | 'superPac' | 'interest' | 'stateNetwork';
+
+export interface FundingGroup {
+  id: string;
+  name: string;
+  kind: GroupKind;
+  /** −1 left … +1 right */
+  lean: number;
+  issue: string;
+  /** $M a month in an ordinary month; election years multiply it. */
+  capacity: number;
+  /** −1 … 1, toward the player */
+  relation: number;
+  tycoonId: string | null;
+  stateId: string | null;
+  /** Party this group backs this cycle, once it decides. */
+  backing: string | null;
+}
+
+export interface UnitEffort {
+  ads: Record<string, number>;
+  offices: Record<string, number>;
+  rallies: Record<string, number>;
+}
+
+export interface Primary {
+  partyId: string;
+  candidates: string[];
+  delegates: Record<string, number>;
+  /** Contest dates with the share of all delegates awarded that day. */
+  schedule: { date: string; label: string; share: number }[];
+  next: number;
+  winner: string | null;
+}
+
+export interface Poll {
+  date: string;
+  pollster: string;
+  /** Two-party share for each party, national. */
+  national: Record<string, number>;
+  states: Record<string, Record<string, number>>;
+}
+
+export interface UnitResult {
+  share: Record<string, number>;
+  winner: string;
+  /** Hour (Eastern) the race is called on election night. */
+  calledAt: number;
+}
+
+export interface ElectionResult {
+  date: string;
+  kind: 'presidential' | 'midterm';
+  nominees: Record<string, string>;
+  winner: string | null;
+  ev: Record<string, number>;
+  popular: Record<string, number>;
+  units: Record<string, UnitResult>;
+  houseBefore: Record<string, number>;
+  houseAfter: Record<string, number>;
+  senateBefore: Record<string, number>;
+  senateAfter: Record<string, number>;
+}
+
+export interface Campaign {
+  /** $M in each party's war chest. */
+  funds: Record<string, number>;
+  raised: Record<string, number>;
+  spent: Record<string, number>;
+  groups: Record<string, FundingGroup>;
+  effort: Record<string, UnitEffort>;
+  nominees: Record<string, string>;
+  primary: Primary | null;
+  polls: Poll[];
+  results: ElectionResult[];
+  nextElection: { date: string; kind: 'presidential' | 'midterm' };
+  /** Senate holder by "STATE:class". */
+  senate: Record<string, string>;
 }
 
 export interface Fact {
@@ -305,6 +404,8 @@ export interface Meta {
   role: Role;
   playerId: string;
   playerPartyId: string;
+  /** When the player's current term as head of government began, if they hold it. */
+  termStart: string | null;
   ended: null | { reason: string; day: number };
 }
 
@@ -320,6 +421,7 @@ export interface GameState {
   companies: Record<string, Company>;
   powerBases: PowerBases;
   regime: Regime;
+  campaign: Campaign;
   facts: Record<string, Fact>;
   scandals: Record<string, Scandal>;
   pending: PendingDecision[];
@@ -327,6 +429,6 @@ export interface GameState {
   promises: PromiseRecord[];
   /** storylet id → last day fired */
   lastFired: Record<string, number>;
-  flags: Record<string, number | boolean>;
+  flags: Record<string, number | boolean | string>;
   history: LogEntry[];
 }

@@ -1,0 +1,467 @@
+/**
+ * Campaigns, money, polls, primaries and election night.
+ * Two-party maths: shares are for the two largest parties; a unit's lean is
+ * positive toward the more right-wing of the two.
+ */
+import { addStat } from './effects';
+import { log } from './log';
+import { clamp, opinion } from './memory';
+import { getPack, type CountryPack } from './pack';
+import type { Rng } from './rng';
+import { daysBetween } from './time';
+import type { Campaign, ElectionResult, ElectoralUnit, FundingGroup, GameState, Primary, UnitEffort } from './types';
+
+export const MAJORITY_EV = 270;
+export const TOTAL_DELEGATES = 1000;
+
+/** [right, left] party ids. */
+export function twoParties(s: GameState): [string, string] {
+  const ps = Object.values(s.parties).sort((a, b) => b.ideology - a.ideology);
+  return [ps[0]!.id, ps[1]!.id];
+}
+
+export function otherParty(s: GameState, partyId: string): string {
+  const [a, b] = twoParties(s);
+  return partyId === a ? b : a;
+}
+
+export function isElectionYear(s: GameState): boolean {
+  return s.meta.date.slice(0, 4) === s.campaign.nextElection.date.slice(0, 4);
+}
+
+export function daysToElection(s: GameState): number {
+  return daysBetween(s.meta.date, s.campaign.nextElection.date);
+}
+
+/** True two-party national share before campaign effects and election-day noise. */
+export function nationalShare(s: GameState): Record<string, number> {
+  const me = s.meta.playerPartyId;
+  const governing = s.meta.role === 'head' || s.meta.role === 'juniorPartner';
+  const raw = governing ? 50 + 0.45 * (s.stats.approval - 48) : 50 + 0.6 * (s.stats.approval - 42);
+  const mine = clamp(30, 70, raw);
+  return { [me]: mine, [otherParty(s, me)]: 100 - mine };
+}
+
+export function effortScore(e: UnitEffort | undefined, partyId: string, unit: ElectoralUnit): number {
+  if (!e) return 0;
+  const voters = Math.max(0.2, unit.votes || unit.districtTurnout || 0.3);
+  return 1.4 * Math.log1p((e.ads[partyId] ?? 0) / (voters * 1.2)) + 0.7 * Math.log1p(e.offices[partyId] ?? 0) + 0.5 * Math.log1p(e.rallies[partyId] ?? 0);
+}
+
+/** Expected two-party share in a unit (no election-day noise). */
+export function unitShare(s: GameState, unit: ElectoralUnit, national = nationalShare(s)): Record<string, number> {
+  const [right, left] = twoParties(s);
+  const e = s.campaign.effort[unit.id] ?? s.campaign.effort[unit.state];
+  const effort = clamp(-6, 6, effortScore(e, right, unit) - effortScore(e, left, unit));
+  const r = clamp(3, 97, (national[right] ?? 50) + unit.lean + effort);
+  return { [right]: r, [left]: 100 - r };
+}
+
+export function forecast(s: GameState): { ev: Record<string, number>; leaning: Record<string, string> } {
+  const pack = getPack(s.meta.countryId);
+  const national = nationalShare(s);
+  const ev: Record<string, number> = {};
+  const leaning: Record<string, string> = {};
+  for (const u of pack.units) {
+    const sh = unitShare(s, u, national);
+    const w = Object.entries(sh).sort((a, b) => b[1] - a[1])[0]![0];
+    ev[w] = (ev[w] ?? 0) + u.ev;
+    leaning[u.id] = w;
+  }
+  return { ev, leaning };
+}
+
+// ── Money ──────────────────────────────────────────────────────────
+
+function yearMultiplier(s: GameState): number {
+  if (!isElectionYear(s)) return 1;
+  return s.campaign.nextElection.kind === 'presidential' ? 3 : 2;
+}
+
+function partyRightness(s: GameState, partyId: string): number {
+  return partyId === twoParties(s)[0] ? 1 : -1;
+}
+
+function leaderOf(s: GameState, partyId: string): string | null {
+  const nominee = s.campaign.nominees[partyId];
+  if (nominee) return nominee;
+  if (partyId === s.meta.playerPartyId) return s.meta.playerId;
+  const pack = getPack(s.meta.countryId);
+  return pack.people.find((p) => p.leaderOf === partyId)?.id ?? null;
+}
+
+export function willingness(s: GameState, g: FundingGroup, partyId: string): number {
+  if (g.kind === 'committee') return partyRightness(s, partyId) === Math.sign(g.lean) ? 1 : 0;
+  if (g.kind === 'superPac' && g.tycoonId) {
+    const leader = leaderOf(s, partyId);
+    const t = s.characters[g.tycoonId];
+    if (!leader || !t || t.status !== 'active') return 0;
+    return clamp(0, 1, 0.15 + opinion(s, t.id, leader));
+  }
+  const align = g.lean * partyRightness(s, partyId);
+  const rel = partyId === s.meta.playerPartyId ? 0.6 * g.relation : 0;
+  return clamp(0, 1, 0.35 + 0.5 * align + rel);
+}
+
+export function tickFundraisingMonthly(s: GameState, r: Rng): void {
+  const c = s.campaign;
+  const mult = yearMultiplier(s);
+  const national = nationalShare(s);
+  for (const p of twoParties(s)) {
+    const small = 6 * Math.pow((national[p] ?? 50) / 50, 2) * mult * (p === s.meta.playerPartyId ? 1 + s.powerBases.street / 200 : 1);
+    give(c, p, small * (0.9 + r.float() * 0.2));
+  }
+  for (const g of Object.values(c.groups)) {
+    const [right, left] = twoParties(s);
+    const wr = willingness(s, g, right);
+    const wl = willingness(s, g, left);
+    const backing = wr >= wl ? right : left;
+    const w = Math.max(wr, wl);
+    if (w < 0.25) {
+      g.backing = null;
+      continue;
+    }
+    if (g.backing !== backing && isElectionYear(s)) {
+      const party = s.parties[backing];
+      log(s, 'money', `${g.name} puts its money behind the ${party?.shortName ?? backing}s.`, { tags: ['money', 'endorse'], refs: [g.id] });
+    }
+    g.backing = backing;
+    const amount = g.capacity * w * mult;
+    if (g.kind === 'stateNetwork' && g.stateId) {
+      // State networks spend directly on the ground in their own state.
+      const e = effortFor(c, g.stateId);
+      e.ads[backing] = (e.ads[backing] ?? 0) + amount;
+      c.spent[backing] = (c.spent[backing] ?? 0) + amount;
+    } else {
+      give(c, backing, amount);
+    }
+  }
+}
+
+function give(c: Campaign, partyId: string, amount: number): void {
+  c.funds[partyId] = (c.funds[partyId] ?? 0) + amount;
+  c.raised[partyId] = (c.raised[partyId] ?? 0) + amount;
+}
+
+export function effortFor(c: Campaign, unitId: string): UnitEffort {
+  return (c.effort[unitId] ??= { ads: {}, offices: {}, rallies: {} });
+}
+
+export function spend(c: Campaign, partyId: string, unitId: string, amount: number): void {
+  const e = effortFor(c, unitId);
+  e.ads[partyId] = (e.ads[partyId] ?? 0) + amount;
+  c.funds[partyId] = (c.funds[partyId] ?? 0) - amount;
+  c.spent[partyId] = (c.spent[partyId] ?? 0) + amount;
+}
+
+/** Spends `amount` across the closest races, weighted by electoral votes. */
+export function allocate(s: GameState, partyId: string, amount: number): string[] {
+  const pack = getPack(s.meta.countryId);
+  const national = nationalShare(s);
+  const targets = pack.units
+    .map((u) => ({ u, margin: Math.abs((unitShare(s, u, national)[partyId] ?? 50) - 50) }))
+    .filter((x) => x.margin < 8)
+    .sort((a, b) => a.margin - b.margin)
+    .slice(0, 8);
+  if (targets.length === 0) return [];
+  const weights = targets.map((x) => x.u.ev / (1 + x.margin));
+  const total = weights.reduce((a, b) => a + b, 0);
+  targets.forEach((x, i) => spend(s.campaign, partyId, x.u.id, (amount * weights[i]!) / total));
+  return targets.map((x) => x.u.id);
+}
+
+export function tickCampaignMonthly(s: GameState, r: Rng): void {
+  const c = s.campaign;
+  for (const e of Object.values(c.effort)) {
+    for (const k of Object.keys(e.ads)) e.ads[k] = (e.ads[k] ?? 0) * 0.6;
+    for (const k of Object.keys(e.rallies)) e.rallies[k] = (e.rallies[k] ?? 0) * 0.5;
+  }
+  tickFundraisingMonthly(s, r);
+  const days = daysToElection(s);
+  if (days > 0 && days < 240) {
+    const ai = otherParty(s, s.meta.playerPartyId);
+    const budget = Math.max(0, (c.funds[ai] ?? 0) * 0.6);
+    if (budget > 1) allocate(s, ai, budget);
+  }
+}
+
+// ── Polls ──────────────────────────────────────────────────────────
+
+const POLLSTERS: [name: string, bias: number][] = [
+  ['Harrow Research', 0],
+  ['Meridian/Ledger poll', -1],
+  ['Keystone Survey Group', 1.5],
+  ['Atlas Opinion', -0.5],
+  ['Prairie Insights', 2],
+];
+
+export function publishPoll(s: GameState, r: Rng): void {
+  const pack = getPack(s.meta.countryId);
+  const [right, left] = twoParties(s);
+  const [name, bias] = r.pick(POLLSTERS);
+  const national = nationalShare(s);
+  const nr = clamp(20, 80, (national[right] ?? 50) + bias + r.normal(0, 1.8));
+  const states: Record<string, Record<string, number>> = {};
+  for (const u of pack.units) {
+    const sh = unitShare(s, u, national)[right] ?? 50;
+    if (Math.abs(sh - 50) < 7 && u.votes > 0) {
+      const v = clamp(5, 95, sh + bias + r.normal(0, 3));
+      states[u.id] = { [right]: round1(v), [left]: round1(100 - v) };
+    }
+  }
+  s.campaign.polls.push({ date: s.meta.date, pollster: name, national: { [right]: round1(nr), [left]: round1(100 - nr) }, states });
+  if (s.campaign.polls.length > 30) s.campaign.polls.splice(0, s.campaign.polls.length - 30);
+}
+
+const round1 = (x: number) => Math.round(x * 10) / 10;
+
+// ── Primaries ──────────────────────────────────────────────────────
+
+function partyMood(s: GameState, partyId: string, candidateId: string): number {
+  const members = Object.values(s.characters).filter((c) => c.partyId === partyId && c.status === 'active' && c.id !== candidateId);
+  if (members.length === 0) return 0;
+  return members.reduce((a, c) => a + opinion(s, c.id, candidateId), 0) / members.length;
+}
+
+export function candidateStrength(s: GameState, id: string): number {
+  const c = s.characters[id];
+  if (!c) return 0;
+  const party = c.partyId ?? '';
+  const mood = partyMood(s, party, id);
+  if (id === s.meta.playerId) {
+    return Math.max(0.1, 1 + 1.6 * mood + s.stats.approval / 60 + (s.campaign.funds[party] ?? 0) / 300);
+  }
+  return Math.max(0.1, 0.7 + c.traits.ambition * 0.8 + c.traits.competence * 0.6 + 1.2 * mood);
+}
+
+export function setupPrimary(s: GameState, pack: CountryPack, partyId: string, challengers: string[]): void {
+  const year = Number(s.campaign.nextElection.date.slice(0, 4));
+  const candidates = [s.meta.playerId, ...challengers];
+  s.campaign.primary = {
+    partyId,
+    candidates,
+    delegates: Object.fromEntries(candidates.map((c) => [c, 0])),
+    schedule: pack.primaryCalendar.map((x) => ({ date: `${year}-${x.monthDay}`, label: x.label, share: x.share })),
+    next: 0,
+    winner: null,
+  };
+  const names = challengers.map((id) => s.characters[id]?.name).filter(Boolean).join(' and ');
+  log(s, 'campaign', `The ${s.parties[partyId]?.shortName ?? partyId} primary is on. You face ${names}.`, { tags: ['campaign', 'primary'], refs: challengers });
+}
+
+/** Runs any primary contest due today. Returns 'lost' if the player loses the nomination. */
+export function tickPrimary(s: GameState, r: Rng): 'won' | 'lost' | null {
+  const p = s.campaign.primary;
+  if (!p || p.winner) return null;
+  const contest = p.schedule[p.next];
+  if (!contest || contest.date !== s.meta.date) return null;
+  p.next += 1;
+  const live = p.candidates.filter((c) => s.characters[c]?.status === 'active');
+  const strengths = live.map((c) => Math.pow(candidateStrength(s, c), 2) * (0.75 + r.float() * 0.5));
+  const total = strengths.reduce((a, b) => a + b, 0) || 1;
+  const pool = contest.share * TOTAL_DELEGATES;
+  const lines: string[] = [];
+  live.forEach((c, i) => {
+    const share = strengths[i]! / total;
+    p.delegates[c] = (p.delegates[c] ?? 0) + pool * share;
+    lines.push(`${s.characters[c]!.name} ${Math.round(share * 100)}%`);
+  });
+  log(s, 'campaign', `${contest.label}: ${lines.join(', ')}.`, { tags: ['campaign', 'primary'] });
+
+  const awarded = p.schedule.slice(0, p.next).reduce((a, x) => a + x.share, 0);
+  for (const c of [...p.candidates]) {
+    if (c === s.meta.playerId) continue;
+    if (awarded > 0.4 && (p.delegates[c] ?? 0) < awarded * TOTAL_DELEGATES * 0.15) {
+      p.candidates = p.candidates.filter((x) => x !== c);
+      log(s, 'campaign', `${s.characters[c]?.name} suspends their campaign.`, { tags: ['campaign', 'primary'], refs: [c] });
+    }
+  }
+  const leader = Object.entries(p.delegates).sort((a, b) => b[1] - a[1])[0]!;
+  if (leader[1] > TOTAL_DELEGATES / 2 || p.next >= p.schedule.length) {
+    p.winner = leader[0];
+    s.campaign.nominees[p.partyId] = leader[0];
+    const won = leader[0] === s.meta.playerId;
+    log(s, 'campaign', won ? 'You clinch the nomination.' : `${s.characters[leader[0]]?.name} clinches the nomination. Your campaign is over.`, {
+      tags: ['campaign', 'primary', won ? 'won' : 'lost'],
+    });
+    return won ? 'won' : 'lost';
+  }
+  return null;
+}
+
+/** The AI party's nominee: its leader, or a stronger ambitious figure. */
+export function chooseAiNominee(s: GameState, partyId: string): string | null {
+  const pack = getPack(s.meta.countryId);
+  const leader = pack.people.find((p) => p.leaderOf === partyId)?.id;
+  const pool = Object.values(s.characters).filter(
+    (c) => c.partyId === partyId && c.status === 'active' && c.id !== s.meta.playerId && (c.id === leader || (c.kind === 'partyFigure' && c.title !== 'Former President') || c.post === 'Vice President'),
+  );
+  // A sitting head of government runs again if allowed.
+  const incumbent = pool.find((c) => c.post === pack.offices.head);
+  if (incumbent) return incumbent.id;
+  const best = pool.sort((a, b) => b.traits.ambition + b.traits.competence - (a.traits.ambition + a.traits.competence))[0];
+  return best?.id ?? leader ?? null;
+}
+
+// ── Election night ─────────────────────────────────────────────────
+
+export function resolveElection(s: GameState, r: Rng): ElectionResult {
+  const pack = getPack(s.meta.countryId);
+  const c = s.campaign;
+  const [right, left] = twoParties(s);
+  const kind = c.nextElection.kind;
+  const national = nationalShare(s);
+  const swing = r.normal(0, 1.5);
+  const shifted = { [right]: (national[right] ?? 50) + swing, [left]: (national[left] ?? 50) - swing };
+  const result: ElectionResult = {
+    date: s.meta.date,
+    kind,
+    nominees: { ...c.nominees },
+    winner: null,
+    ev: { [right]: 0, [left]: 0 },
+    popular: { [right]: 0, [left]: 0 },
+    units: {},
+    houseBefore: { ...(s.legislature.chambers.find((x) => x.id === 'house')?.byParty ?? {}) },
+    houseAfter: {},
+    senateBefore: { ...(s.legislature.chambers.find((x) => x.id === 'senate')?.byParty ?? {}) },
+    senateAfter: {},
+  };
+  for (const u of pack.units) {
+    const base = unitShare(s, u, shifted);
+    const rs = clamp(2, 98, (base[right] ?? 50) + r.normal(0, 2.5));
+    const share = { [right]: round1(rs), [left]: round1(100 - rs) };
+    const winner = rs >= 50 ? right : left;
+    const margin = Math.abs(rs - 50) * 2;
+    const calledAt = u.close + (margin < 1 ? 5 : margin < 3 ? 2.5 : margin < 7 ? 1 : 0);
+    result.units[u.id] = { share, winner, calledAt };
+    result.ev[winner] = (result.ev[winner] ?? 0) + u.ev;
+    result.popular[right] = (result.popular[right] ?? 0) + (u.votes * rs) / 100;
+    result.popular[left] = (result.popular[left] ?? 0) + (u.votes * (100 - rs)) / 100;
+  }
+
+  // House: seats follow the national vote.
+  const house = s.legislature.chambers.find((x) => x.id === 'house');
+  if (house) {
+    const rightPop = (result.popular[right] ?? 0) / ((result.popular[right] ?? 0) + (result.popular[left] ?? 1)) * 100;
+    const rightSeats = Math.round(clamp(140, 295, house.seats / 2 + (rightPop - 50) * 9 + r.normal(0, 4)));
+    house.byParty = { [right]: rightSeats, [left]: house.seats - rightSeats };
+    result.houseAfter = { ...house.byParty };
+  }
+
+  // Senate: the class that is up.
+  const senate = s.legislature.chambers.find((x) => x.id === 'senate');
+  const cls = pack.senateClassUp(Number(s.meta.date.slice(0, 4)));
+  if (senate) {
+    for (const u of pack.units.filter((x) => x.senateClasses.includes(cls) && x.id === x.state)) {
+      const key = `${u.state}:${cls}`;
+      const held = c.senate[key];
+      const winner = result.units[u.id]!.winner;
+      if (held && held !== winner) {
+        senate.byParty[held] = (senate.byParty[held] ?? 0) - 1;
+        senate.byParty[winner] = (senate.byParty[winner] ?? 0) + 1;
+      }
+      c.senate[key] = winner;
+    }
+    result.senateAfter = { ...senate.byParty };
+  }
+
+  if (kind === 'presidential') {
+    const rEV = result.ev[right] ?? 0;
+    const lEV = result.ev[left] ?? 0;
+    if (rEV !== lEV) result.winner = rEV > lEV ? right : left;
+    else result.winner = (house?.byParty[right] ?? 0) > (house?.byParty[left] ?? 0) ? right : left;
+  }
+  c.results.push(result);
+  return result;
+}
+
+/** Applies an election's consequences to roles, careers and the calendar. Returns a run-ending reason, if any. */
+export function applyElection(s: GameState, result: ElectionResult): string | null {
+  const pack = getPack(s.meta.countryId);
+  const me = s.meta.playerPartyId;
+  const c = s.campaign;
+  const [right, left] = twoParties(s);
+  const name = (p: string) => s.parties[p]?.shortName ?? p;
+  const fmtPop = (p: string) => `${(result.popular[p] ?? 0).toFixed(1)} million`;
+
+  if (result.kind === 'presidential' && result.winner) {
+    const nominee = s.characters[result.nominees[result.winner] ?? '']?.name ?? `the ${name(result.winner)} nominee`;
+    log(s, 'election', `${nominee} wins the presidency, ${result.ev[result.winner]} electoral votes to ${result.ev[otherParty(s, result.winner)]}. Popular vote: ${name(right)} ${fmtPop(right)}, ${name(left)} ${fmtPop(left)}.`, {
+      tags: ['election', 'presidential'],
+    });
+  } else {
+    log(s, 'election', `Midterms: the House is ${result.houseAfter[right]}–${result.houseAfter[left]}, the Senate ${result.senateAfter[right]}–${result.senateAfter[left]}.`, {
+      tags: ['election', 'midterm'],
+    });
+  }
+
+  // The calendar moves on.
+  const next = pack.electionCalendar.find((x) => x.date > s.meta.date);
+  if (next) c.nextElection = { date: next.date, kind: next.kind };
+  c.effort = {};
+  c.primary = null;
+  c.nominees = {};
+  for (const p of [right, left]) c.funds[p] = (c.funds[p] ?? 0) * 0.3;
+
+  if (result.kind !== 'presidential' || !result.winner) return null;
+  const iWon = result.winner === me;
+  const myNominee = result.nominees[me] === s.meta.playerId;
+  if (s.meta.role === 'head') {
+    if (!iWon) return 'lostReelection';
+    addStat(s, 'politicalCapital', 15);
+    addStat(s, 'leadershipSecurity', 15);
+    return null;
+  }
+  if (!myNominee) return null;
+  if (!iWon) return 'lostGeneral';
+  s.flags.transferPending = me;
+  log(s, 'election', `You will be sworn in on ${pack.inauguration.replace('-', ' / ')}.`, { tags: ['election'] });
+  return null;
+}
+
+/** On inauguration day, power changes hands if the election said so. */
+export function tickInauguration(s: GameState): void {
+  const pack = getPack(s.meta.countryId);
+  const to = s.flags.transferPending;
+  if (typeof to !== 'string' || s.meta.date.slice(5) !== pack.inauguration) return;
+  delete s.flags.transferPending;
+  for (const p of Object.values(s.parties)) p.inGovernment = p.id === to;
+  for (const ch of Object.values(s.characters)) {
+    if (ch.post === pack.offices.head) {
+      ch.post = 'Former President';
+      ch.title = 'Former President';
+    }
+  }
+  const me = s.characters[s.meta.playerId]!;
+  if (to === s.meta.playerPartyId) {
+    s.meta.role = 'head';
+    s.meta.termStart = s.meta.date;
+    me.post = pack.offices.head;
+    me.title = pack.offices.head;
+    s.stats.approval = Math.max(s.stats.approval, 52);
+    log(s, 'election', `You take the oath of office on the steps of the Capitol.`, { tags: ['election', 'inauguration'] });
+  }
+}
+
+export function initCampaign(s: GameState, pack: CountryPack): Campaign {
+  const [right, left] = twoParties(s);
+  const senate: Record<string, string> = {};
+  for (const u of pack.units) {
+    if (u.id !== u.state) continue;
+    for (const cls of u.senateClasses) senate[`${u.state}:${cls}`] = u.lean >= 0 ? right : left;
+  }
+  const next = pack.electionCalendar.find((x) => x.date > s.meta.date) ?? pack.electionCalendar[0]!;
+  return {
+    funds: { [right]: 35, [left]: 30 },
+    raised: { [right]: 0, [left]: 0 },
+    spent: { [right]: 0, [left]: 0 },
+    groups: Object.fromEntries(pack.groups.map((g) => [g.id, { ...g, relation: 0, backing: null }])),
+    effort: {},
+    nominees: {},
+    primary: null,
+    polls: [],
+    results: [],
+    nextElection: { date: next.date, kind: next.kind },
+    senate,
+  };
+}

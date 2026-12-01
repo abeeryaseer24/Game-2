@@ -1,0 +1,115 @@
+/** Campaign actions: ads, rallies, field offices, donors and interest groups. */
+import { addStat } from '../effects';
+import { allocate, effortFor, spend } from '../elections';
+import { log } from '../log';
+import { clamp } from '../memory';
+import { getPack } from '../pack';
+import type { GameState } from '../types';
+import { registerAction, type Params } from './registry';
+
+function unitError(s: GameState, p: Params): string | null {
+  const id = p.unitId;
+  if (typeof id !== 'string') return 'Choose a state.';
+  return getPack(s.meta.countryId).units.some((u) => u.id === id) ? null : 'No such state.';
+}
+
+const unitName = (s: GameState, id: string) => getPack(s.meta.countryId).units.find((u) => u.id === id)?.name ?? id;
+const chest = (s: GameState) => s.campaign.funds[s.meta.playerPartyId] ?? 0;
+
+export function registerCampaignActions(): void {
+  registerAction<{ unitId?: string; amount?: number }>({
+    id: 'runAds',
+    label: 'Buy advertising in a state',
+    roles: '*',
+    cost: () => ({ ap: 1, pc: 0 }),
+    validate: (s, p) => {
+      const err = unitError(s, p);
+      if (err) return err;
+      const amount = Number(p.amount);
+      if (!(amount > 0)) return 'Say how much to spend.';
+      if (amount > chest(s)) return `The war chest holds $${chest(s).toFixed(1)}M.`;
+      return null;
+    },
+    resolve: (s, p) => {
+      spend(s.campaign, s.meta.playerPartyId, p.unitId as string, Number(p.amount));
+      log(s, 'campaign', `$${Number(p.amount).toFixed(1)}M of advertising goes up in ${unitName(s, p.unitId as string)}.`, { tags: ['campaign', 'ads'] });
+    },
+  });
+
+  registerAction<{ unitId?: string }>({
+    id: 'holdRally',
+    label: 'Hold a rally',
+    roles: '*',
+    cost: () => ({ ap: 2, pc: 0 }),
+    validate: (s, p) => unitError(s, p),
+    resolve: (s, p) => {
+      const e = effortFor(s.campaign, p.unitId as string);
+      const me = s.meta.playerPartyId;
+      e.rallies[me] = (e.rallies[me] ?? 0) + 1;
+      addStat(s, 'approval', 0.2);
+      log(s, 'campaign', `A rally in ${unitName(s, p.unitId as string)}. The crowd is bigger than the fire marshal would like.`, { tags: ['campaign', 'rally'] });
+    },
+  });
+
+  registerAction<{ unitId?: string }>({
+    id: 'openOffice',
+    label: 'Open field offices',
+    roles: '*',
+    cost: () => ({ ap: 1, pc: 0 }),
+    validate: (s, p) => unitError(s, p) ?? (chest(s) < 2 ? 'Field offices cost $2M.' : null),
+    resolve: (s, p) => {
+      const me = s.meta.playerPartyId;
+      const e = effortFor(s.campaign, p.unitId as string);
+      e.offices[me] = (e.offices[me] ?? 0) + 1;
+      s.campaign.funds[me] = chest(s) - 2;
+      s.campaign.spent[me] = (s.campaign.spent[me] ?? 0) + 2;
+      log(s, 'campaign', `Field offices open across ${unitName(s, p.unitId as string)}. Volunteers start knocking on doors.`, { tags: ['campaign', 'ground'] });
+    },
+  });
+
+  registerAction({
+    id: 'fundraiser',
+    label: 'Host a fundraiser',
+    roles: '*',
+    cost: () => ({ ap: 2, pc: 0 }),
+    resolve: (s, _p, r) => {
+      const me = s.meta.playerPartyId;
+      const amount = (3 + s.powerBases.elites / 15) * (0.8 + r.float() * 0.4);
+      s.campaign.funds[me] = chest(s) + amount;
+      s.campaign.raised[me] = (s.campaign.raised[me] ?? 0) + amount;
+      log(s, 'campaign', `A fundraiser at a house with more bathrooms than guests raises $${amount.toFixed(1)}M.`, { tags: ['campaign', 'money'] });
+    },
+  });
+
+  registerAction<{ groupId?: string }>({
+    id: 'courtGroup',
+    label: 'Court an interest group',
+    roles: '*',
+    cost: () => ({ ap: 1, pc: 1 }),
+    validate: (s, p) => (typeof p.groupId === 'string' && s.campaign.groups[p.groupId] ? null : 'Choose a group.'),
+    resolve: (s, p) => {
+      const g = s.campaign.groups[p.groupId as string]!;
+      g.relation = clamp(-1, 1, g.relation + 0.15);
+      log(s, 'campaign', `You address the ${g.name} on ${g.issue}. They applaud in the right places.`, { tags: ['campaign', 'groups'], refs: [g.id] });
+    },
+  });
+
+  registerAction<{ amount?: number }>({
+    id: 'autoCampaign',
+    label: 'Let the campaign manager spend',
+    roles: '*',
+    cost: () => ({ ap: 1, pc: 0 }),
+    validate: (s, p) => {
+      const amount = Number(p.amount);
+      if (!(amount > 0)) return 'Say how much to spend.';
+      return amount > chest(s) ? `The war chest holds $${chest(s).toFixed(1)}M.` : null;
+    },
+    resolve: (s, p) => {
+      const targets = allocate(s, s.meta.playerPartyId, Number(p.amount));
+      const names = targets.map((t) => unitName(s, t)).slice(0, 5).join(', ');
+      log(s, 'campaign', targets.length ? `Your campaign manager spreads $${Number(p.amount).toFixed(1)}M across ${names}.` : 'Your campaign manager finds no close races worth the money.', {
+        tags: ['campaign', 'ads'],
+      });
+    },
+  });
+}
