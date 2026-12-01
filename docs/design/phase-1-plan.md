@@ -15,7 +15,7 @@
 - Same seed + same action sequence ⇒ an identical state. Never call `Math.random` or `Date.now` inside the engine.
 - Real countries and party names, fictional people only. No real politicians' names anywhere in data.
 - Every party runs on the same rules. Dark actions are available to every role and party alike.
-- No Claude, AI-tool or plugin names in files, folders, commits or comments. Commits use the author's git identity with plain messages.
+- No AI-tool or assistant names in files, folders, commits or comments. Commits use the author's git identity with plain messages.
 - Phase 1 builds no screens. The debug console is delivered as a **mockup for approval** (Task 12), and building it waits for the author.
 
 ## Fixed numbers (first pass; tuned later via the balance runner)
