@@ -1,6 +1,10 @@
 /** The campaign war room: tile map, money, groups, polls, primaries and election night. */
 import { useMemo, useState } from 'react';
 import {
+  blocCrosstabs,
+  blocSwing,
+  issueTable,
+  nationalShare,
   daysToElection,
   forecast,
   getPack,
@@ -95,6 +99,94 @@ function ElectionNight({ g, result }: { g: GameState; result: ElectionResult }) 
         House {result.houseAfter[left]}–{result.houseAfter[right]} · Senate {result.senateAfter[left]}–{result.senateAfter[right]}
       </p>
     </section>
+  );
+}
+
+/** Issues voters care about, and how each bloc is breaking. */
+function Electorate({ g }: { g: GameState }) {
+  const act = useDesk((s) => s.act);
+  const pack = getPack(g.meta.countryId);
+  const [right, left] = twoParties(g);
+  const issues = issueTable(g);
+  const national = nationalShare(g)[right] ?? 50;
+  const tabs = blocCrosstabs(g, national);
+  const poll = [...g.campaign.polls].reverse().find((p) => p.blocs);
+  const R = g.parties[right]!;
+  const L = g.parties[left]!;
+  const top = issues[0]?.salience ?? 100;
+  return (
+    <div className="war-cols">
+      <section className="sheet issues">
+        <h3>What voters care about</h3>
+        <p className="meta">Longer bars matter more this year. The tick shows which party the country trusts on it.</p>
+        <ul className="issue-list">
+          {issues.map((i) => (
+            <li key={i.id}>
+              <span className="issue-name">{i.label}</span>
+              <span className="sal" aria-label={`Salience ${Math.round(i.salience)}`}>
+                <i style={{ width: `${(i.salience / Math.max(top, 1)) * 100}%` }} />
+              </span>
+              <span className="trust" aria-label={`Trusted: ${i.trust > 0.05 ? R.shortName : i.trust < -0.05 ? L.shortName : 'neither'}`}>
+                <span style={{ background: L.colour }} />
+                <span style={{ background: R.colour }} />
+                <b style={{ left: `${50 + i.trust * 50}%` }} />
+              </span>
+              <button className="inline" onClick={() => act({ type: 'setAgenda', params: { issueId: i.id } })}>
+                Make it the issue
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="sheet blocs">
+        <h3>Voter blocs</h3>
+        <p className="meta">
+          Two-party share by bloc{poll ? `; italic figures are ${poll.pollster}, ${poll.date}` : ''}. Courting a bloc costs $3M and two days.
+        </p>
+        <table className="ledger">
+          <thead>
+            <tr>
+              <th>Bloc</th>
+              <th className="n">Share</th>
+              <th>Split</th>
+              <th className="n">Swing</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {(pack.blocs ?? []).map((b) => {
+              const r = tabs[b.id] ?? 50;
+              const sw = blocSwing(g, b.id);
+              const polled = poll?.blocs?.[b.id];
+              return (
+                <tr key={b.id}>
+                  <td>{b.label}</td>
+                  <td className="n">{Math.round(b.share * 100)}%</td>
+                  <td>
+                    <span className="split-bar" aria-label={`${L.shortName} ${(100 - r).toFixed(0)}, ${R.shortName} ${r.toFixed(0)}`}>
+                      <i style={{ width: `${100 - r}%`, background: L.colour }} />
+                      <i style={{ width: `${r}%`, background: R.colour }} />
+                    </span>
+                    <small className="sub">
+                      {L.shortName[0]} {(100 - r).toFixed(0)} · {R.shortName[0]} {r.toFixed(0)}
+                      {polled !== undefined ? <em> · polled {(100 - polled).toFixed(0)}–{polled.toFixed(0)}</em> : null}
+                    </small>
+                  </td>
+                  <td className={`n ${Math.abs(sw) < 0.3 ? '' : (sw > 0) === (right === g.meta.playerPartyId) ? 'green' : 'red'}`}>
+                    {Math.abs(sw) < 0.05 ? 'even' : `${sw > 0 ? R.shortName[0] : L.shortName[0]}+${Math.abs(sw).toFixed(1)}`}
+                  </td>
+                  <td>
+                    <button className="inline" onClick={() => act({ type: 'courtBloc', params: { blocId: b.id } })}>
+                      Court
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </section>
+    </div>
   );
 }
 
@@ -245,6 +337,8 @@ export function CampaignRoom({ g }: { g: GameState }) {
           </p>
         </section>
       )}
+
+      {g.electorate && <Electorate g={g} />}
 
       <div className="war-cols">
         <section className="sheet groups">

@@ -103,6 +103,7 @@ export function makeState(seed = 'test', extra: Character[] = []): GameState {
     agencies: {},
     orders: {},
     removals: [],
+    electorate: null,
     pending: [],
     queue: [],
     promises: [],

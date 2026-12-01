@@ -99,7 +99,7 @@ export function removalYes(s: GameState, rem: Removal, m: Member, strength = str
   const approval = presidentApproval(s);
   let x: number;
   if (own) {
-    x = -4 + 5 * strength - 1.5 * m.loyalty + 0.06 * (40 - approval) - leanToward(s, m, defendParty) / 12;
+    x = -4.4 + 5 * strength - 1.5 * m.loyalty + 0.035 * (40 - approval) - leanToward(s, m, defendParty) / 12;
   } else {
     x = -0.9 + 4.5 * strength + 0.4 * m.loyalty - leanToward(s, m, defendParty) / 10;
   }

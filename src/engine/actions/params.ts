@@ -4,7 +4,7 @@
  */
 import type { CharacterKind } from '../types';
 
-export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach' | 'member' | 'line' | 'agency';
+export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach' | 'member' | 'line' | 'agency' | 'bloc' | 'issue';
 
 export interface ParamSpec {
   key: string;
@@ -100,6 +100,8 @@ export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec
   pushImpeachment: { group: 'congress', params: [] },
   resignOffice: { group: 'state', params: [] },
   nominateDeputy: { group: 'state', params: [{ key: 'targetId', kind: 'character', label: 'Nominee' }] },
+  courtBloc: { group: 'campaign', params: [{ key: 'blocId', kind: 'bloc', label: 'Which bloc' }] },
+  setAgenda: { group: 'campaign', params: [{ key: 'issueId', kind: 'issue', label: 'Which issue' }] },
   phoneLeader: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }, { key: 'approach', kind: 'approach', label: 'How to play it' }] },
   tradeDeal: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },
   toggleSanctions: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },

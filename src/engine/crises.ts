@@ -3,6 +3,7 @@
  * until they end. A responsible minister's competence and the player's
  * choices move the response; the ending is judged handled or botched.
  */
+import { crisisOpened } from './electorate';
 import { addPolicy } from './economy';
 import { addStat } from './effects';
 import { addFact } from './facts';
@@ -37,6 +38,7 @@ export function openCrisis(s: GameState, spec: CrisisSpec, ministerId: string | 
     addPolicy(s, { label: spec.title, growth: -spec.growthHit, inflation: spec.growthHit * 0.2, deficit: spec.growthHit * 40, lagDays: 7, durationDays: days });
   }
   log(s, 'crisis', spec.title, { tags: ['crisis', spec.kind], refs: [c.id] });
+  crisisOpened(s, spec.kind, spec.severity);
   return c;
 }
 

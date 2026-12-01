@@ -238,6 +238,8 @@ export interface Poll {
   /** Two-party share for each party, national. */
   national: Record<string, number>;
   states: Record<string, Record<string, number>>;
+  /** Two-party share for the right party within each voter bloc. */
+  blocs?: Record<string, number>;
 }
 
 export interface UnitResult {
@@ -475,6 +477,7 @@ export type Effect =
   | { fiscal: 'fundYear' | 'fundShort' | 'deal' | 'refuse' | 'block' | 'holdFirm' | 'giveIn' }
   | { regime: RegimeType }
   | { removal: RemovalChoice }
+  | { issue: string; salience: number }
   | { log: string; tags?: string[] };
 
 export type RemovalKind = 'impeachment' | 'twentyFifth';
@@ -501,6 +504,21 @@ export interface Removal {
   stonewalled: boolean;
   votes: VoteRecord[];
   outcome: RemovalOutcome | null;
+}
+
+/**
+ * What voters care about and how each bloc is moving. Every number points
+ * toward the more right-wing of the two big parties, like a seat's lean.
+ */
+export interface Electorate {
+  /** 0–100: how much each issue matters right now. */
+  salience: Record<string, number>;
+  /** −1…+1: what each party has delivered on an issue lately (positive = the right). */
+  record: Record<string, number>;
+  /** Points of swing inside each bloc, from the issues. */
+  mood: Record<string, number>;
+  /** Points of swing inside each bloc from outreach and laws; fades month by month. */
+  favour: Record<string, number>;
 }
 
 export interface PendingDecision {
@@ -579,6 +597,8 @@ export interface GameState {
   /** Public finances; absent for packs that do not model them. */
   budget: Budget | null;
   agencies: Record<string, Agency>;
+  /** Issues and voter blocs; absent for packs that do not model them. */
+  electorate: Electorate | null;
   /** Impeachments and 25th Amendment declarations, oldest first; the last may be open. */
   removals: Removal[];
   /** Executive orders signed, by id, with the day signed. */

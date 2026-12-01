@@ -6,6 +6,7 @@
 import { addStat } from './effects';
 import { reassignCabinet } from './agencies';
 import { replaceMember, syncChambers } from './members';
+import { blocCrosstabs, nationalBlocSwing, unitBlocSwing } from './electorate';
 import { deputyPost, holder, rotateChamberLeaders } from './succession';
 import { log } from './log';
 import { clamp, opinion } from './memory';
@@ -41,7 +42,8 @@ export function nationalShare(s: GameState): Record<string, number> {
   const me = s.meta.playerPartyId;
   const governing = s.meta.role === 'head' || s.meta.role === 'juniorPartner';
   const raw = governing ? 50 + 0.45 * (s.stats.approval - 45) : 50 + 0.6 * (s.stats.approval - 37);
-  const mine = clamp(30, 70, raw);
+  const blocs = nationalBlocSwing(s) * (me === twoParties(s)[0] ? 1 : -1);
+  const mine = clamp(30, 70, raw + blocs);
   return { [me]: mine, [otherParty(s, me)]: 100 - mine };
 }
 
@@ -56,7 +58,7 @@ export function unitShare(s: GameState, unit: ElectoralUnit, national = national
   const [right, left] = twoParties(s);
   const e = s.campaign.effort[unit.id] ?? s.campaign.effort[unit.state];
   const effort = clamp(-6, 6, effortScore(e, right, unit) - effortScore(e, left, unit));
-  const r = clamp(3, 97, (national[right] ?? 50) + unit.lean + effort);
+  const r = clamp(3, 97, (national[right] ?? 50) + unit.lean + effort + unitBlocSwing(s, unit));
   return { [right]: r, [left]: 100 - r };
 }
 
@@ -212,7 +214,8 @@ export function publishPoll(s: GameState, r: Rng): void {
       states[u.id] = { [right]: round1(v), [left]: round1(100 - v) };
     }
   }
-  s.campaign.polls.push({ date: s.meta.date, pollster: name, national: { [right]: round1(nr), [left]: round1(100 - nr) }, states });
+  const blocs = Object.fromEntries(Object.entries(blocCrosstabs(s, nr)).map(([k, v]) => [k, round1(clamp(3, 97, v + r.normal(0, 2.5)))]));
+  s.campaign.polls.push({ date: s.meta.date, pollster: name, national: { [right]: round1(nr), [left]: round1(100 - nr) }, states, ...(s.electorate ? { blocs } : {}) });
   if (s.campaign.polls.length > 30) s.campaign.polls.splice(0, s.campaign.polls.length - 30);
 }
 
@@ -357,7 +360,9 @@ export function resolveElection(s: GameState, r: Rng): ElectionResult {
   };
   const ideologyOf = (p: string) => s.parties[p]?.ideology ?? 0;
 
-  // House: seats follow the national vote.
+  // House: seats follow the national vote, bent by who lives in each state.
+  const stateSwing: Record<string, number> = {};
+  for (const u of pack.units) if (u.id === u.state) stateSwing[u.state] = unitBlocSwing(s, u);
   const house = s.legislature.chambers.find((x) => x.id === 'house');
   if (house && members.some((m) => m.chamber === house.id)) {
     for (const m of members.filter((x) => x.chamber === house.id)) {
@@ -367,7 +372,7 @@ export function resolveElection(s: GameState, r: Rng): ElectionResult {
         incumbent = false;
       }
       const edge = incumbent ? (m.party === right ? 2 : -2) : 0;
-      const share = (shifted[right] ?? 50) + m.lean + edge + r.normal(0, 3);
+      const share = (shifted[right] ?? 50) + m.lean + edge + (stateSwing[m.state] ?? 0) + r.normal(0, 3);
       const winner = share >= 50 ? right : left;
       if (winner !== m.party) replaceMember(m, winner, ideologyOf(winner), freshName(), r);
       else m.seniority += 2;

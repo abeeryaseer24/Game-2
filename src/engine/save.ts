@@ -3,11 +3,12 @@
  * migrations upgrade older envelopes one version at a time.
  */
 import { initCampaign } from './elections';
+import { initElectorate } from './electorate';
 import { getPack, hasPack } from './pack';
 import { defaultRegime, DEFAULT_POWER_BASES } from './regime';
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 export const SAVE_FORMAT = 'mandate-save';
 
 export interface SaveEnvelope {
@@ -87,6 +88,11 @@ export const MIGRATIONS: Record<number, Migration> = {
   // v10 added impeachment and the 25th Amendment.
   9: (env) => {
     (env.state as Record<string, any>).removals ??= [];
+  },
+  // v11 added voter blocs and issue salience.
+  10: (env) => {
+    const st = env.state as Record<string, any>;
+    if (st.electorate === undefined) st.electorate = hasPack(st.meta.countryId) ? initElectorate(getPack(st.meta.countryId)) : null;
   },
 };
 

@@ -5,6 +5,7 @@
 import { ensureActions, performAction, type PlayerAction } from './actions';
 import { reviewGoals } from './ai';
 import { initCampaign, twoParties } from './elections';
+import { initElectorate } from './electorate';
 import { assignDonors, generateMembers, seatNotables } from './members';
 import { linkHeads } from './agencies';
 import { applyNameOverrides } from './names';
@@ -150,6 +151,7 @@ export function createGame(opts: NewGameOptions): GameState {
     ),
     orders: {},
     removals: [],
+    electorate: initElectorate(pack),
     agencies: Object.fromEntries(pack.agencies.map((a) => [a.id, { ...a, headId: null, morale: 70 }])),
     budget: pack.budget
       ? { ...pack.budget, revenue: { ...pack.budget.revenue }, spending: { ...pack.budget.spending }, effectiveRate: 3.3, yield10: 4.2, confidence: 95, pressure: 0, defaultCrisisId: null }

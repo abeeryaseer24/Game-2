@@ -24,6 +24,7 @@ import { fireQueue } from './queue';
 import { rng, type Rng } from './rng';
 import { partyRulesSuspended, termLimitsApply, tickRegimeMonthly } from './regime';
 import { tickScandals } from './scandals';
+import { tickElectorateMonthly } from './electorate';
 import { tickRemovals } from './removal';
 import { tickSuccessionMonthly } from './succession';
 import { expirePending, rollStorylets, type Storylet } from './storylets';
@@ -70,6 +71,7 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
   if (isFirstOfMonth(s.meta.date)) {
     tickEconomyMonthly(s, r);
     tickOpinionMonthly(s, r);
+    tickElectorateMonthly(s);
     tickBusinessMonthly(s, r);
     tickCampaignMonthly(s, r);
     tickWorldMonthly(s, r);

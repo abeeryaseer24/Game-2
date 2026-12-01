@@ -541,3 +541,19 @@ table.ledger { width: 100%; border-collapse: collapse; font: .86rem var(--type);
 .succession li em { font: italic .9rem var(--serif); color: var(--stamp); }
 .succession li button { justify-self: start; text-align: left; }
 .ledger td small.sub { display: block; font: .7rem var(--sans); color: var(--muted); }
+
+/* Issues and voter blocs */
+.green { color: #3e6b3a; }
+.issue-list { list-style: none; padding: 0; margin: 0; }
+.issue-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 7px 0; border-bottom: 1px solid #ddd3bb; font: .86rem var(--sans); }
+.issue-list .issue-name { grid-column: 1; grid-row: 1; }
+.issue-list li > button { grid-column: 2; grid-row: 1; justify-self: end; }
+.issue-list .sal { grid-column: 1; grid-row: 2; }
+.issue-list .trust { grid-column: 2; grid-row: 2; width: 70px; justify-self: end; }
+.sal { height: 8px; background: rgba(0,0,0,.08); }
+.sal i { display: block; height: 100%; background: var(--leather); }
+.trust { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 6px; opacity: .85; }
+.trust b { position: absolute; top: -4px; width: 2px; height: 14px; background: var(--ink); transform: translateX(-1px); }
+.split-bar { display: flex; height: 8px; width: 100%; min-width: 90px; }
+.split-bar i { display: block; height: 100%; }
+.blocs td em { font-style: italic; }

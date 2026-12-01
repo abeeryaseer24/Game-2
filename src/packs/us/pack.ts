@@ -11,6 +11,7 @@ import { US_NAMES } from './names';
 import { US_HQ, US_LOBBY, US_MORE_COMPANIES, US_SOCIETY_PEOPLE, US_SOCIETY_STORYLETS } from './society';
 import { US_NATIONS } from './world';
 import { US_REMOVAL_STORYLETS } from './removal';
+import { US_BLOCS, US_CRISIS_ISSUES, US_ISSUES } from './electorate';
 import { senateClassUp, US_UNITS } from './states';
 import { US_STORYLETS } from './storylets';
 
@@ -286,6 +287,9 @@ export const US_PACK: CountryPack = {
   congress: { lowerChamber: 'house', filibusterChamber: 'senate', cloture: 60 },
   fiscal: { yearStart: '10-01', firstDeadline: '2027-01-30', blockingChamber: 'senate', blockingSeats: 41, majorityChamber: 'house' },
   storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS, ...US_LAW_STORYLETS, ...US_SOCIETY_STORYLETS, ...US_REMOVAL_STORYLETS],
+  issues: US_ISSUES,
+  blocs: US_BLOCS,
+  crisisIssues: US_CRISIS_ISSUES,
 };
 
 // Headquarters for the original companies.

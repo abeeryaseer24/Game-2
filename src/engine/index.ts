@@ -22,3 +22,4 @@ export { deficit, LINE_LABEL, sum as sumLines, trifecta, type Budget } from './f
 export { leader as nationLeader } from './diplomacy';
 export { activeRemoval, lastRemoval, caseAgainst, projectRemoval, removalYes, strengthOf, presidentApproval } from './removal';
 export { presidentId, lineOfSuccession, deputy, deputyPost } from './succession';
+export { blocCrosstabs, blocSwing, issueTable, issueDynamics } from './electorate';

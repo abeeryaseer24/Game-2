@@ -67,6 +67,10 @@ function options(g: GameState, p: ParamSpec): { id: string; label: string }[] {
       return Object.values(g.agencies).map((a) => ({ id: a.id, label: a.name }));
     case 'member':
       return g.legislature.members.map((m) => ({ id: m.id, label: `${m.name} (${m.state})` }));
+    case 'bloc':
+      return (getPack(g.meta.countryId).blocs ?? []).map((b) => ({ id: b.id, label: b.label }));
+    case 'issue':
+      return (getPack(g.meta.countryId).issues ?? []).map((i) => ({ id: i.id, label: i.label }));
     case 'promise':
       return g.promises.filter((x) => !x.fulfilled).map((x) => ({ id: x.id, label: `${x.key}, to ${g.characters[x.to]?.name ?? 'someone'}` }));
     default:

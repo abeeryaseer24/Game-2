@@ -3,6 +3,7 @@ import { activeBill, billDef, FILIBUSTER_OFF, governingParty, introduce, isLaw, 
 import { agencyHead, appoint, confirmationVote, fireHead, pardon, weaponise } from '../agencies';
 import { addStat, applyEffects } from '../effects';
 import { addFact } from '../facts';
+import { creditParty } from '../electorate';
 import { remember } from '../memory';
 import { breakScandal } from '../scandals';
 import { bump, L } from '../legacy';
@@ -93,6 +94,7 @@ export function registerCongressActions(): void {
       s.orders[def.id] = s.meta.day;
       bump(s, L.orders, def.significance * 2);
       applyEffects(s, def.effects, { r, cast: {} });
+      creditParty(s, s.meta.playerPartyId, def.issues, def.blocs);
       log(s, 'congress', `You sign an executive order: ${def.title}.`, { tags: ['congress', 'order'] });
       // The courts may strike it down: likelier the more independent they are and the further it reaches.
       const p2 = (s.regime.judicialIndependence / 100) * (0.15 + 0.5 * Math.abs(def.ideology));

@@ -71,6 +71,34 @@ export interface CountryPack {
   congress: { lowerChamber: string; filibusterChamber: string; cloture: number };
   fiscal: { yearStart: string; firstDeadline: string; blockingChamber: string; blockingSeats: number; majorityChamber: string } | null;
   storylets: Storylet[];
+  issues?: IssueDef[];
+  blocs?: BlocDef[];
+  /** Which issue each crisis kind makes people care about. */
+  crisisIssues?: Record<string, string>;
+}
+
+export interface IssueDef {
+  id: string;
+  label: string;
+  /** Salience in an ordinary year, 0–100. */
+  baseline: number;
+  /** −1…+1: which party voters trust on it by default (positive = the right). */
+  owner: number;
+}
+
+export interface BlocDef {
+  id: string;
+  label: string;
+  /** Share of the national electorate, 0–1. */
+  share: number;
+  /** Share in particular states where it differs from the national figure. */
+  states: Record<string, number>;
+  /** Two-party share for the right party in an even year, for crosstabs. */
+  baseRight: number;
+  /** How much this bloc weighs each issue (1 = average). */
+  care: Record<string, number>;
+  /** Where this bloc trusts a party differently from the country on an issue. */
+  owner?: Record<string, number>;
 }
 
 const packs = new Map<string, CountryPack>();
@@ -100,6 +128,10 @@ export interface BillDef {
   effects: Effect[];
   /** Companies or groups that want it (+1) or fight it (−1); their members vote accordingly. */
   lobby?: Record<string, number>;
+  /** Credit (or blame) the sponsoring party earns on each issue when it becomes law. */
+  issues?: Record<string, number>;
+  /** Points of goodwill the sponsoring party gains with each bloc. */
+  blocs?: Record<string, number>;
 }
 
 export interface OrderDef {
@@ -109,6 +141,8 @@ export interface OrderDef {
   ideology: number;
   significance: number;
   effects: Effect[];
+  issues?: Record<string, number>;
+  blocs?: Record<string, number>;
 }
 
 export interface NationSeed {

@@ -14,6 +14,7 @@ import { clamp, opinion } from './memory';
 import { getPack, type BillDef } from './pack';
 import type { Rng } from './rng';
 import { presidentId } from './succession';
+import { creditParty } from './electorate';
 import type { BillState, Chamber, GameState, VoteRecord } from './types';
 
 export const VOTE_DELAY_DAYS = 14;
@@ -105,6 +106,7 @@ function enact(s: GameState, b: BillState, def: BillDef, r: Rng): void {
   b.stage = 'law';
   b.enactedDay = s.meta.day;
   applyEffects(s, def.effects, { r, cast: {} });
+  creditParty(s, b.sponsorParty, def.issues, def.blocs);
   if (b.sponsorParty === s.meta.playerPartyId) bump(s, L.laws, def.significance * (s.meta.role === 'head' ? 5 : 3));
   if (b.sponsorParty === s.meta.playerPartyId) {
     addStat(s, 'politicalCapital', 2 + def.significance);

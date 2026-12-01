@@ -6,6 +6,7 @@ import { registerMediaActions } from './media';
 import { registerPeopleActions } from './people';
 import { registerRegimeActions } from './regime';
 import { registerRemovalActions } from './removal';
+import { registerElectorateActions } from './electorate';
 import { registerWorldActions } from './world';
 import { allActions } from './registry';
 
@@ -29,6 +30,7 @@ export function ensureActions(): void {
   registerAgencyActions();
   registerWorldActions();
   registerRemovalActions();
+  registerElectorateActions();
   registered = true;
 }
 
