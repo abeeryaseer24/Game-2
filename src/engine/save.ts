@@ -7,7 +7,7 @@ import { getPack, hasPack } from './pack';
 import { defaultRegime, DEFAULT_POWER_BASES } from './regime';
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export const SAVE_FORMAT = 'mandate-save';
 
 export interface SaveEnvelope {
@@ -48,6 +48,12 @@ export const MIGRATIONS: Record<number, Migration> = {
   // v4 added crises.
   3: (env) => {
     (env.state as Record<string, any>).crises ??= {};
+  },
+  // v5 added bills and executive orders.
+  4: (env) => {
+    const st = env.state as Record<string, any>;
+    st.bills ??= {};
+    st.orders ??= {};
   },
 };
 

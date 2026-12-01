@@ -141,6 +141,8 @@ export function createGame(opts: NewGameOptions): GameState {
     facts: {},
     scandals: {},
     crises: {},
+    bills: {},
+    orders: {},
     pending: [],
     queue: [],
     promises: [],

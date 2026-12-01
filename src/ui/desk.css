@@ -354,3 +354,35 @@ table.ledger { width: 100%; border-collapse: collapse; font: .86rem var(--type);
 .roll .k-crisis { color: var(--stamp); font-weight: 700; }
 .roll .k-election, .roll .k-campaign { color: var(--carbon); }
 .roll .k-money, .roll .k-congress { color: #4a5a2a; }
+
+/* ── Congress ──────────────────────────────────────────────────── */
+.room-congress { display: grid; gap: 22px; }
+.room-congress h3 { font: 400 1.2rem var(--serif); margin: 0 0 10px; }
+.hemis { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.hemi { margin: 0; }
+.hemi svg { width: 100%; height: auto; display: block; }
+.hemi figcaption { display: grid; text-align: center; font: .8rem var(--sans); color: var(--muted); }
+.hemi figcaption b { font: 400 1.05rem var(--serif); color: var(--ink); }
+.red { color: var(--stamp); }
+.bill { border-top: 1px solid #c9bfa6; padding: 12px 0; }
+.bill header { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.bill h4 { font: 400 1.05rem var(--serif); margin: 0; }
+.bill .stage { font: 700 .72rem var(--sans); color: var(--carbon); white-space: nowrap; }
+.bill .summary { font: .9rem/1.5 var(--serif); margin: 4px 0 6px; }
+.bill .sponsor { color: var(--muted); font-style: italic; }
+.counts { display: flex; flex-wrap: wrap; gap: 6px 16px; font: .8rem var(--type); }
+.counts .pass { color: #3e6b3a; }
+.counts .fail { color: var(--stamp); }
+.bill .quick { margin-top: 8px; padding-top: 0; border: 0; }
+.catalogue { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.catalogue li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px dotted #c9bfa6; }
+.catalogue b { font: 400 .95rem var(--serif); display: block; }
+.catalogue small { display: block; font: .74rem var(--sans); color: var(--muted); margin-top: 2px; }
+.catalogue .inline:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.lean { display: block; position: relative; height: 4px; width: 90px; margin: 4px 0 2px; background: linear-gradient(90deg, #1f3f8c, #cfc5ad 50%, #b5121b); }
+.lean i { position: absolute; top: -3px; width: 2px; height: 10px; background: var(--ink); }
+.stack { display: grid; gap: 22px; }
+.record { font: .82rem/1.5 var(--sans); margin: 0 0 4px; }
+.record b { font: 400 .9rem var(--serif); }
+.danger { margin-top: 12px; border-color: var(--stamp) !important; color: var(--stamp) !important; }
+@media (max-width: 900px) { .hemis { grid-template-columns: 1fr; } }

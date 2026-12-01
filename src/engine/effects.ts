@@ -109,6 +109,11 @@ function applyEffect(s: GameState, e: Effect, ctx: EffectCtx): void {
     if (id) closeCrisis(s, id, e.outcome);
     return;
   }
+  if ('group' in e) {
+    const g = s.campaign.groups[e.group];
+    if (g) g.relation = clamp(-1, 1, g.relation + e.relation);
+    return;
+  }
   if ('fiscal' in e) {
     applyFiscal(s, e.fiscal, ctx.r);
     return;

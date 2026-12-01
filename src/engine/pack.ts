@@ -3,6 +3,7 @@
  * themselves and are looked up by GameState.meta.countryId.
  */
 import type { Storylet } from './storylets';
+import type { Effect } from './types';
 import type { Chamber, Character, Company, Economy, ElectoralUnit, Faction, FundingGroup, Outlet, Party, PowerBases, Stats, Traits } from './types';
 
 export interface PersonSeed {
@@ -57,6 +58,9 @@ export interface CountryPack {
   /** Disasters and sudden failures: a storylet that may fire on any day in its months. */
   hazards: { storylet: string; months: number[]; dailyChance: number; cooldownDays: number }[];
   /** Government funding: when the fiscal year starts and who can block it. */
+  bills: BillDef[];
+  orders: OrderDef[];
+  congress: { lowerChamber: string; filibusterChamber: string; cloture: number };
   fiscal: { yearStart: string; firstDeadline: string; blockingChamber: string; blockingSeats: number; majorityChamber: string } | null;
   storylets: Storylet[];
 }
@@ -75,4 +79,24 @@ export function getPack(id: string): CountryPack {
 
 export function hasPack(id: string): boolean {
   return packs.has(id);
+}
+
+export interface BillDef {
+  id: string;
+  title: string;
+  summary: string;
+  /** −1 left … +1 right */
+  ideology: number;
+  /** 1–5: how much history will remember it. */
+  significance: number;
+  effects: Effect[];
+}
+
+export interface OrderDef {
+  id: string;
+  title: string;
+  summary: string;
+  ideology: number;
+  significance: number;
+  effects: Effect[];
 }

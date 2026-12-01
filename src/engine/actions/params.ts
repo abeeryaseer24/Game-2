@@ -4,7 +4,7 @@
  */
 import type { CharacterKind } from '../types';
 
-export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money';
+export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order';
 
 export interface ParamSpec {
   key: string;
@@ -20,7 +20,7 @@ export interface ParamSpec {
   ownOpen?: boolean;
 }
 
-export type ActionGroup = 'people' | 'media' | 'money' | 'covert' | 'street' | 'state' | 'campaign';
+export type ActionGroup = 'people' | 'media' | 'money' | 'covert' | 'street' | 'state' | 'campaign' | 'congress';
 
 export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec[] }> = {
   praise: { group: 'people', params: [{ key: 'targetId', kind: 'character', label: 'Who' }] },
@@ -77,4 +77,10 @@ export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec
   fundraiser: { group: 'campaign', params: [] },
   courtGroup: { group: 'campaign', params: [{ key: 'groupId', kind: 'group', label: 'Which group' }] },
   autoCampaign: { group: 'campaign', params: [{ key: 'amount', kind: 'money', label: 'How much ($M)' }] },
+  introduceBill: { group: 'congress', params: [{ key: 'billId', kind: 'bill', label: 'Which bill' }] },
+  whipVotes: { group: 'congress', params: [{ key: 'billStateId', kind: 'billState', label: 'Which bill' }] },
+  cutDeal: { group: 'congress', params: [{ key: 'billStateId', kind: 'billState', label: 'Which bill' }] },
+  decideBill: { group: 'congress', params: [{ key: 'billStateId', kind: 'billState', label: 'Which bill' }, { key: 'sign', kind: 'toggle', label: 'Sign it (unticked vetoes)' }] },
+  signOrder: { group: 'congress', params: [{ key: 'orderId', kind: 'order', label: 'Which order' }] },
+  endFilibuster: { group: 'congress', params: [] },
 };

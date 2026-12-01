@@ -13,3 +13,5 @@ export { applyNameOverrides, parseNameFile, type NameFile } from './names';
 export { serialize, deserialize, SaveError, SAVE_VERSION } from './save';
 export { findStorylet, sel, type Storylet, type Choice, type CastSpec } from './storylets';
 export * from './types';
+export { projectBill, billDef, governingParty, isLaw, activeBill, FILIBUSTER_OFF } from './congress';
+export { fundedUntil, canBlock } from './fiscal';

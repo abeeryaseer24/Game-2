@@ -280,6 +280,31 @@ export interface CrisisSpec {
   response?: number;
 }
 
+export type BillStage = 'house' | 'senate' | 'president' | 'law' | 'dead' | 'vetoed';
+
+export interface VoteRecord {
+  chamber: string;
+  day: number;
+  yes: number;
+  no: number;
+  needed: number;
+  passed: boolean;
+  byParty: Record<string, [yes: number, no: number]>;
+}
+
+export interface BillState {
+  id: string;
+  billId: string;
+  sponsorParty: string;
+  stage: BillStage;
+  introducedDay: number;
+  nextVoteDay: number;
+  whip: number;
+  deals: number;
+  votes: VoteRecord[];
+  enactedDay: number | null;
+}
+
 export interface Fact {
   id: string;
   subjectId: string;
@@ -388,6 +413,7 @@ export type Effect =
   | { crisis: CrisisSpec; bindAs?: string }
   | { crisisResponse: Ref; delta: number }
   | { endCrisis: Ref; outcome: 'handled' | 'botched' | 'ended' }
+  | { group: string; relation: number }
   | { fiscal: 'fundYear' | 'fundShort' | 'deal' | 'refuse' | 'block' | 'holdFirm' | 'giveIn' }
   | { regime: RegimeType }
   | { log: string; tags?: string[] };
@@ -463,6 +489,9 @@ export interface GameState {
   facts: Record<string, Fact>;
   scandals: Record<string, Scandal>;
   crises: Record<string, Crisis>;
+  bills: Record<string, BillState>;
+  /** Executive orders signed, by id, with the day signed. */
+  orders: Record<string, number>;
   pending: PendingDecision[];
   queue: ScheduledItem[];
   promises: PromiseRecord[];

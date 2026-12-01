@@ -11,6 +11,7 @@ const GROUPS: { id: ActionGroup; label: string }[] = [
   { id: 'street', label: 'Street' },
   { id: 'state', label: 'The state' },
   { id: 'campaign', label: 'Campaign' },
+  { id: 'congress', label: 'Congress' },
 ];
 
 function options(g: GameState, p: ParamSpec): { id: string; label: string }[] {
@@ -47,6 +48,14 @@ function options(g: GameState, p: ParamSpec): { id: string; label: string }[] {
         .map((u) => ({ id: u.id, label: `${u.name} (${u.ev})` }));
     case 'group':
       return Object.values(g.campaign.groups).map((x) => ({ id: x.id, label: x.name }));
+    case 'bill':
+      return getPack(g.meta.countryId).bills.map((b) => ({ id: b.id, label: b.title }));
+    case 'billState':
+      return Object.values(g.bills)
+        .filter((b) => b.stage === 'house' || b.stage === 'senate' || b.stage === 'president')
+        .map((b) => ({ id: b.id, label: getPack(g.meta.countryId).bills.find((d) => d.id === b.billId)?.title ?? b.billId }));
+    case 'order':
+      return getPack(g.meta.countryId).orders.map((o) => ({ id: o.id, label: o.title }));
     case 'promise':
       return g.promises.filter((x) => !x.fulfilled).map((x) => ({ id: x.id, label: `${x.key}, to ${g.characters[x.to]?.name ?? 'someone'}` }));
     default:

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { GameState } from '../engine';
 import { ActionTray } from './ActionTray';
 import { CampaignRoom } from './CampaignRoom';
+import { CongressRoom } from './CongressRoom';
 import { Dossier } from './Dossier';
 import { ENDING_LABEL, longDate, money } from './format';
 import { CardIndex, CrisisBoard, Docket, Files, Slip, Telex, Wire } from './panels';
@@ -119,6 +120,8 @@ export function Desk() {
               <Dossier g={g} />
               <ActionTray g={g} />
             </>
+          ) : room === 'congress' ? (
+            <CongressRoom g={g} />
           ) : room === 'campaign' ? (
             <CampaignRoom g={g} />
           ) : (
