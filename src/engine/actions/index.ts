@@ -1,5 +1,5 @@
 import { registerBusinessActions } from './business';
-import { registerCampaignActions } from './campaign';
+import { registerCampaignActions, registerFinanceActions } from './campaign';
 import { registerCongressActions, registerMemberActions } from './congress';
 import { registerCovertActions } from './covert';
 import { registerMediaActions } from './media';
@@ -22,6 +22,7 @@ export function ensureActions(): void {
   registerBusinessActions();
   registerRegimeActions();
   registerCampaignActions();
+  registerFinanceActions();
   registerCongressActions();
   registerMemberActions();
   registerWorldActions();

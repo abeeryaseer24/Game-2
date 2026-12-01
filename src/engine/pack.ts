@@ -62,6 +62,7 @@ export interface CountryPack {
   bills: BillDef[];
   orders: OrderDef[];
   nations: NationSeed[];
+  budget: { revenue: Record<string, number>; spending: Record<string, number>; debt: number; debtLimit: number; rate: number; index: number } | null;
   congress: { lowerChamber: string; filibusterChamber: string; cloture: number };
   fiscal: { yearStart: string; firstDeadline: string; blockingChamber: string; blockingSeats: number; majorityChamber: string } | null;
   storylets: Storylet[];

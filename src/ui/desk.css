@@ -473,3 +473,13 @@ table.ledger { width: 100%; border-collapse: collapse; font: .86rem var(--type);
 .members td.acts { display: flex; gap: 10px; white-space: nowrap; }
 .bill { cursor: pointer; }
 .bill.focus { background: rgba(43,63,143,.06); box-shadow: inset 4px 0 0 var(--carbon); padding-left: 10px; }
+
+/* Treasury */
+.room-treasury { display: grid; gap: 22px; }
+.ticker { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px 18px; }
+.ticker span { display: block; font: .72rem var(--sans); color: var(--muted); }
+.ticker b { font: 700 1.15rem var(--type); color: var(--carbon); }
+.ticker b.red { color: var(--stamp); }
+.room-treasury td.acts { display: flex; gap: 8px; justify-content: flex-end; }
+.room-treasury tr.total td { font-weight: 700; border-top: 2px solid var(--ink); }
+.room-treasury td { font-size: .86rem; }

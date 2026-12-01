@@ -6,6 +6,8 @@ import { checkPromises } from './actions/people';
 import { tickBusinessMonthly } from './business';
 import { tickCongress } from './congress';
 import { tickWorldMonthly } from './diplomacy';
+import { tickFinanceMonthly } from './finance';
+import { castRoles, findStorylet as findSt, fireStorylet } from './storylets';
 import { recordDay } from './legacy';
 import { rollHazards, tickCrises } from './crises';
 import { tickFiscal } from './fiscal';
@@ -68,6 +70,8 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
     tickBusinessMonthly(s, r);
     tickCampaignMonthly(s, r);
     tickWorldMonthly(s, r);
+    tickFinanceMonthly(s, r);
+    if (s.meta.date.slice(5) === '04-01' && s.budget) fireBudget(s, r);
     const fell = tickRegimeMonthly(s, r);
     if (fell) s.meta.ended = { reason: fell, day: s.meta.day };
     tickLeadershipMonthly(s);
@@ -148,4 +152,12 @@ export function advance(state: GameState, span: Span): AdvanceResult {
     }
   }
   return { state: s, log: newEntries(s, marker), daysAdvanced: days, stoppedBy, interrupts: all };
+}
+
+/** Every spring the budget fight begins. */
+function fireBudget(s: GameState, r: Rng): void {
+  const st = findSt(getPack(s.meta.countryId).storylets, s.meta.role === 'head' ? 'budget-proposal' : 'budget-counter');
+  if (!st) return;
+  const cast = castRoles(s, st, r);
+  if (cast) fireStorylet(s, st, cast, r);
 }

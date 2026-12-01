@@ -1,6 +1,7 @@
 /** Campaign actions: ads, rallies, field offices, donors and interest groups. */
 import { addStat } from '../effects';
 import { allocate, effortFor, spend } from '../elections';
+import { changeLine, LINE_LABEL, pressureFed } from '../finance';
 import { log } from '../log';
 import { clamp } from '../memory';
 import { getPack } from '../pack';
@@ -15,6 +16,38 @@ function unitError(s: GameState, p: Params): string | null {
 
 const unitName = (s: GameState, id: string) => getPack(s.meta.countryId).units.find((u) => u.id === id)?.name ?? id;
 const chest = (s: GameState) => s.campaign.funds[s.meta.playerPartyId] ?? 0;
+
+export function registerFinanceActions(): void {
+  registerAction<{ line?: string; delta?: number }>({
+    id: 'proposeBudget',
+    label: 'Propose a budget change',
+    roles: ['head'],
+    cost: () => ({ ap: 2, pc: 3 }),
+    validate: (s, p) => {
+      if (!s.budget) return 'There is no budget to change.';
+      if (typeof p.line !== 'string' || !(p.line in s.budget.revenue || p.line in s.budget.spending) || p.line === 'interest') return 'Choose a line you can change.';
+      const d = Number(p.delta);
+      return Number.isFinite(d) && d !== 0 && Math.abs(d) <= 400 ? null : 'Change a line by up to $400bn.';
+    },
+    resolve: (s, p) => {
+      const applied = changeLine(s, p.line as string, Number(p.delta));
+      const verb = applied === Number(p.delta) ? 'passes' : 'waters down';
+      log(s, 'congress', `Congress ${verb} your change to ${LINE_LABEL[p.line as string] ?? p.line}: ${applied > 0 ? '+' : ''}$${applied.toFixed(0)}bn a year.`, { tags: ['congress', 'budget'] });
+    },
+  });
+
+  registerAction({
+    id: 'pressureFed',
+    label: 'Lean on the Federal Reserve',
+    roles: ['head'],
+    dark: true,
+    cost: () => ({ ap: 1, pc: 3 }),
+    validate: (s) => (s.budget ? null : 'There is no central bank here.'),
+    resolve: (s, _p, r) => {
+      pressureFed(s, r);
+    },
+  });
+}
 
 export function registerCampaignActions(): void {
   registerAction<{ unitId?: string; amount?: number }>({

@@ -3,6 +3,7 @@ import { checkCondition, resolveRef, type Cast } from './conditions';
 import { closeCrisis, nudgeResponse, openCrisis } from './crises';
 import { ceasefire, nationForCrisis, strike } from './diplomacy';
 import { addPolicy } from './economy';
+import { changeLine, pressureFed, raiseCeiling } from './finance';
 import { applyFiscal } from './fiscal';
 import { addFact } from './facts';
 import { log } from './log';
@@ -136,6 +137,15 @@ function applyEffect(s: GameState, e: Effect, ctx: EffectCtx): void {
   if ('group' in e) {
     const g = s.campaign.groups[e.group];
     if (g) g.relation = clamp(-1, 1, g.relation + e.relation);
+    return;
+  }
+  if ('budget' in e) {
+    changeLine(s, e.budget, e.delta);
+    return;
+  }
+  if ('finance' in e) {
+    if (e.finance === 'raiseCeiling') raiseCeiling(s, 4000);
+    else pressureFed(s, ctx.r);
     return;
   }
   if ('fiscal' in e) {

@@ -3,6 +3,7 @@
  * functions, Maps, Sets or Dates. Authored content (packs, storylets) may hold
  * functions; it never enters state.
  */
+import type { Budget } from './finance';
 import type { RngState } from './rng';
 
 export type Role = 'head' | 'juniorPartner' | 'opposition' | 'minorOpposition' | 'extraParliamentary';
@@ -458,6 +459,8 @@ export type Effect =
   | { crisisResponse: Ref; delta: number }
   | { endCrisis: Ref; outcome: 'handled' | 'botched' | 'ended' }
   | { group: string; relation: number }
+  | { budget: string; delta: number }
+  | { finance: 'raiseCeiling' | 'pressureFed' }
   | { world: 'backDown' | 'hold' | 'escalate' | 'ceasefire'; about: Ref }
   | { fiscal: 'fundYear' | 'fundShort' | 'deal' | 'refuse' | 'block' | 'holdFirm' | 'giveIn' }
   | { regime: RegimeType }
@@ -536,6 +539,8 @@ export interface GameState {
   crises: Record<string, Crisis>;
   bills: Record<string, BillState>;
   nations: Record<string, Nation>;
+  /** Public finances; absent for packs that do not model them. */
+  budget: Budget | null;
   /** Executive orders signed, by id, with the day signed. */
   orders: Record<string, number>;
   pending: PendingDecision[];

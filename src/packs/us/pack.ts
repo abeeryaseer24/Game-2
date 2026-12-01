@@ -5,6 +5,7 @@
  */
 import type { CountryPack, PersonSeed } from '../../engine/pack';
 import { US_CRISIS_STORYLETS, US_HAZARDS, US_WORLD_STORYLETS } from './crises';
+import { US_BUDGET, US_FINANCE_STORYLETS } from './finance';
 import { US_BILLS, US_ORDERS } from './legislation';
 import { US_NAMES } from './names';
 import { US_NATIONS } from './world';
@@ -85,6 +86,8 @@ export const US_PACK: CountryPack = {
     { id: 'j-courier', name: 'Bonnie Strickland', kind: 'journalist', outletId: 'courier', title: 'Columnist, The Heartland Courier' },
 
     { id: 'off-intel', name: 'Alan Reece', kind: 'official', title: 'Director of National Intelligence', traits: { integrity: 0.4 } },
+    { id: 'fed-chair', name: 'Lionel Shawcross', kind: 'official', title: 'Chair of the Federal Reserve', post: 'Chair of the Federal Reserve', traits: { integrity: 0.8, competence: 0.85 },
+      bio: 'Speaks in sentences engineered to move markets by exactly nothing. Has outlasted two presidents who wanted him gone.' },
     { id: 'off-fbi', name: 'Patricia Kolbe', kind: 'official', title: 'Director, Federal Bureau of Investigation', traits: { integrity: 0.75 } },
 
     { id: 'donor-1', name: 'Victor Lasalle', kind: 'donor', title: 'Chairman, Lasalle Logistics', traits: { integrity: 0.2 } },
@@ -233,9 +236,10 @@ export const US_PACK: CountryPack = {
   senateClassUp,
   hazards: US_HAZARDS,
   bills: US_BILLS,
+  budget: US_BUDGET,
   nations: US_NATIONS,
   orders: US_ORDERS,
   congress: { lowerChamber: 'house', filibusterChamber: 'senate', cloture: 60 },
   fiscal: { yearStart: '10-01', firstDeadline: '2027-01-30', blockingChamber: 'senate', blockingSeats: 41, majorityChamber: 'house' },
-  storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS],
+  storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS],
 };

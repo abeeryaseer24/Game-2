@@ -61,6 +61,10 @@ function options(g: GameState, p: ParamSpec): { id: string; label: string }[] {
       return Object.values(g.nations).map((n) => ({ id: n.id, label: n.name }));
     case 'approach':
       return ['compliment', 'ask', 'threaten', 'promise', 'insult'].map((a) => ({ id: a, label: a[0]!.toUpperCase() + a.slice(1) }));
+    case 'line':
+      return g.budget ? [...Object.keys(g.budget.revenue), ...Object.keys(g.budget.spending)].filter((k) => k !== 'interest').map((k) => ({ id: k, label: k })) : [];
+    case 'member':
+      return g.legislature.members.map((m) => ({ id: m.id, label: `${m.name} (${m.state})` }));
     case 'promise':
       return g.promises.filter((x) => !x.fulfilled).map((x) => ({ id: x.id, label: `${x.key}, to ${g.characters[x.to]?.name ?? 'someone'}` }));
     default:

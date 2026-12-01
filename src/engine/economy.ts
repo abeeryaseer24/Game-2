@@ -43,7 +43,7 @@ export function tickEconomyMonthly(s: GameState, r: Rng): void {
   const monthlyDeficit = e.baseDeficit / 12 + extra;
   addStat(s, 'treasury', -extra);
   e.gdp *= 1 + e.gdpGrowth / 1200;
-  e.debtToGdp = clamp(0, 400, e.debtToGdp + (monthlyDeficit / e.gdp) * 100);
+  if (!s.budget) e.debtToGdp = clamp(0, 400, e.debtToGdp + (monthlyDeficit / e.gdp) * 100);
 }
 
 export function tickOpinionMonthly(s: GameState, r: Rng): void {

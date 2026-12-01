@@ -4,7 +4,7 @@
  */
 import type { CharacterKind } from '../types';
 
-export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach' | 'member';
+export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach' | 'member' | 'line';
 
 export interface ParamSpec {
   key: string;
@@ -86,6 +86,8 @@ export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec
   endFilibuster: { group: 'congress', params: [] },
   whipMember: { group: 'congress', params: [{ key: 'billStateId', kind: 'billState', label: 'Which bill' }, { key: 'memberId', kind: 'member', label: 'Which member' }] },
   memberDeal: { group: 'congress', params: [{ key: 'billStateId', kind: 'billState', label: 'Which bill' }, { key: 'memberId', kind: 'member', label: 'Which member' }] },
+  proposeBudget: { group: 'congress', params: [{ key: 'line', kind: 'line', label: 'Which line' }, { key: 'delta', kind: 'money', label: 'Change ($bn a year, negative cuts)' }] },
+  pressureFed: { group: 'covert', params: [] },
   leanOnMember: { group: 'congress', params: [{ key: 'memberId', kind: 'member', label: 'Which member' }] },
   phoneLeader: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }, { key: 'approach', kind: 'approach', label: 'How to play it' }] },
   tradeDeal: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },

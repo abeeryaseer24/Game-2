@@ -7,7 +7,7 @@ import { getPack, hasPack } from './pack';
 import { defaultRegime, DEFAULT_POWER_BASES } from './regime';
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 export const SAVE_FORMAT = 'mandate-save';
 
 export interface SaveEnvelope {
@@ -66,6 +66,14 @@ export const MIGRATIONS: Record<number, Migration> = {
     for (const b of Object.values(st.bills ?? {}) as Record<string, any>[]) {
       b.memberWhip ??= [];
       b.memberDeals ??= [];
+    }
+  },
+  // v8 added public finances.
+  7: (env) => {
+    const st = env.state as Record<string, any>;
+    if (st.budget === undefined) {
+      const pb = hasPack(st.meta.countryId) ? getPack(st.meta.countryId).budget : null;
+      st.budget = pb ? { ...pb, revenue: { ...pb.revenue }, spending: { ...pb.spending }, effectiveRate: 3.3, yield10: 4.2, confidence: 95, pressure: 0, defaultCrisisId: null } : null;
     }
   },
 };
