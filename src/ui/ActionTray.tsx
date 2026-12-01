@@ -1,6 +1,6 @@
 /** The out-tray: every action you can take, grouped, with the pickers each one needs. */
 import { useMemo, useState } from 'react';
-import { listActions, type ActionGroup, type GameState, type ParamSpec } from '../engine';
+import { getPack, listActions, type ActionGroup, type GameState, type ParamSpec } from '../engine';
 import { useDesk } from './store';
 
 const GROUPS: { id: ActionGroup; label: string }[] = [
@@ -10,6 +10,7 @@ const GROUPS: { id: ActionGroup; label: string }[] = [
   { id: 'covert', label: 'Covert' },
   { id: 'street', label: 'Street' },
   { id: 'state', label: 'The state' },
+  { id: 'campaign', label: 'Campaign' },
 ];
 
 function options(g: GameState, p: ParamSpec): { id: string; label: string }[] {
@@ -39,6 +40,13 @@ function options(g: GameState, p: ParamSpec): { id: string; label: string }[] {
       return Object.values(g.outlets)
         .filter((o) => !o.banned)
         .map((o) => ({ id: o.id, label: o.name }));
+    case 'unit':
+      return getPack(g.meta.countryId)
+        .units.slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((u) => ({ id: u.id, label: `${u.name} (${u.ev})` }));
+    case 'group':
+      return Object.values(g.campaign.groups).map((x) => ({ id: x.id, label: x.name }));
     case 'promise':
       return g.promises.filter((x) => !x.fulfilled).map((x) => ({ id: x.id, label: `${x.key}, to ${g.characters[x.to]?.name ?? 'someone'}` }));
     default:
@@ -65,6 +73,7 @@ export function ActionTray({ g }: { g: GameState }) {
     for (const p of a?.params ?? []) {
       if (p.kind === 'character' && selectedId && options(g, p).some((o) => o.id === selectedId)) init[p.key] = selectedId;
       if (p.kind === 'days') init[p.key] = 60;
+      if (p.kind === 'money') init[p.key] = 5;
       if (p.kind === 'toggle') init[p.key] = false;
     }
     setValues(init);
@@ -114,6 +123,13 @@ export function ActionTray({ g }: { g: GameState }) {
                   <label key={p.key}>
                     <span>{p.label}</span>
                     <input value={String(values[p.key] ?? '')} onChange={(e) => set(e.target.value)} placeholder="a seat on the committee" />
+                  </label>
+                );
+              if (p.kind === 'money')
+                return (
+                  <label key={p.key}>
+                    <span>{p.label}</span>
+                    <input type="number" min={1} step={1} value={Number(values[p.key] ?? 5)} onChange={(e) => set(Number(e.target.value))} />
                   </label>
                 );
               if (p.kind === 'days')

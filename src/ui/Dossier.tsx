@@ -57,6 +57,7 @@ export function Dossier({ g }: { g: GameState }) {
                 {c.post ?? c.title}
                 {faction ? ` · ${faction.name}` : party ? ` · ${party.shortName}` : ''}
               </p>
+              {c.nickname && <p className="nick">The papers call {isMe ? 'you' : c.name.split(' ')[0]} “{c.nickname}”.</p>}
               {c.bio && <p className="bio">{c.bio}</p>}
             </div>
           </div>

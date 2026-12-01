@@ -85,4 +85,7 @@ export const ENDING_LABEL: Record<string, string> = {
   overthrown: 'Overthrown by the people',
   crushed: 'Uprising crushed; you are in prison',
   exiled: 'Uprising failed; you are in exile',
+  lostReelection: 'Defeated for re-election',
+  lostGeneral: 'Lost the general election',
+  lostPrimary: 'Lost the nomination',
 };
