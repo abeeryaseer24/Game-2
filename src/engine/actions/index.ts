@@ -23,3 +23,4 @@ export function ensureActions(): void {
 
 export { checkPromises } from './people';
 export * from './registry';
+export { ACTION_META, type ActionGroup, type ParamKind, type ParamSpec } from './params';

@@ -3,6 +3,7 @@
  * validates role, cost and target before anything changes.
  */
 import type { Rng } from '../rng';
+import { ACTION_META } from './params';
 import { PC_FLOOR } from '../storylets';
 import type { Character, GameState, Role } from '../types';
 
@@ -77,7 +78,17 @@ export function performAction(s: GameState, a: PlayerAction, r: Rng): string | n
 export function listActions(s: GameState) {
   return allActions().map((def) => {
     const reason = checkBasics(s, def, {});
-    return { id: def.id, label: def.label, dark: def.dark ?? false, cost: effectiveCost(s, def, {}), available: reason === null, reason };
+    const meta = ACTION_META[def.id] ?? { group: 'people' as const, params: [] };
+    return {
+      id: def.id,
+      label: def.label,
+      dark: def.dark ?? false,
+      group: meta.group,
+      params: meta.params,
+      cost: effectiveCost(s, def, {}),
+      available: reason === null,
+      reason,
+    };
   });
 }
 

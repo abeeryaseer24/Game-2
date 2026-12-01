@@ -1,0 +1,68 @@
+/**
+ * What each action needs from the player, as data. Interfaces build their
+ * pickers from this; the engine never renders anything.
+ */
+import type { CharacterKind } from '../types';
+
+export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle';
+
+export interface ParamSpec {
+  key: string;
+  kind: ParamKind;
+  label: string;
+  /** For characters: only these kinds are sensible targets. */
+  kinds?: CharacterKind[];
+  /** For characters: only members of the player's party with a post. */
+  ownPostHolders?: boolean;
+  /** For facts: only facts the player knows and that are still secret. */
+  knownSecret?: boolean;
+  /** For scandals: only open stories about the player or their party. */
+  ownOpen?: boolean;
+}
+
+export type ActionGroup = 'people' | 'media' | 'money' | 'covert' | 'street' | 'state';
+
+export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec[] }> = {
+  praise: { group: 'people', params: [{ key: 'targetId', kind: 'character', label: 'Who' }] },
+  rebuke: {
+    group: 'people',
+    params: [
+      { key: 'targetId', kind: 'character', label: 'Who' },
+      { key: 'publicly', kind: 'toggle', label: 'In public' },
+    ],
+  },
+  promise: {
+    group: 'people',
+    params: [
+      { key: 'targetId', kind: 'character', label: 'To whom' },
+      { key: 'key', kind: 'text', label: 'What you promise' },
+      { key: 'dueInDays', kind: 'days', label: 'Due in (days)' },
+    ],
+  },
+  keepPromise: { group: 'people', params: [{ key: 'promiseId', kind: 'promise', label: 'Which promise' }] },
+  sack: { group: 'people', params: [{ key: 'targetId', kind: 'character', label: 'Who', ownPostHolders: true }] },
+  speech: { group: 'media', params: [] },
+  leakFact: { group: 'media', params: [{ key: 'factId', kind: 'fact', label: 'What to leak', knownSecret: true }] },
+  courtTycoon: { group: 'money', params: [{ key: 'targetId', kind: 'character', label: 'Which tycoon', kinds: ['tycoon'] }] },
+  regulate: { group: 'money', params: [{ key: 'companyId', kind: 'company', label: 'Which company' }] },
+  nationalise: { group: 'money', params: [{ key: 'companyId', kind: 'company', label: 'Which company' }] },
+  surveil: { group: 'covert', params: [{ key: 'targetId', kind: 'character', label: 'Who' }] },
+  orderArrest: { group: 'covert', params: [{ key: 'targetId', kind: 'character', label: 'Who' }] },
+  coverUp: {
+    group: 'covert',
+    params: [
+      { key: 'scandalId', kind: 'scandal', label: 'Which story', ownOpen: true },
+      { key: 'executorId', kind: 'character', label: 'Who does it', kinds: ['official', 'minister', 'officer'] },
+    ],
+  },
+  organiseRally: { group: 'street', params: [] },
+  buildNetwork: { group: 'street', params: [] },
+  courtOfficers: { group: 'street', params: [] },
+  generalStrike: { group: 'street', params: [] },
+  launchUprising: { group: 'street', params: [] },
+  declareEmergency: { group: 'state', params: [] },
+  shutOutlet: { group: 'state', params: [{ key: 'outletId', kind: 'outlet', label: 'Which outlet' }] },
+  purgeCourts: { group: 'state', params: [] },
+  suspendElections: { group: 'state', params: [] },
+  proclaimRule: { group: 'state', params: [] },
+};
