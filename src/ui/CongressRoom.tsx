@@ -1,6 +1,9 @@
 /** The Capitol: seat charts, bills in motion, the catalogue, orders and the funding clock. */
+import { useState } from 'react';
 import {
   billDef,
+  memberYes,
+  type BillState,
   canBlock,
   FILIBUSTER_OFF,
   fundedUntil,
@@ -13,14 +16,29 @@ import {
   type GameState,
 } from '../engine';
 import { longDate } from './format';
+import { MembersPanel } from './MembersPanel';
 import { useDesk } from './store';
 
 /** A hemicycle of dots, one per seat, left party on the left. */
-function Hemicycle({ g, chamber }: { g: GameState; chamber: Chamber }) {
+function Hemicycle({ g, chamber, bill }: { g: GameState; chamber: Chamber; bill: BillState | null }) {
   const [right, left] = twoParties(g);
   const order = [left, ...Object.keys(chamber.byParty).filter((p) => p !== left && p !== right), right];
   const colours: string[] = [];
-  for (const p of order) for (let i = 0; i < (chamber.byParty[p] ?? 0); i++) colours.push(g.parties[p]?.colour ?? '#888');
+  const faded: boolean[] = [];
+  const seated = g.legislature.members.filter((m) => m.chamber === chamber.id);
+  const def = bill ? billDef(g, bill.billId) : undefined;
+  if (seated.length) {
+    // Seats run from the most left-wing member to the most right-wing.
+    for (const m of [...seated].sort((a, b) => a.ideology - b.ideology)) {
+      colours.push(g.parties[m.party]?.colour ?? '#888');
+      faded.push(Boolean(def && bill && memberYes(g, m, bill, def) < 0.5));
+    }
+  } else {
+    for (const p of order) for (let i = 0; i < (chamber.byParty[p] ?? 0); i++) {
+      colours.push(g.parties[p]?.colour ?? '#888');
+      faded.push(false);
+    }
+  }
   const n = colours.length;
   const rows = n > 200 ? 9 : 5;
   const seats: { x: number; y: number }[] = [];
@@ -40,7 +58,7 @@ function Hemicycle({ g, chamber }: { g: GameState; chamber: Chamber }) {
     <figure className="hemi">
       <svg viewBox="0 0 220 115" role="img" aria-label={`${chamber.name}: ${order.map((p) => `${g.parties[p]?.shortName} ${chamber.byParty[p] ?? 0}`).join(', ')}`}>
         {seats.slice(0, n).map((s, i) => (
-          <circle key={i} cx={s.x} cy={s.y} r={dot} fill={colours[i]} />
+          <circle key={i} cx={s.x} cy={s.y} r={dot} fill={colours[i]} opacity={faded[i] ? 0.22 : 1} />
         ))}
       </svg>
       <figcaption>
@@ -69,6 +87,8 @@ export function CongressRoom({ g }: { g: GameState }) {
   const head = g.meta.role === 'head';
   const bills = Object.values(g.bills).sort((a, b) => b.introducedDay - a.introducedDay);
   const moving = bills.filter((b) => b.stage === 'house' || b.stage === 'senate' || b.stage === 'president');
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const focus = moving.find((b) => b.id === focusId) ?? moving[0] ?? null;
   const done = bills.filter((b) => !moving.includes(b)).slice(0, 12);
   const deadline = fundedUntil(g);
   const shutdown = typeof g.flags['fiscal:shutdown'] === 'string';
@@ -80,7 +100,7 @@ export function CongressRoom({ g }: { g: GameState }) {
       <section className="sheet capitol">
         <div className="hemis">
           {g.legislature.chambers.map((c) => (
-            <Hemicycle key={c.id} g={g} chamber={c} />
+            <Hemicycle key={c.id} g={g} chamber={c} bill={focus} />
           ))}
         </div>
         <p className="meta">
@@ -99,12 +119,13 @@ export function CongressRoom({ g }: { g: GameState }) {
       <section className="sheet">
         <h3>Bills in motion</h3>
         {moving.length === 0 && <p className="empty-ink">Nothing before Congress. Introduce something below.</p>}
+        {focus && <p className="meta">Seat charts show the {billDef(g, focus.billId)?.title}: faded seats are projected to vote no.</p>}
         {moving.map((b) => {
           const def = billDef(g, b.billId)!;
           const proj = projectBill(g, b);
           const mine = b.sponsorParty === me;
           return (
-            <article key={b.id} className="bill">
+            <article key={b.id} className={`bill${focus?.id === b.id ? ' focus' : ''}`} onClick={() => setFocusId(b.id)}>
               <header>
                 <h4>{def.title}</h4>
                 <span className="stage">{STAGE_TEXT[b.stage]}</span>
@@ -139,6 +160,8 @@ export function CongressRoom({ g }: { g: GameState }) {
           );
         })}
       </section>
+
+      <MembersPanel g={g} bill={focus} />
 
       <div className="war-cols">
         <section className="sheet">

@@ -6,6 +6,7 @@
 import { addStat, applyEffects } from './effects';
 import { otherParty, twoParties } from './elections';
 import { newId } from './ids';
+import { memberTally } from './members';
 import { bump, L } from './legacy';
 import { log } from './log';
 import { clamp, opinion } from './memory';
@@ -42,6 +43,8 @@ export function introduce(s: GameState, billId: string, sponsorParty: string): B
     nextVoteDay: s.meta.day + VOTE_DELAY_DAYS,
     whip: 0,
     deals: 0,
+    memberWhip: [],
+    memberDeals: [],
     votes: [],
     enactedDay: null,
   };
@@ -64,6 +67,7 @@ export function factionYes(s: GameState, b: BillState, def: BillDef, partyId: st
 }
 
 export function tally(s: GameState, b: BillState, def: BillDef, chamber: Chamber, r: Rng | null): VoteRecord {
+  if (s.legislature.members.some((m) => m.chamber === chamber.id)) return finishVote(s, b, chamber, memberTally(s, b, def, chamber, r));
   const byParty: Record<string, [number, number]> = {};
   let yes = 0;
   for (const [partyId, seats] of Object.entries(chamber.byParty)) {
@@ -81,13 +85,18 @@ export function tally(s: GameState, b: BillState, def: BillDef, chamber: Chamber
     byParty[partyId] = [py, seats - py];
     yes += py;
   }
+  return finishVote(s, b, chamber, { yes, byParty, roll: '' });
+}
+
+function finishVote(s: GameState, b: BillState, chamber: Chamber, t: { yes: number; byParty: Record<string, [number, number]>; roll: string }): VoteRecord {
+  const { yes, byParty, roll } = t;
   const pack = getPack(s.meta.countryId);
   const filibuster = chamber.id === pack.congress.filibusterChamber && !s.flags[FILIBUSTER_OFF];
   const needed = filibuster ? pack.congress.cloture : Math.floor(chamber.seats / 2) + 1;
   // A tie in the Senate goes to the vice-president, who sides with the government.
   const tieBreak = !filibuster && chamber.id === pack.congress.filibusterChamber && yes === chamber.seats / 2 && b.sponsorParty === governingParty(s);
   const passed = yes >= needed || tieBreak;
-  return { chamber: chamber.id, day: s.meta.day, yes, no: chamber.seats - yes, needed, passed, byParty };
+  return { chamber: chamber.id, day: s.meta.day, yes, no: chamber.seats - yes, needed, passed, byParty, ...(roll ? { roll } : {}) };
 }
 
 function enact(s: GameState, b: BillState, def: BillDef, r: Rng): void {

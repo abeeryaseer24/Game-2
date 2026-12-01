@@ -73,6 +73,7 @@ describe('votes', () => {
 describe('the President', () => {
   it('a bill from the other side reaches your desk and you can veto it', () => {
     let s = rep('veto');
+    s.legislature.members = []; // bloc voting, so the chamber totals below decide
     s.flags['congress:noFilibuster'] = true;
     s.legislature.chambers.find((c) => c.id === 'house')!.byParty = { rep: 200, dem: 235 };
     s.legislature.chambers.find((c) => c.id === 'senate')!.byParty = { rep: 45, dem: 55 };

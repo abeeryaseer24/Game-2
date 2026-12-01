@@ -7,7 +7,7 @@ import { getPack, hasPack } from './pack';
 import { defaultRegime, DEFAULT_POWER_BASES } from './regime';
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 export const SAVE_FORMAT = 'mandate-save';
 
 export interface SaveEnvelope {
@@ -58,6 +58,15 @@ export const MIGRATIONS: Record<number, Migration> = {
   // v6 added nations.
   5: (env) => {
     (env.state as Record<string, any>).nations ??= {};
+  },
+  // v7 added the 535 (older saves keep bloc voting) and per-member whipping.
+  6: (env) => {
+    const st = env.state as Record<string, any>;
+    st.legislature.members ??= [];
+    for (const b of Object.values(st.bills ?? {}) as Record<string, any>[]) {
+      b.memberWhip ??= [];
+      b.memberDeals ??= [];
+    }
   },
 };
 

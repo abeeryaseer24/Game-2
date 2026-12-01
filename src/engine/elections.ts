@@ -4,6 +4,7 @@
  * positive toward the more right-wing of the two.
  */
 import { addStat } from './effects';
+import { replaceMember, syncChambers } from './members';
 import { log } from './log';
 import { clamp, opinion } from './memory';
 import { getPack, type CountryPack } from './pack';
@@ -339,9 +340,34 @@ export function resolveElection(s: GameState, r: Rng): ElectionResult {
     result.popular[left] = (result.popular[left] ?? 0) + (u.votes * (100 - rs)) / 100;
   }
 
+  const members = s.legislature.members;
+  const freshName = () => {
+    for (let i = 0; i < 50; i++) {
+      const n = `${r.pick(pack.names.first)} ${r.pick(pack.names.last)}`;
+      if (!members.some((m) => m.name === n)) return n;
+    }
+    return `${r.pick(pack.names.first)} ${r.pick(pack.names.last)}`;
+  };
+  const ideologyOf = (p: string) => s.parties[p]?.ideology ?? 0;
+
   // House: seats follow the national vote.
   const house = s.legislature.chambers.find((x) => x.id === 'house');
-  if (house) {
+  if (house && members.some((m) => m.chamber === house.id)) {
+    for (const m of members.filter((x) => x.chamber === house.id)) {
+      let incumbent = true;
+      if (r.chance(0.04 + m.seniority * 0.003)) {
+        replaceMember(m, m.party, ideologyOf(m.party), freshName(), r);
+        incumbent = false;
+      }
+      const edge = incumbent ? (m.party === right ? 2 : -2) : 0;
+      const share = (shifted[right] ?? 50) + m.lean + edge + r.normal(0, 3);
+      const winner = share >= 50 ? right : left;
+      if (winner !== m.party) replaceMember(m, winner, ideologyOf(winner), freshName(), r);
+      else m.seniority += 2;
+    }
+    syncChambers(s);
+    result.houseAfter = { ...house.byParty };
+  } else if (house) {
     const rightPop = (result.popular[right] ?? 0) / ((result.popular[right] ?? 0) + (result.popular[left] ?? 1)) * 100;
     const rightSeats = Math.round(clamp(140, 295, house.seats / 2 + (rightPop - 50) * 9 + r.normal(0, 4)));
     house.byParty = { [right]: rightSeats, [left]: house.seats - rightSeats };
@@ -351,7 +377,17 @@ export function resolveElection(s: GameState, r: Rng): ElectionResult {
   // Senate: the class that is up.
   const senate = s.legislature.chambers.find((x) => x.id === 'senate');
   const cls = pack.senateClassUp(Number(s.meta.date.slice(0, 4)));
-  if (senate) {
+  if (senate && members.some((m) => m.chamber === senate.id)) {
+    for (const m of members.filter((x) => x.chamber === senate.id && x.seat === cls)) {
+      const winner = result.units[m.state]?.winner ?? m.party;
+      if (r.chance(0.05 + m.seniority * 0.002)) replaceMember(m, m.party, ideologyOf(m.party), freshName(), r);
+      if (winner !== m.party) replaceMember(m, winner, ideologyOf(winner), freshName(), r);
+      else m.seniority += 6;
+      c.senate[`${m.state}:${cls}`] = winner;
+    }
+    syncChambers(s);
+    result.senateAfter = { ...senate.byParty };
+  } else if (senate) {
     for (const u of pack.units.filter((x) => x.senateClasses.includes(cls) && x.id === x.state)) {
       const key = `${u.state}:${cls}`;
       const held = c.senate[key];
@@ -454,6 +490,7 @@ export function initCampaign(s: GameState, pack: CountryPack): Campaign {
     if (u.id !== u.state) continue;
     for (const cls of u.senateClasses) senate[`${u.state}:${cls}`] = u.lean >= 0 ? right : left;
   }
+  for (const m of s.legislature.members) if (m.chamber === pack.congress.filibusterChamber) senate[`${m.state}:${m.seat}`] = m.party;
   const next = pack.electionCalendar.find((x) => x.date > s.meta.date) ?? pack.electionCalendar[0]!;
   return {
     funds: { [right]: 35, [left]: 30 },

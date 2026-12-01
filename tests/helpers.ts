@@ -76,7 +76,7 @@ export function makeState(seed = 'test', extra: Character[] = []): GameState {
     factions: {
       'blue-left': { id: 'blue-left', partyId: 'blue', name: 'Left wing', ideology: -0.6, strength: 0.4, mood: 0 },
     },
-    legislature: { chambers: [{ id: 'lower', name: 'Lower', seats: 100, byParty: { blue: 55, red: 45 } }] },
+    legislature: { chambers: [{ id: 'lower', name: 'Lower', seats: 100, byParty: { blue: 55, red: 45 } }], members: [] },
     outlets: { paper: { id: 'paper', name: 'The Ledger', lean: 0, reach: 0.6, relation: 0, banned: false } },
     companies: {},
     powerBases: { ...DEFAULT_POWER_BASES },

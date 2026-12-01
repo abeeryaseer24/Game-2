@@ -461,3 +461,15 @@ table.ledger { width: 100%; border-collapse: collapse; font: .86rem var(--type);
 .crisis.big { background: #f3eedf; border-left: 5px solid var(--stamp); padding: 12px 14px; margin-bottom: 10px; }
 .crisis.big h4 { font: 400 1.1rem var(--serif); margin: 0 0 8px; }
 .sub-h { margin-top: 18px !important; }
+
+/* Members */
+.members-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.filters { display: flex; gap: 6px; }
+.filters select, .filters input { font: .8rem var(--sans); padding: 5px 6px; border: 1px solid #a99f86; background: #fffdf6; }
+.filters input { width: 110px; }
+.members td { font-size: .82rem; }
+.members td.yes { color: #3e6b3a; font-weight: 700; }
+.members td.no { color: var(--stamp); }
+.members td.acts { display: flex; gap: 10px; white-space: nowrap; }
+.bill { cursor: pointer; }
+.bill.focus { background: rgba(43,63,143,.06); box-shadow: inset 4px 0 0 var(--carbon); padding-left: 10px; }

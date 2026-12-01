@@ -4,7 +4,8 @@
  */
 import { ensureActions, performAction, type PlayerAction } from './actions';
 import { reviewGoals } from './ai';
-import { initCampaign } from './elections';
+import { initCampaign, twoParties } from './elections';
+import { generateMembers, seatNotables } from './members';
 import { applyNameOverrides } from './names';
 import { getPack, type CountryPack, type PersonSeed } from './pack';
 import { AP_PER_WEEK, newEntries } from './pipeline';
@@ -132,7 +133,7 @@ export function createGame(opts: NewGameOptions): GameState {
     characters,
     parties: Object.fromEntries(pack.parties.map((p) => [p.id, { ...p, inGovernment: p.id === pack.presentDay.governingPartyId }])),
     factions: Object.fromEntries(pack.factions.map((f) => [f.id, { ...f }])),
-    legislature: { chambers: pack.chambers.map((c) => ({ ...c, byParty: { ...c.byParty } })) },
+    legislature: { chambers: pack.chambers.map((c) => ({ ...c, byParty: { ...c.byParty } })), members: [] },
     outlets: Object.fromEntries(pack.outlets.map((o) => [o.id, { ...o, banned: false }])),
     companies: Object.fromEntries(pack.companies.map((c) => [c.id, { ...c, outletIds: [...c.outletIds], status: 'private' as const }])),
     powerBases: { ...pack.powerBases },
@@ -158,6 +159,12 @@ export function createGame(opts: NewGameOptions): GameState {
   };
 
   s.meta.role = deriveRole(s);
+  const [rightParty, leftParty] = twoParties(s);
+  s.legislature.members = generateMembers(s, pack, r, name, rightParty, leftParty);
+  seatNotables(
+    s,
+    Object.values(s.characters).filter((c) => c.kind === 'legislator' || /Senate|House Minority|Senator/.test(c.post ?? c.title)),
+  );
   s.campaign = initCampaign(s, pack);
   if (s.meta.role === 'head') s.meta.termStart = pack.presentDay.termStart;
   // Every party leader holds the office their party's position gives them.

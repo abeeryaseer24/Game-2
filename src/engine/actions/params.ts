@@ -4,7 +4,7 @@
  */
 import type { CharacterKind } from '../types';
 
-export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach';
+export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach' | 'member';
 
 export interface ParamSpec {
   key: string;
@@ -84,6 +84,9 @@ export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec
   decideBill: { group: 'congress', params: [{ key: 'billStateId', kind: 'billState', label: 'Which bill' }, { key: 'sign', kind: 'toggle', label: 'Sign it (unticked vetoes)' }] },
   signOrder: { group: 'congress', params: [{ key: 'orderId', kind: 'order', label: 'Which order' }] },
   endFilibuster: { group: 'congress', params: [] },
+  whipMember: { group: 'congress', params: [{ key: 'billStateId', kind: 'billState', label: 'Which bill' }, { key: 'memberId', kind: 'member', label: 'Which member' }] },
+  memberDeal: { group: 'congress', params: [{ key: 'billStateId', kind: 'billState', label: 'Which bill' }, { key: 'memberId', kind: 'member', label: 'Which member' }] },
+  leanOnMember: { group: 'congress', params: [{ key: 'memberId', kind: 'member', label: 'Which member' }] },
   phoneLeader: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }, { key: 'approach', kind: 'approach', label: 'How to play it' }] },
   tradeDeal: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },
   toggleSanctions: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },

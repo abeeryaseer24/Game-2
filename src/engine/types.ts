@@ -100,6 +100,30 @@ export interface Faction {
   mood: number;
 }
 
+/** One seat in the legislature: lightweight, not a full character. */
+export interface Member {
+  id: string;
+  name: string;
+  chamber: string;
+  state: string;
+  /** House district number, or Senate class. */
+  seat: number;
+  party: string;
+  faction: string | null;
+  ideology: number;
+  loyalty: number;
+  rebel: number;
+  seniority: number;
+  /** −1 … 1: how this member feels about the player. */
+  grudge: number;
+  /** Seat lean in points, positive toward the right party. */
+  lean: number;
+  /** Company or group ids that fund them. */
+  donors: string[];
+  /** Linked full character, for notable members. */
+  characterId: string | null;
+}
+
 export interface Chamber {
   id: string;
   name: string;
@@ -290,6 +314,8 @@ export interface VoteRecord {
   needed: number;
   passed: boolean;
   byParty: Record<string, [yes: number, no: number]>;
+  /** One character per member in legislature order: '1' yes, '0' no, '-' not in this chamber. */
+  roll?: string;
 }
 
 export interface BillState {
@@ -301,6 +327,9 @@ export interface BillState {
   nextVoteDay: number;
   whip: number;
   deals: number;
+  /** Members personally whipped or bought for this bill. */
+  memberWhip: string[];
+  memberDeals: string[];
   votes: VoteRecord[];
   enactedDay: number | null;
 }
@@ -496,7 +525,7 @@ export interface GameState {
   characters: Record<string, Character>;
   parties: Record<string, Party>;
   factions: Record<string, Faction>;
-  legislature: { chambers: Chamber[] };
+  legislature: { chambers: Chamber[]; members: Member[] };
   outlets: Record<string, Outlet>;
   companies: Record<string, Company>;
   powerBases: PowerBases;

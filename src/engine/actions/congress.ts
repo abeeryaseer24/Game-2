@@ -132,3 +132,58 @@ export function registerCongressActions(): void {
     },
   });
 }
+
+function memberOf(s: GameState, p: Params) {
+  return typeof p.memberId === 'string' ? s.legislature.members.find((m) => m.id === p.memberId) : undefined;
+}
+
+export function registerMemberActions(): void {
+  registerAction<{ billStateId?: string; memberId?: string }>({
+    id: 'whipMember',
+    label: 'Work on one member',
+    roles: '*',
+    cost: () => ({ ap: 1, pc: 1 }),
+    validate: (s, p) => openBill(s, p) ?? (memberOf(s, p) ? null : 'Choose a member.'),
+    resolve: (s, p) => {
+      const b = s.bills[p.billStateId as string]!;
+      const m = memberOf(s, p)!;
+      if (!b.memberWhip.includes(m.id)) b.memberWhip.push(m.id);
+      log(s, 'congress', `You spend twenty minutes on the phone with ${m.name} (${m.state}) about the ${billDef(s, b.billId)?.title}.`, { tags: ['congress', 'whip'] });
+    },
+  });
+
+  registerAction<{ billStateId?: string; memberId?: string }>({
+    id: 'memberDeal',
+    label: 'Buy a vote with a home-state project',
+    roles: '*',
+    cost: () => ({ ap: 1, pc: 2 }),
+    validate: (s, p) => openBill(s, p) ?? (memberOf(s, p) ? null : 'Choose a member.'),
+    resolve: (s, p) => {
+      const b = s.bills[p.billStateId as string]!;
+      const m = memberOf(s, p)!;
+      if (!b.memberDeals.includes(m.id)) b.memberDeals.push(m.id);
+      m.grudge = Math.min(1, m.grudge + 0.1);
+      addStat(s, 'treasury', -2);
+      log(s, 'congress', `A new federal facility is announced for ${m.state}. ${m.name} finds the bill more persuasive than before.`, { tags: ['congress', 'deal'] });
+    },
+  });
+
+  registerAction<{ memberId?: string }>({
+    id: 'leanOnMember',
+    label: 'Lean on a member',
+    roles: '*',
+    cost: () => ({ ap: 1, pc: 1 }),
+    validate: (s, p) => {
+      const m = memberOf(s, p);
+      if (!m) return 'Choose a member.';
+      return m.party === s.meta.playerPartyId ? null : 'You can only threaten your own side with a primary.';
+    },
+    resolve: (s, p) => {
+      const m = memberOf(s, p)!;
+      m.loyalty = Math.min(1, m.loyalty + 0.15);
+      m.rebel = Math.max(0, m.rebel - 0.15);
+      m.grudge = Math.max(-1, m.grudge - 0.3);
+      log(s, 'congress', `${m.name} is told, gently, that a primary challenger is available. The message is received.`, { tags: ['congress', 'threat'] });
+    },
+  });
+}

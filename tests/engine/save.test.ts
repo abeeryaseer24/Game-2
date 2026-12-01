@@ -44,7 +44,7 @@ describe('save format', () => {
     const v0 = JSON.stringify({ format: SAVE_FORMAT, version: 0, savedAt: s.meta.date, state: { ...v0state, meta: { ...s.meta, version: 0 } } });
     const loaded = deserialize(v0);
     expect(loaded.promises).toEqual([]);
-    expect(loaded.meta.version).toBe(6);
+    expect(loaded.meta.version).toBe(7);
   });
 
   it('upgrades a v1 save with democracy defaults', () => {
