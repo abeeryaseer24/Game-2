@@ -495,6 +495,63 @@ export const US_STORYLETS: Storylet[] = [
   },
 
   {
+    id: 'podcast-invite',
+    countries: ['us'],
+    roles: '*',
+    cooldownDays: 90,
+    cast: { host: { from: sel.kind('personality'), weight: (c) => (c.title.startsWith('Host') ? 2 : 1) } },
+    title: '{host.name} wants you on the show',
+    text:
+      '{host.name} ({host.title}) has invited you on. No notes, no time limit, no edit. Your staff are split down the middle: half say it is the biggest audience you will reach all year, half say it is how careers end.',
+    choices: [
+      {
+        label: 'Go on, for three hours',
+        cost: { ap: 3 },
+        effects: [{ stat: 'approval', delta: 2.5 }, { memory: 'complimented', who: '@host', about: '$player' }, { stat: 'leadershipSecurity', delta: -1 }],
+        outcome: 'Forty million downloads. One clip about your diet goes everywhere. The rest goes better than anyone expected.',
+      },
+      {
+        label: 'Send a surrogate',
+        effects: [{ memory: 'insulted', who: '@host', about: '$player', scale: 0.5 }],
+        outcome: '{host.name} spends ten minutes asking why you were too scared to come yourself.',
+      },
+      {
+        label: 'Decline, and say why',
+        effects: [{ memory: 'humiliated', who: '@host', about: '$player', scale: 0.6 }, { stat: 'approval', delta: -0.5 }],
+      },
+    ],
+  },
+
+  {
+    id: 'former-president-speaks',
+    countries: ['us'],
+    roles: '*',
+    cooldownDays: 120,
+    when: (s) => s.stats.approval < 45,
+    cast: { elder: { from: (s) => sel.all(s).filter((c) => c.title === 'Former President') } },
+    title: '{elder.name} gives a speech',
+    text:
+      'Former President {elder.name} rarely says anything about the people who came after. Tonight, at a university commencement, the remarks run longer than planned, and everyone knows who they are about.',
+    choices: [
+      {
+        label: 'Call {elder.name} and ask for advice',
+        cost: { ap: 1 },
+        effects: [{ memory: 'complimented', who: '@elder', about: '$player' }, { memory: 'favour', who: '@elder', about: '$player', scale: 0.5 }],
+        outcome: 'An hour on the phone. Most of it is stories. Some of it is useful.',
+      },
+      {
+        label: 'Hit back: their era is over',
+        effects: [{ memory: 'humiliated', who: '@elder', about: '$player' }, { stat: 'leadershipSecurity', delta: 1 }, { stat: 'approval', delta: -1 }],
+        outcome: 'The base loves it. The donors do not.',
+      },
+      {
+        label: 'No comment',
+        effects: [{ stat: 'approval', delta: -0.5 }],
+      },
+    ],
+  },
+
+  {
     id: 'quiet-week',
     countries: ['*'],
     roles: '*',

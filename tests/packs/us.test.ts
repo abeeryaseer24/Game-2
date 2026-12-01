@@ -5,11 +5,13 @@ import { US_PACK } from '../../src/packs/us/pack';
 
 beforeAll(registerPacks);
 
-/** Real US politicians whose names must never appear. Extend as needed. */
+/** Surnames of real public figures that must never appear, authored or generated. Extend as needed. */
 const REAL = [
   'trump', 'biden', 'harris', 'obama', 'clinton', 'bush', 'pence', 'vance', 'pelosi', 'schumer', 'mcconnell',
   'jeffries', 'thune', 'desantis', 'newsom', 'sanders', 'warren', 'ocasio', 'rubio', 'cruz', 'haley', 'romney',
   'buttigieg', 'hegseth', 'whitmer', 'shapiro', 'scalise', 'mccarthy', 'graham', 'manchin', 'sinema', 'fetterman',
+  'musk', 'huang', 'bezos', 'zuckerberg', 'murdoch', 'altman', 'thiel', 'koch', 'soros', 'rogan', 'carlson', 'maddow',
+  'kimmel', 'colbert', 'fallon', 'swift', 'roberts', 'sotomayor', 'kavanaugh', 'carter', 'reagan', 'osteen', 'fain',
 ];
 
 describe('US pack', () => {

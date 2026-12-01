@@ -50,6 +50,8 @@ export type CharacterKind =
   | 'activist'
   | 'tycoon'
   | 'officer'
+  | 'personality'
+  | 'judge'
   | 'foreignLeader';
 
 export type CharacterStatus = 'active' | 'detained' | 'exiled' | 'dead' | 'retired';
