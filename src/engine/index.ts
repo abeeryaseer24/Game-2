@@ -1,0 +1,9 @@
+/** Public engine API. The UI imports from here and nowhere deeper. */
+export { createGame, deriveRole, step, STATE_VERSION, type NewGameOptions, type StepResult } from './game';
+export { advance, AP_PER_WEEK, SPAN_DAYS, type AdvanceResult, type Interrupt, type Span } from './pipeline';
+export { listActions, type PlayerAction } from './actions';
+export { opinion } from './memory';
+export { registerPack, getPack, type CountryPack, type PersonSeed } from './pack';
+export { lintStorylets } from './lint';
+export { findStorylet, sel, type Storylet, type Choice, type CastSpec } from './storylets';
+export * from './types';

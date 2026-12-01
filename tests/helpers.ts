@@ -34,7 +34,7 @@ export function person(id: string, over: Partial<Character> = {}): Character {
 
 /** A small hand-built world for unit tests that don't need a country pack. */
 export function makeState(seed = 'test', extra: Character[] = []): GameState {
-  const chars: Character[] = [person('me', { kind: 'player', name: 'Eleanor Vance' }), ...extra];
+  const chars: Character[] = [person('me', { kind: 'player', name: 'Eleanor Whitcombe' }), ...extra];
   return {
     meta: {
       version: 1,

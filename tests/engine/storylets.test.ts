@@ -88,7 +88,7 @@ describe('templates', () => {
     expect(renderTemplate('{minister.name} resigns from {minister.post}', s, { minister: 'm1' })).toBe(
       'Ruth Calder resigns from Treasury',
     );
-    expect(renderTemplate('{player.name} on {date}', s, {})).toBe('Eleanor Vance on 2026-12-01');
+    expect(renderTemplate('{player.name} on {date}', s, {})).toBe('Eleanor Whitcombe on 2026-12-01');
     expect(renderTemplate('{ghost.name}', s, {})).toBe('[?]');
   });
 });

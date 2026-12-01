@@ -56,6 +56,7 @@ function applyEffect(s: GameState, e: Effect, ctx: EffectCtx): void {
     if (!subject) return;
     const f = addFact(s, {
       ...e.fact,
+      summary: renderTemplate(e.fact.summary, s, ctx.cast),
       subjectId: subject,
       knownBy: resolveAll(e.fact.knownBy),
       implicates: resolveAll(e.fact.implicates),
