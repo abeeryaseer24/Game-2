@@ -1,0 +1,21 @@
+import { registerCovertActions } from './covert';
+import { registerMediaActions } from './media';
+import { registerPeopleActions } from './people';
+import { allActions } from './registry';
+
+let registered = false;
+
+/** Idempotent: registers the generic actions once per process. */
+export function ensureActions(): void {
+  if (registered || allActions().length > 0) {
+    registered = true;
+    return;
+  }
+  registerPeopleActions();
+  registerCovertActions();
+  registerMediaActions();
+  registered = true;
+}
+
+export { checkPromises } from './people';
+export * from './registry';
