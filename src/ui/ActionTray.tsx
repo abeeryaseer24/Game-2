@@ -12,6 +12,7 @@ const GROUPS: { id: ActionGroup; label: string }[] = [
   { id: 'state', label: 'The state' },
   { id: 'campaign', label: 'Campaign' },
   { id: 'congress', label: 'Congress' },
+  { id: 'world', label: 'World' },
 ];
 
 function options(g: GameState, p: ParamSpec): { id: string; label: string }[] {
@@ -56,6 +57,10 @@ function options(g: GameState, p: ParamSpec): { id: string; label: string }[] {
         .map((b) => ({ id: b.id, label: getPack(g.meta.countryId).bills.find((d) => d.id === b.billId)?.title ?? b.billId }));
     case 'order':
       return getPack(g.meta.countryId).orders.map((o) => ({ id: o.id, label: o.title }));
+    case 'nation':
+      return Object.values(g.nations).map((n) => ({ id: n.id, label: n.name }));
+    case 'approach':
+      return ['compliment', 'ask', 'threaten', 'promise', 'insult'].map((a) => ({ id: a, label: a[0]!.toUpperCase() + a.slice(1) }));
     case 'promise':
       return g.promises.filter((x) => !x.fulfilled).map((x) => ({ id: x.id, label: `${x.key}, to ${g.characters[x.to]?.name ?? 'someone'}` }));
     default:

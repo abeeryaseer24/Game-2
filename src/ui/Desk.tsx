@@ -2,12 +2,16 @@
 import { useState } from 'react';
 import type { GameState } from '../engine';
 import { ActionTray } from './ActionTray';
+import { CabinetRoom } from './CabinetRoom';
 import { CampaignRoom } from './CampaignRoom';
 import { Epilogue } from './Epilogue';
 import { CongressRoom } from './CongressRoom';
 import { Dossier } from './Dossier';
 import { ENDING_LABEL, longDate, money } from './format';
 import { CardIndex, CrisisBoard, Docket, Files, Slip, Telex, Wire } from './panels';
+import { PhoneRoom } from './PhoneRoom';
+import { PressRoom } from './PressRoom';
+import { SituationRoom } from './SituationRoom';
 import { useDesk } from './store';
 
 export type Room = 'desk' | 'cabinet' | 'congress' | 'press' | 'phone' | 'situation' | 'campaign';
@@ -87,15 +91,6 @@ function Notice() {
   );
 }
 
-function Placeholder({ room }: { room: Room }) {
-  return (
-    <section className="sheet placeholder">
-      <h2>{ROOMS.find((r) => r.id === room)?.label}</h2>
-      <p>This room opens later in the build. Everything that happens here still reaches the desk.</p>
-    </section>
-  );
-}
-
 export function Desk() {
   const g = useDesk((s) => s.game)!;
   const [room, setRoom] = useState<Room>('desk');
@@ -126,13 +121,19 @@ export function Desk() {
               <Dossier g={g} />
               <ActionTray g={g} />
             </>
+          ) : room === 'cabinet' ? (
+            <CabinetRoom g={g} />
+          ) : room === 'press' ? (
+            <PressRoom g={g} />
+          ) : room === 'phone' ? (
+            <PhoneRoom g={g} />
+          ) : room === 'situation' ? (
+            <SituationRoom g={g} />
           ) : room === 'congress' ? (
             <CongressRoom g={g} />
           ) : room === 'campaign' ? (
             <CampaignRoom g={g} />
-          ) : (
-            <Placeholder room={room} />
-          )}
+          ) : null}
         </div>
         <aside className="col-right">
           <Telex g={g} />

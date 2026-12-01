@@ -75,6 +75,34 @@ export function registerPeopleActions(): void {
     },
   });
 
+  registerAction<{ targetId?: string; post?: string }>({
+    id: 'appoint',
+    label: 'Appoint someone to a post',
+    roles: '*',
+    cost: () => ({ ap: 1, pc: 2 }),
+    validate: (s, p) => {
+      const err = targetError(s, p);
+      if (err) return err;
+      const t = target(s, p);
+      if (t.partyId !== playerPartyId(s)) return `${t.name} is not in your party.`;
+      if (t.post) return `${t.name} already holds a post.`;
+      if (typeof p.post !== 'string' || !p.post) return 'Choose a post.';
+      const taken = Object.values(s.characters).some((c) => c.post === p.post && c.status === 'active');
+      return taken ? 'That post is already filled.' : null;
+    },
+    resolve: (s, p) => {
+      const t = target(s, p);
+      t.kind = 'minister';
+      t.post = p.post as string;
+      t.title = p.post as string;
+      remember(t, s.meta.playerId, 'promoted', s.meta.day);
+      for (const c of Object.values(s.characters)) {
+        if (c.id !== t.id && c.partyId === t.partyId && c.status === 'active' && c.goal.kind === 'getPost') remember(c, s.meta.playerId, 'insulted', s.meta.day, 0.3);
+      }
+      log(s, 'action', `${t.name} is appointed ${t.post}. Some colleagues who wanted the job are less pleased.`, { tags: ['action', 'appoint'], refs: [t.id] });
+    },
+  });
+
   registerAction<{ targetId?: string }>({
     id: 'sack',
     label: 'Sack a minister',

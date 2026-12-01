@@ -41,6 +41,7 @@ export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec
   },
   keepPromise: { group: 'people', params: [{ key: 'promiseId', kind: 'promise', label: 'Which promise' }] },
   sack: { group: 'people', params: [{ key: 'targetId', kind: 'character', label: 'Who', ownPostHolders: true }] },
+  appoint: { group: 'people', params: [{ key: 'targetId', kind: 'character', label: 'Who' }, { key: 'post', kind: 'text', label: 'Which post' }] },
   speech: { group: 'media', params: [] },
   leakFact: { group: 'media', params: [{ key: 'factId', kind: 'fact', label: 'What to leak', knownSecret: true }] },
   courtTycoon: { group: 'money', params: [{ key: 'targetId', kind: 'character', label: 'Which tycoon', kinds: ['tycoon'] }] },
