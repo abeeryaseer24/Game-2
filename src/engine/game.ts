@@ -98,7 +98,7 @@ export function createGame(opts: NewGameOptions): GameState {
   const r = rng(rngState);
   const name = nameMaker(pack, r);
 
-  const seeds: PersonSeed[] = [...pack.people];
+  const seeds: PersonSeed[] = [...pack.people, ...pack.nations.map((n) => n.leader)];
   for (const f of pack.factions) {
     for (let i = 0; i < pack.benchPerFaction; i++) {
       seeds.push({ id: `${f.id}-mp-${i + 1}`, kind: 'legislator', partyId: f.partyId, factionId: f.id, title: 'Member of Congress' });
@@ -142,6 +142,9 @@ export function createGame(opts: NewGameOptions): GameState {
     scandals: {},
     crises: {},
     bills: {},
+    nations: Object.fromEntries(
+      pack.nations.map((n) => [n.id, { id: n.id, name: n.name, leaderId: n.leader.id, stance: n.stance, tension: n.tension, trade: false, sanctioned: false, atWar: false, crisisId: null }]),
+    ),
     orders: {},
     pending: [],
     queue: [],

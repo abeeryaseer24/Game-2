@@ -297,3 +297,25 @@ export const US_CRISIS_STORYLETS: Storylet[] = [
     defaultChoice: 0,
   },
 ];
+
+export const US_WORLD_STORYLETS: Storylet[] = [
+  {
+    id: 'standoff-checkin', countries: ['us'], roles: ['head'], system: true, provides: ['crisis'],
+    title: '{crisis.name}', text: 'Ships and aircraft are closer than anyone is comfortable with. The Joint Chiefs want instructions.',
+    choices: [
+      { label: 'Back down quietly', effects: [{ world: 'backDown', about: '@crisis' }] },
+      { label: 'Hold the line', effects: [{ world: 'hold', about: '@crisis' }] },
+      { label: 'Order a strike', cost: { pc: 10 }, effects: [{ world: 'escalate', about: '@crisis' }] },
+    ],
+    defaultChoice: 1,
+  },
+  {
+    id: 'war-checkin', countries: ['us'], roles: ['head'], system: true, provides: ['crisis'],
+    title: 'The war: {crisis.name}', text: 'Two more weeks of fighting. The rally around the flag is fading and the casualty lists are not.',
+    choices: [
+      { label: 'Seek a ceasefire', cost: { pc: 5 }, effects: [{ world: 'ceasefire', about: '@crisis' }] },
+      { label: 'Press on', effects: [{ stat: 'approval', delta: -0.5 }] },
+    ],
+    defaultChoice: 1,
+  },
+];

@@ -305,6 +305,21 @@ export interface BillState {
   enactedDay: number | null;
 }
 
+export type Stance = 'ally' | 'partner' | 'neutral' | 'rival' | 'adversary';
+
+export interface Nation {
+  id: string;
+  name: string;
+  leaderId: string;
+  stance: Stance;
+  /** 0–100 */
+  tension: number;
+  trade: boolean;
+  sanctioned: boolean;
+  atWar: boolean;
+  crisisId: string | null;
+}
+
 export interface Fact {
   id: string;
   subjectId: string;
@@ -414,6 +429,7 @@ export type Effect =
   | { crisisResponse: Ref; delta: number }
   | { endCrisis: Ref; outcome: 'handled' | 'botched' | 'ended' }
   | { group: string; relation: number }
+  | { world: 'backDown' | 'hold' | 'escalate' | 'ceasefire'; about: Ref }
   | { fiscal: 'fundYear' | 'fundShort' | 'deal' | 'refuse' | 'block' | 'holdFirm' | 'giveIn' }
   | { regime: RegimeType }
   | { log: string; tags?: string[] };
@@ -490,6 +506,7 @@ export interface GameState {
   scandals: Record<string, Scandal>;
   crises: Record<string, Crisis>;
   bills: Record<string, BillState>;
+  nations: Record<string, Nation>;
   /** Executive orders signed, by id, with the day signed. */
   orders: Record<string, number>;
   pending: PendingDecision[];

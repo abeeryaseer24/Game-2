@@ -4,7 +4,7 @@
  */
 import type { CharacterKind } from '../types';
 
-export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order';
+export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach';
 
 export interface ParamSpec {
   key: string;
@@ -20,7 +20,7 @@ export interface ParamSpec {
   ownOpen?: boolean;
 }
 
-export type ActionGroup = 'people' | 'media' | 'money' | 'covert' | 'street' | 'state' | 'campaign' | 'congress';
+export type ActionGroup = 'people' | 'media' | 'money' | 'covert' | 'street' | 'state' | 'campaign' | 'congress' | 'world';
 
 export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec[] }> = {
   praise: { group: 'people', params: [{ key: 'targetId', kind: 'character', label: 'Who' }] },
@@ -83,4 +83,9 @@ export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec
   decideBill: { group: 'congress', params: [{ key: 'billStateId', kind: 'billState', label: 'Which bill' }, { key: 'sign', kind: 'toggle', label: 'Sign it (unticked vetoes)' }] },
   signOrder: { group: 'congress', params: [{ key: 'orderId', kind: 'order', label: 'Which order' }] },
   endFilibuster: { group: 'congress', params: [] },
+  phoneLeader: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }, { key: 'approach', kind: 'approach', label: 'How to play it' }] },
+  tradeDeal: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },
+  toggleSanctions: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },
+  militaryStrike: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },
+  seekCeasefire: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },
 };

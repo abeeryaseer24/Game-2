@@ -1,6 +1,7 @@
 /** Serializable effects: the one way authored content changes state. */
 import { checkCondition, resolveRef, type Cast } from './conditions';
 import { closeCrisis, nudgeResponse, openCrisis } from './crises';
+import { ceasefire, nationForCrisis, strike } from './diplomacy';
 import { addPolicy } from './economy';
 import { applyFiscal } from './fiscal';
 import { addFact } from './facts';
@@ -37,6 +38,29 @@ export function applyEffects(s: GameState, effects: readonly Effect[], ctx: Effe
 
 function applyEffect(s: GameState, e: Effect, ctx: EffectCtx): void {
   const ref = (r: string) => resolveRef(s, r, ctx.cast);
+  if ('world' in e) {
+    const id = ref(e.about);
+    const n = id ? nationForCrisis(s, id) : undefined;
+    if (!n) return;
+    if (e.world === 'backDown') {
+      n.tension = clamp(0, 100, n.tension - 30);
+      addStat(s, 'approval', -1);
+      if (n.crisisId) closeCrisis(s, n.crisisId, 'handled');
+      n.crisisId = null;
+    } else if (e.world === 'hold') {
+      addStat(s, 'approval', 0.3);
+      if (n.crisisId) nudgeResponse(s, n.crisisId, 0.1);
+      n.tension = clamp(0, 100, n.tension + 3);
+    } else if (e.world === 'escalate') {
+      if (n.crisisId) closeCrisis(s, n.crisisId, 'ended');
+      n.crisisId = null;
+      strike(s, n, ctx.r);
+    } else {
+      ceasefire(s, n);
+      addStat(s, 'approval', -0.5);
+    }
+    return;
+  }
   if ('stat' in e) return addStat(s, e.stat, e.delta);
   if ('memory' in e) {
     const who = ref(e.who);

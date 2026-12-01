@@ -4,6 +4,7 @@
  */
 import type { Storylet } from './storylets';
 import type { Effect } from './types';
+import type { Stance } from './types';
 import type { Chamber, Character, Company, Economy, ElectoralUnit, Faction, FundingGroup, Outlet, Party, PowerBases, Stats, Traits } from './types';
 
 export interface PersonSeed {
@@ -60,6 +61,7 @@ export interface CountryPack {
   /** Government funding: when the fiscal year starts and who can block it. */
   bills: BillDef[];
   orders: OrderDef[];
+  nations: NationSeed[];
   congress: { lowerChamber: string; filibusterChamber: string; cloture: number };
   fiscal: { yearStart: string; firstDeadline: string; blockingChamber: string; blockingSeats: number; majorityChamber: string } | null;
   storylets: Storylet[];
@@ -99,4 +101,14 @@ export interface OrderDef {
   ideology: number;
   significance: number;
   effects: Effect[];
+}
+
+export interface NationSeed {
+  id: string;
+  name: string;
+  stance: Stance;
+  tension: number;
+  leader: PersonSeed;
+  /** Fictional successors if the leader falls. */
+  successors: string[];
 }

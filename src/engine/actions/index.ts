@@ -5,6 +5,7 @@ import { registerCovertActions } from './covert';
 import { registerMediaActions } from './media';
 import { registerPeopleActions } from './people';
 import { registerRegimeActions } from './regime';
+import { registerWorldActions } from './world';
 import { allActions } from './registry';
 
 let registered = false;
@@ -22,6 +23,7 @@ export function ensureActions(): void {
   registerRegimeActions();
   registerCampaignActions();
   registerCongressActions();
+  registerWorldActions();
   registered = true;
 }
 
