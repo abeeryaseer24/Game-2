@@ -3,3 +3,8 @@ dist/
 coverage/
 *.log
 .DS_Store
+
+# Private name files (display-name overrides) never go in the repo.
+*.names.json
+names.json
+private/

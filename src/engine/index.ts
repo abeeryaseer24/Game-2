@@ -5,5 +5,7 @@ export { listActions, type PlayerAction } from './actions';
 export { opinion } from './memory';
 export { registerPack, getPack, type CountryPack, type PersonSeed } from './pack';
 export { lintStorylets } from './lint';
+export { applyNameOverrides, parseNameFile, type NameFile } from './names';
+export { serialize, deserialize, SaveError, SAVE_VERSION } from './save';
 export { findStorylet, sel, type Storylet, type Choice, type CastSpec } from './storylets';
 export * from './types';

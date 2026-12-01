@@ -4,6 +4,7 @@
  */
 import { ensureActions, performAction, type PlayerAction } from './actions';
 import { reviewGoals } from './ai';
+import { applyNameOverrides } from './names';
 import { getPack, type CountryPack, type PersonSeed } from './pack';
 import { AP_PER_WEEK, newEntries } from './pipeline';
 import { defaultRegime } from './regime';
@@ -19,6 +20,8 @@ export interface NewGameOptions {
   partyId: string;
   mode: 'presentDay' | 'newElection';
   seed: string;
+  /** A player's private name file: display-name overrides by id. */
+  nameOverrides?: Record<string, string>;
 }
 
 /** Two-decimal rounding that never yields -0 (JSON would turn it into 0). */
@@ -153,7 +156,7 @@ export function createGame(opts: NewGameOptions): GameState {
   const player = s.characters[s.meta.playerId]!;
   player.kind = 'player';
   reviewGoals(s);
-  return s;
+  return opts.nameOverrides ? applyNameOverrides(s, opts.nameOverrides).state : s;
 }
 
 function roleOfParty(s: GameState, partyId: string): Role {
