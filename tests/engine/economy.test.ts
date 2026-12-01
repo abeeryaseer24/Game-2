@@ -36,14 +36,22 @@ describe('economy', () => {
     expect(s.economy.pipeline).toHaveLength(0);
   });
 
-  it('drains the treasury by the deficit over a year', () => {
+  it('borrows the ordinary deficit onto the debt and charges only extra spending to the treasury', () => {
     const s = makeState();
     const r = rng(s.meta.rng);
+    const debt = s.economy.debtToGdp;
     for (let m = 0; m < 12; m++) {
       s.meta.day += 30;
       tickEconomyMonthly(s, r);
     }
-    expect(s.stats.treasury).toBeCloseTo(100 - 1200, 6);
+    expect(s.stats.treasury).toBeCloseTo(100, 6);
+    expect(s.economy.debtToGdp).toBeGreaterThan(debt);
+    addPolicy(s, { label: 'Stimulus', growth: 0, inflation: 0, deficit: 120, lagDays: 1, durationDays: 400 });
+    for (let m = 0; m < 6; m++) {
+      s.meta.day += 30;
+      tickEconomyMonthly(s, r);
+    }
+    expect(s.stats.treasury).toBeLessThan(100);
   });
 
   it('a stimulus lifts growth only after its lag', () => {

@@ -38,8 +38,10 @@ export function tickEconomyMonthly(s: GameState, r: Rng): void {
   e.inflation += 0.3 * (e.targetInflation + pipelineSum(s, 'inflation') + 0.1 * gap - e.inflation) + r.normal(0, 0.05);
   e.unemployment += 0.3 * (e.naturalUnemployment - 0.4 * gap - e.unemployment) + r.normal(0, 0.03);
   e.unemployment = clamp(1, 40, e.unemployment);
-  const monthlyDeficit = (e.baseDeficit + pipelineSum(s, 'deficit')) / 12;
-  addStat(s, 'treasury', -monthlyDeficit);
+  // The ordinary deficit is borrowed and lands on the debt; the treasury only feels your extra spending.
+  const extra = pipelineSum(s, 'deficit') / 12;
+  const monthlyDeficit = e.baseDeficit / 12 + extra;
+  addStat(s, 'treasury', -extra);
   e.gdp *= 1 + e.gdpGrowth / 1200;
   e.debtToGdp = clamp(0, 400, e.debtToGdp + (monthlyDeficit / e.gdp) * 100);
 }

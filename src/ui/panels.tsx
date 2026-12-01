@@ -1,7 +1,7 @@
 /** Desk furniture: wire roll, card index, telex, files, docket, treasury slip. */
 import { useMemo } from 'react';
 import { choiceCost, findStorylet, getPack, PC_FLOOR, renderTemplate, type Character, type GameState } from '../engine';
-import { KIND_LABEL, money, shortDate, STAGE_LABEL, STAGES } from './format';
+import { KIND_LABEL, MEMORY_LABEL, money, shortDate, STAGE_LABEL, STAGES } from './format';
 import { useDesk } from './store';
 
 const SHOW_KINDS: Character['kind'][] = ['minister', 'partyFigure', 'legislator', 'officer', 'official', 'judge', 'tycoon', 'personality', 'journalist', 'donor', 'activist'];
@@ -138,7 +138,14 @@ export function Docket({ g }: { g: GameState }) {
           .map((id) => g.characters[id]?.name)
           .filter(Boolean)
           .join(', ');
-        const what = q.storylet ?? (q.effects ?? []).map((e) => ('log' in e ? e.log : 'stat' in e ? `${e.stat} ${e.delta > 0 ? '+' : ''}${e.delta}` : Object.keys(e)[0])).join('; ');
+        const describe = (e: (typeof q.effects & object)[number]): string => {
+          if ('log' in e) return renderTemplate(e.log, g, q.cast);
+          if ('stat' in e) return `${e.stat === 'leadershipSecurity' ? 'party backing' : e.stat} ${e.delta > 0 ? '+' : ''}${e.delta}`;
+          if ('memory' in e) return `a ${MEMORY_LABEL[e.memory].toLowerCase()} that will be remembered`;
+          if ('flag' in e) return 'a reckoning';
+          return 'something you set in motion';
+        };
+        const what = q.storylet ? 'A storyline returns' : (q.effects ?? []).map(describe).filter((x, i, a) => a.indexOf(x) === i).join('; ');
         return (
           <div key={q.id} className="envelope">
             <span className="seal">{days}</span>
