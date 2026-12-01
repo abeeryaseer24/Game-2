@@ -499,3 +499,18 @@ table.ledger { width: 100%; border-collapse: collapse; font: .86rem var(--type);
 .room-society tr.gone td { color: var(--muted); }
 .rcard.athlete { border-top-color: #b27a1e; }
 .nick-line { font: italic .82rem var(--serif); color: var(--stamp); margin: -4px 0 8px; }
+
+/* Rooms never force the page wider than the window: wide tables scroll inside their sheet. */
+.col-mid > *, .room-congress > *, .room-treasury > *, .room-agencies > *, .room-society > *, .room-cabinet > *,
+.room-press > *, .room-phone > *, .room-situation > *, .room-campaign > *, .war-cols > *, .stack > * { min-width: 0; }
+@media (max-width: 900px) {
+  .sheet table.ledger { display: block; overflow-x: auto; }
+  .members-head .filters { flex-wrap: wrap; }
+}
+.rolodex { grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); }
+.papers { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
+.justice { grid-template-columns: minmax(0, 1fr) 80px 44px; }
+.justice .lean { width: 80px; }
+.leak select, .vacancy select { min-width: 0; width: 100%; }
+@media (max-width: 700px) { .vacancy { grid-template-columns: 1fr; } .room-agencies td.acts { flex-wrap: wrap; } }
+.desk { overflow-x: clip; }
