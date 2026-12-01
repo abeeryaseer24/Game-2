@@ -2,9 +2,10 @@
  * Versioned save format. A save is a JSON envelope around GameState;
  * migrations upgrade older envelopes one version at a time.
  */
+import { defaultRegime, DEFAULT_POWER_BASES } from './regime';
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const SAVE_FORMAT = 'mandate-save';
 
 export interface SaveEnvelope {
@@ -25,6 +26,15 @@ export const MIGRATIONS: Record<number, Migration> = {
   // v0 saves (pre-release) had no promise list.
   0: (env) => {
     env.state.promises ??= [];
+  },
+  // v2 added companies, power bases, regime, outlet bans and character bios.
+  1: (env) => {
+    const st = env.state as Record<string, any>;
+    st.companies ??= {};
+    st.powerBases ??= { ...DEFAULT_POWER_BASES };
+    st.regime ??= defaultRegime(st.meta?.day ?? 0);
+    for (const o of Object.values(st.outlets ?? {}) as Record<string, unknown>[]) o.banned ??= false;
+    for (const c of Object.values(st.characters ?? {}) as Record<string, unknown>[]) c.bio ??= '';
   },
 };
 

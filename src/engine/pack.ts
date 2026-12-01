@@ -3,7 +3,7 @@
  * themselves and are looked up by GameState.meta.countryId.
  */
 import type { Storylet } from './storylets';
-import type { Chamber, Character, Economy, Faction, Outlet, Party, Stats, Traits } from './types';
+import type { Chamber, Character, Company, Economy, Faction, Outlet, Party, PowerBases, Stats, Traits } from './types';
 
 export interface PersonSeed {
   id: string;
@@ -14,6 +14,7 @@ export interface PersonSeed {
   factionId?: string | null;
   outletId?: string | null;
   post?: string | null;
+  bio?: string;
   traits?: Partial<Traits>;
   ideology?: number;
   /** Party leaders: the player takes the chosen party's leader slot. */
@@ -30,7 +31,11 @@ export interface CountryPack {
   parties: Party[];
   factions: Faction[];
   chambers: Chamber[];
-  outlets: Outlet[];
+  outlets: Omit<Outlet, 'banned'>[];
+  companies: Omit<Company, 'status'>[];
+  powerBases: PowerBases;
+  /** Starting press freedom and judicial independence, 0–100. */
+  institutions: { pressFreedom: number; judicialIndependence: number };
   people: PersonSeed[];
   /** Generated backbenchers per faction, named from `names`. */
   benchPerFaction: number;

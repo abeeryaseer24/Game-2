@@ -1,3 +1,4 @@
+import { defaultRegime, DEFAULT_POWER_BASES } from '../src/engine/regime';
 import { seedRng } from '../src/engine/rng';
 import type { Character, GameState, Traits } from '../src/engine/types';
 
@@ -25,6 +26,7 @@ export function person(id: string, over: Partial<Character> = {}): Character {
     ideology: 0,
     status: 'active',
     post: null,
+    bio: '',
     goal: { kind: 'loyal', target: null },
     memory: [],
     ...over,
@@ -73,7 +75,10 @@ export function makeState(seed = 'test', extra: Character[] = []): GameState {
       'blue-left': { id: 'blue-left', partyId: 'blue', name: 'Left wing', ideology: -0.6, strength: 0.4, mood: 0 },
     },
     legislature: { chambers: [{ id: 'lower', name: 'Lower', seats: 100, byParty: { blue: 55, red: 45 } }] },
-    outlets: { paper: { id: 'paper', name: 'The Ledger', lean: 0, reach: 0.6, relation: 0 } },
+    outlets: { paper: { id: 'paper', name: 'The Ledger', lean: 0, reach: 0.6, relation: 0, banned: false } },
+    companies: {},
+    powerBases: { ...DEFAULT_POWER_BASES },
+    regime: defaultRegime(),
     facts: {},
     scandals: {},
     pending: [],

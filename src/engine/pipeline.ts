@@ -118,7 +118,7 @@ export function advance(state: GameState, span: Span): AdvanceResult {
     const ints = advanceDay(s, r, library);
     days += 1;
     all.push(...ints);
-    const stop = ints.find((i) => STOPPING.has(i.kind));
+    const stop = ints.find((i) => i.kind === 'ended') ?? ints.find((i) => STOPPING.has(i.kind));
     if (stop) {
       stoppedBy = stop.kind;
       break;

@@ -6,11 +6,13 @@ import { ensureActions, performAction, type PlayerAction } from './actions';
 import { reviewGoals } from './ai';
 import { getPack, type CountryPack, type PersonSeed } from './pack';
 import { AP_PER_WEEK, newEntries } from './pipeline';
+import { defaultRegime } from './regime';
+import { SAVE_VERSION } from './save';
 import { rng, seedRng, type Rng } from './rng';
 import { resolveChoice } from './storylets';
 import type { Character, GameState, LogEntry, Role, Traits } from './types';
 
-export const STATE_VERSION = 1;
+export const STATE_VERSION = SAVE_VERSION;
 
 export interface NewGameOptions {
   countryId: string;
@@ -77,6 +79,7 @@ function makeCharacter(seed: PersonSeed, pack: CountryPack, r: Rng, name: () => 
     ideology: seed.ideology ?? round2(Math.max(-1, Math.min(1, base + r.normal(0, 0.12)))),
     status: 'active',
     post: seed.post ?? null,
+    bio: seed.bio ?? '',
     goal: { kind: 'loyal', target: null },
     memory: [],
   };
@@ -124,7 +127,10 @@ export function createGame(opts: NewGameOptions): GameState {
     parties: Object.fromEntries(pack.parties.map((p) => [p.id, { ...p, inGovernment: p.id === pack.presentDay.governingPartyId }])),
     factions: Object.fromEntries(pack.factions.map((f) => [f.id, { ...f }])),
     legislature: { chambers: pack.chambers.map((c) => ({ ...c, byParty: { ...c.byParty } })) },
-    outlets: Object.fromEntries(pack.outlets.map((o) => [o.id, { ...o }])),
+    outlets: Object.fromEntries(pack.outlets.map((o) => [o.id, { ...o, banned: false }])),
+    companies: Object.fromEntries(pack.companies.map((c) => [c.id, { ...c, outletIds: [...c.outletIds], status: 'private' as const }])),
+    powerBases: { ...pack.powerBases },
+    regime: defaultRegime(0, pack.institutions.pressFreedom, pack.institutions.judicialIndependence),
     facts: {},
     scandals: {},
     pending: [],

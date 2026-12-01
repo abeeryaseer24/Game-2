@@ -44,6 +44,22 @@ describe('save format', () => {
     const v0 = JSON.stringify({ format: SAVE_FORMAT, version: 0, savedAt: s.meta.date, state: { ...v0state, meta: { ...s.meta, version: 0 } } });
     const loaded = deserialize(v0);
     expect(loaded.promises).toEqual([]);
-    expect(loaded.meta.version).toBe(1);
+    expect(loaded.meta.version).toBe(2);
+  });
+
+  it('upgrades a v1 save with democracy defaults', () => {
+    const s = createGame({ countryId: 'us', partyId: 'rep', mode: 'presentDay', seed: 'v1' });
+    const { companies: _c, powerBases: _p, regime: _r, ...rest } = s;
+    const v1state = {
+      ...rest,
+      outlets: Object.fromEntries(Object.entries(s.outlets).map(([k, { banned: _b, ...o }]) => [k, o])),
+      characters: Object.fromEntries(Object.entries(s.characters).map(([k, { bio: _bio, ...c }]) => [k, c])),
+    };
+    const loaded = deserialize(JSON.stringify({ format: SAVE_FORMAT, version: 1, savedAt: s.meta.date, state: v1state }));
+    expect(loaded.regime.type).toBe('democracy');
+    expect(loaded.powerBases.army).toBe(60);
+    expect(loaded.companies).toEqual({});
+    expect(Object.values(loaded.outlets).every((o) => o.banned === false)).toBe(true);
+    expect(Object.values(loaded.characters).every((c) => c.bio === '')).toBe(true);
   });
 });

@@ -48,12 +48,14 @@ export type CharacterKind =
   | 'official'
   | 'donor'
   | 'activist'
+  | 'tycoon'
+  | 'officer'
   | 'foreignLeader';
 
 export type CharacterStatus = 'active' | 'detained' | 'exiled' | 'dead' | 'retired';
 
 export interface Goal {
-  kind: 'loyal' | 'getPost' | 'protectSeat' | 'becomeLeader' | 'expose' | 'profit';
+  kind: 'loyal' | 'getPost' | 'protectSeat' | 'becomeLeader' | 'expose' | 'profit' | 'influence';
   target: string | null;
 }
 
@@ -70,6 +72,8 @@ export interface Character {
   ideology: number;
   status: CharacterStatus;
   post: string | null;
+  /** One line of in-world background, shown on the dossier. */
+  bio: string;
   goal: Goal;
   memory: MemoryEntry[];
 }
@@ -105,6 +109,40 @@ export interface Outlet {
   lean: number;
   reach: number;
   relation: number;
+  banned: boolean;
+}
+
+export type Sector = 'tech' | 'chips' | 'ai' | 'energy' | 'finance' | 'media' | 'defence' | 'retail' | 'crypto';
+
+export interface Company {
+  id: string;
+  name: string;
+  sector: Sector;
+  ownerId: string;
+  /** $bn */
+  value: number;
+  lean: number;
+  status: 'private' | 'nationalised';
+  outletIds: string[];
+}
+
+/** Each base's disposition toward the player, 0–100. */
+export interface PowerBases {
+  army: number;
+  police: number;
+  elites: number;
+  street: number;
+  foreign: number;
+}
+
+export type RegimeType = 'democracy' | 'emergency' | 'dictatorship' | 'junta' | 'revolutionary';
+
+export interface Regime {
+  type: RegimeType;
+  since: number;
+  pressFreedom: number;
+  judicialIndependence: number;
+  electionsSuspended: boolean;
 }
 
 export interface Fact {
@@ -274,6 +312,9 @@ export interface GameState {
   factions: Record<string, Faction>;
   legislature: { chambers: Chamber[] };
   outlets: Record<string, Outlet>;
+  companies: Record<string, Company>;
+  powerBases: PowerBases;
+  regime: Regime;
   facts: Record<string, Fact>;
   scandals: Record<string, Scandal>;
   pending: PendingDecision[];
