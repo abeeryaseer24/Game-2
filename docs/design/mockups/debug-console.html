@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandate · duty desk (debug console mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Mockup only. The built console self-hosts these fonts. */
+  :root {
+    --leather: #1e2c3f;
+    --leather-deep: #152131;
+    --manila: #d8bc82;
+    --manila-shade: #c4a564;
+    --paper: #ece4d0;
+    --carbon: #2b3f8f;
+    --ink: #22201c;
+    --stamp: #a3202e;
+    --brass: #b4934a;
+    --brass-dark: #7d6430;
+    --serif: 'Libre Caslon Text', Georgia, serif;
+    --sans: 'Public Sans', Arial, sans-serif;
+    --type: 'Courier Prime', 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: var(--sans);
+    background:
+      radial-gradient(ellipse at 30% 10%, rgba(255,255,255,.05), transparent 60%),
+      repeating-linear-gradient(37deg, rgba(0,0,0,.05) 0 2px, transparent 2px 5px),
+      repeating-linear-gradient(-53deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px),
+      var(--leather);
+  }
+
+  /* ── Brass rail: date, stats, time controls ─────────────────────── */
+  .rail {
+    position: sticky; top: 0; z-index: 5;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 28px;
+    padding: 10px 28px;
+    background: linear-gradient(#c9a95c, var(--brass) 45%, var(--brass-dark));
+    border-bottom: 2px solid #4f3e1b;
+    box-shadow: 0 3px 0 rgba(0,0,0,.35);
+  }
+  .rail .date {
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    color: #2a210d;
+    text-shadow: 0 1px 0 rgba(255,255,255,.35);
+    white-space: nowrap;
+  }
+  .rail .date small { display: block; font-family: var(--sans); font-size: .72rem; font-weight: 600; color: #4a3a17; text-shadow: none; }
+  .plates { display: flex; gap: 8px; flex-wrap: nowrap; }
+  .plate {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 4px 10px 5px;
+    background: linear-gradient(#2a3a50, var(--leather-deep));
+    border: 1px solid #0d1520;
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 1px 0 rgba(255,255,255,.3);
+    color: var(--paper);
+  }
+  .plate span { display: block; font-size: .68rem; color: #a9b4c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .plate b { font-family: var(--sans); font-size: 1.05rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .plate b.down { color: #f0a49a; }
+  .controls { display: flex; gap: 8px; }
+  .controls button {
+    font: 700 .82rem var(--sans);
+    padding: 9px 14px;
+    color: var(--paper);
+    background: var(--leather-deep);
+    border: 1px solid #0d1520;
+    border-radius: 2px;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.3);
+    cursor: pointer;
+  }
+  .controls button:hover { background: #24364d; }
+  .controls button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+  .controls button[disabled] { opacity: .45; cursor: not-allowed; }
+  .controls .hold { font: italic .78rem var(--serif); color: #3b2e10; align-self: center; margin-right: 6px; }
+
+  /* ── Desk layout ───────────────────────────────────────────────── */
+  .desk {
+    display: grid;
+    grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) minmax(260px, 320px);
+    gap: 28px;
+    padding: 28px;
+    align-items: start;
+  }
+
+  /* Teletype roll */
+  .roll {
+    position: relative;
+    background: var(--paper);
+    padding: 18px 20px 26px 26px;
+    font-family: var(--type);
+    font-size: .8rem;
+    line-height: 1.45;
+    color: #2b2a26;
+    box-shadow: 0 10px 22px rgba(0,0,0,.45);
+    max-height: calc(100vh - 140px);
+    overflow: auto;
+    transform: rotate(-.4deg);
+  }
+  .roll::before, .roll::after {
+    content: ''; position: absolute; top: 0; bottom: 0; width: 8px;
+    background: radial-gradient(circle at 4px 8px, var(--leather) 2.4px, transparent 2.8px) 0 0 / 8px 16px repeat-y;
+  }
+  .roll::before { left: 4px; }
+  .roll::after { right: 4px; }
+  .roll h2 { font: 700 .95rem var(--type); margin: 0 0 10px; }
+  .roll p { margin: 0 0 9px; }
+  .roll time { display: block; color: #7c7566; font-size: .72rem; }
+  .roll .k-scandal { color: var(--stamp); }
+  .roll .k-regime { color: var(--carbon); font-weight: 700; }
+  .roll hr { border: 0; border-top: 1px dashed #b9ae95; margin: 12px 0; }
+
+  /* Dossier */
+  .dossier { position: relative; }
+  .folder-tab {
+    display: inline-block;
+    margin-left: 24px;
+    padding: 6px 18px 4px;
+    background: var(--manila);
+    border-radius: 6px 6px 0 0;
+    font: .78rem var(--sans); font-weight: 600; color: #5a4520;
+  }
+  .folder {
+    position: relative;
+    background:
+      linear-gradient(rgba(255,255,255,.08), transparent 40%),
+      var(--manila);
+    padding: 26px 30px 30px;
+    border-radius: 0 3px 3px 3px;
+    box-shadow: 0 14px 30px rgba(0,0,0,.5);
+  }
+  .clip {
+    position: absolute; top: -14px; right: 70px; width: 22px; height: 64px;
+    border: 3px solid #8d9196; border-radius: 11px; border-bottom-color: transparent;
+    box-shadow: 1px 1px 0 rgba(0,0,0,.3);
+  }
+  .sheet {
+    background: var(--paper);
+    padding: 26px 30px;
+    box-shadow: 0 2px 0 var(--manila-shade), 0 4px 10px rgba(0,0,0,.18);
+    position: relative;
+  }
+  .who { display: grid; grid-template-columns: 110px 1fr; gap: 22px; align-items: start; }
+  .portrait {
+    width: 110px; height: 138px;
+    background: #cfc5ad;
+    border: 6px solid #fff; outline: 1px solid #b7ab90;
+    transform: rotate(-2deg);
+    box-shadow: 0 3px 6px rgba(0,0,0,.2);
+  }
+  .who h1 { font: 400 2rem/1.1 var(--serif); margin: 2px 0 4px; }
+  .who .post { font: italic 1rem var(--serif); color: #4b453b; margin: 0 0 12px; }
+  .who .bio { font: .95rem/1.55 var(--serif); max-width: 60ch; margin: 0; }
+  .stamp {
+    position: absolute;
+    font: 700 1.25rem var(--sans);
+    letter-spacing: .06em;
+    color: var(--stamp);
+    border: 3px solid var(--stamp);
+    border-radius: 4px;
+    padding: 4px 12px;
+    opacity: .82;
+    mix-blend-mode: multiply;
+    transform: rotate(-9deg);
+    -webkit-mask-image: repeating-linear-gradient(70deg, #000 0 3px, rgba(0,0,0,.72) 3px 4px);
+            mask-image: repeating-linear-gradient(70deg, #000 0 3px, rgba(0,0,0,.72) 3px 4px);
+  }
+  .sheet > .stamp { top: 22px; right: 26px; }
+
+  .fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 24px 0 0; border-top: 1px solid #c9bfa6; }
+  .field { padding: 8px 10px 8px 0; border-bottom: 1px solid #c9bfa6; }
+  .field span { display: block; font-size: .7rem; color: #6b6352; }
+  .field b { font: 400 1.05rem var(--type); color: var(--carbon); }
+
+  .sheet h3 { font: 700 .95rem var(--sans); margin: 26px 0 8px; }
+  .opinion { display: flex; align-items: baseline; gap: 14px; font: .9rem var(--serif); }
+  .opinion b { font: 400 1.6rem var(--type); color: var(--stamp); }
+
+  table.ledger { width: 100%; border-collapse: collapse; font-family: var(--type); font-size: .86rem; color: var(--carbon); }
+  .ledger th { font: 600 .72rem var(--sans); color: #6b6352; text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid #a99f86; }
+  .ledger td { padding: 7px 8px 7px 0; border-bottom: 1px dotted #c9bfa6; vertical-align: middle; }
+  .ledger td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .chit {
+    display: inline-block; font: 700 .72rem var(--sans); letter-spacing: .04em;
+    padding: 2px 6px; border: 2px solid currentColor; border-radius: 3px; transform: rotate(-2deg);
+  }
+  .chit.neg { color: var(--stamp); }
+  .chit.pos { color: #3e6b3a; }
+  .bar { display: inline-block; height: 7px; background: currentColor; vertical-align: middle; opacity: .7; }
+
+  .secrets p { font: .95rem/1.6 var(--type); margin: 0 0 6px; }
+  .redact { background: #161616; color: transparent; padding: 0 2px; user-select: none; }
+
+  /* Right column: decision, scandals, queue */
+  .telex {
+    position: relative;
+    background: #f3eedf;
+    padding: 16px 18px 18px;
+    font-family: var(--type);
+    font-size: .86rem;
+    box-shadow: 0 10px 20px rgba(0,0,0,.45);
+    transform: rotate(.8deg);
+    margin-bottom: 30px;
+    border-top: 4px solid var(--stamp);
+  }
+  .telex .pin { position: absolute; top: -9px; left: 50%; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e2726a, #7a1520); box-shadow: 0 2px 2px rgba(0,0,0,.4); }
+  .telex h2 { font: 400 1.15rem/1.25 var(--serif); margin: 4px 0 8px; }
+  .telex p { margin: 0 0 12px; line-height: 1.5; }
+  .telex ol { margin: 0; padding: 0; list-style: none; }
+  .telex li + li { margin-top: 6px; }
+  .telex button {
+    width: 100%; text-align: left; cursor: pointer;
+    font: .84rem/1.35 var(--type); color: var(--ink);
+    background: transparent; border: 1px solid #b9ae95; padding: 7px 9px;
+  }
+  .telex button:hover { background: #e8e0c9; }
+  .telex button:focus-visible { outline: 2px solid var(--carbon); outline-offset: 1px; }
+  .telex button small { color: #7c7566; }
+  .telex button.dark { border-color: var(--stamp); }
+
+  .files h2, .docket h2 { font: 400 1.05rem var(--serif); color: var(--paper); margin: 0 0 10px; }
+  .file {
+    background: var(--manila);
+    border-radius: 2px 6px 2px 2px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,.35);
+    position: relative;
+  }
+  .file h4 { font: 400 .98rem/1.3 var(--serif); margin: 0 26px 8px 0; }
+  .stages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-bottom: 7px; }
+  .stages i { height: 6px; background: rgba(0,0,0,.14); }
+  .stages i.on { background: var(--stamp); }
+  .file .meta { font: .74rem var(--sans); color: #5a4520; display: flex; justify-content: space-between; }
+  .file .stamp { position: static; display: inline-block; font-size: .7rem; padding: 1px 6px; border-width: 2px; transform: rotate(-4deg); margin-top: 6px; }
+
+  .docket { margin-top: 26px; }
+  .envelope {
+    position: relative;
+    background: #e6dcc3;
+    padding: 12px 14px 12px 54px;
+    margin-bottom: 10px;
+    font: .8rem/1.4 var(--type);
+    box-shadow: 0 4px 10px rgba(0,0,0,.35);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .envelope::before {
+    content: ''; position: absolute; left: 0; top: 0; right: 0; height: 22px;
+    background: linear-gradient(to bottom right, transparent 49%, rgba(0,0,0,.06) 50%) left / 50% 100% no-repeat,
+                linear-gradient(to bottom left, transparent 49%, rgba(0,0,0,.06) 50%) right / 50% 100% no-repeat;
+  }
+  .seal {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 30px; height: 30px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #c4434b, #7a1520 70%);
+    box-shadow: 0 1px 2px rgba(0,0,0,.45);
+    display: grid; place-items: center;
+    font: 700 .62rem var(--sans); color: #f3d3cf;
+  }
+  .envelope b { font-weight: 700; }
+  .envelope .when { color: #6b6352; }
+
+  @media (max-width: 1280px) {
+    .rail { grid-template-columns: auto 1fr; }
+    .plates { flex-wrap: wrap; grid-column: 1 / -1; grid-row: 2; }
+    .plate { flex: 1 1 110px; }
+    .controls { justify-self: end; }
+  }
+  @media (max-width: 1100px) {
+    .desk { grid-template-columns: 1fr 1fr; }
+    .dossier { grid-column: 1 / -1; grid-row: 1; }
+  }
+  @media (max-width: 700px) {
+    .rail { grid-template-columns: 1fr; gap: 10px; padding: 10px 16px; }
+    .rail .date { white-space: normal; }
+    .plates { grid-row: auto; }
+    .controls { justify-self: stretch; flex-wrap: wrap; }
+    .controls .hold { flex-basis: 100%; }
+    .controls button { flex: 1; }
+    .desk { grid-template-columns: 1fr; padding: 16px; }
+    .who { grid-template-columns: 1fr; }
+    .fields { grid-template-columns: repeat(2, 1fr); }
+    .dossier, .folder, .sheet { min-width: 0; }
+    .folder { padding: 18px 12px 16px; }
+    .sheet { padding: 20px 16px; }
+    .clip { right: 40px; }
+    .sheet > .stamp { top: 14px; right: 12px; font-size: 1rem; }
+    table.ledger { display: block; overflow-x: auto; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .telex { animation: land .5s cubic-bezier(.2,.7,.3,1) both .2s; }
+    @keyframes land { from { transform: translateY(-14px) rotate(-1.5deg); opacity: 0; } to { transform: rotate(.8deg); opacity: 1; } }
+  }
+</style>
+</head>
+<body>
+
+<header class="rail">
+  <div class="date">Tuesday 9 March 2027<small>Day 98 · Republican · President</small></div>
+  <div class="plates" aria-label="Headline figures">
+    <div class="plate"><span>Approval</span><b class="down">41.7%</b></div>
+    <div class="plate"><span>Stability</span><b>56</b></div>
+    <div class="plate"><span>Treasury</span><b>$402bn</b></div>
+    <div class="plate"><span>Capital</span><b>23</b></div>
+    <div class="plate"><span>Time left</span><b>6 of 10</b></div>
+    <div class="plate"><span>Backing</span><b>61</b></div>
+    <div class="plate"><span>Army</span><b>68</b></div>
+  </div>
+  <div class="controls">
+    <span class="hold">A decision is waiting</span>
+    <button disabled>Next day</button>
+    <button disabled>Skip week</button>
+    <button disabled>Skip month</button>
+  </div>
+</header>
+
+<main class="desk">
+
+  <section class="roll" aria-label="Wire log">
+    <h2>Wire, last 7 days</h2>
+    <p><time>Tue 9 Mar</time>Somebody close is talking. A decision is on your desk.</p>
+    <p><time>Mon 8 Mar</time>Colleagues report that Caleb Rhyne has been sounding out a challenge.</p>
+    <p class="k-scandal"><time>Sun 7 Mar</time>Story breaks: the removal of a regulator at Victor Lasalle's request.</p>
+    <p><time>Sat 6 Mar</time>Silas Varn quietly moves assets offshore.</p>
+    <p><time>Fri 5 Mar</time>Forty million downloads. One clip about your diet goes everywhere.</p>
+    <hr>
+    <p class="k-scandal"><time>Thu 4 Mar</time>A second source confirms the story about the attempt to bury the harbour contract.</p>
+    <p><time>Wed 3 Mar</time>Regulators open a case against Facet. Its shares fall a tenth by the close.</p>
+    <p class="k-regime"><time>Tue 2 Mar</time>Monthly figures for 2027-03: growth 1.6%, inflation 3.1%, unemployment 4.5%.</p>
+    <p><time>Tue 2 Mar</time>Teresa Valdane notes that you did not keep your word: a seat on the committee.</p>
+  </section>
+
+  <section class="dossier" aria-label="Selected character">
+    <span class="folder-tab">Personnel file · rep-vp</span>
+    <div class="folder">
+      <div class="clip" aria-hidden="true"></div>
+      <article class="sheet">
+        <span class="stamp" aria-label="Status: plotting">PLOTTING</span>
+        <div class="who">
+          <svg class="portrait" viewBox="0 0 110 138" role="img" aria-label="Portrait placeholder">
+            <rect width="110" height="138" fill="#cfc5ad"/>
+            <ellipse cx="55" cy="54" rx="21" ry="25" fill="#8c8270"/>
+            <path d="M14 138c4-32 20-44 41-44s37 12 41 44z" fill="#8c8270"/>
+            <path d="M36 44c2-14 12-19 20-19 12 0 20 8 20 19-6-5-13-7-20-7-8 0-14 3-20 7z" fill="#5f574a"/>
+          </svg>
+          <div>
+            <h1>Caleb Rhyne</h1>
+            <p class="post">Vice President · Populist wing</p>
+            <p class="bio">Young, sharp and a heartbeat away. Has already been to Iowa twice "for family reasons".</p>
+          </div>
+        </div>
+
+        <div class="fields">
+          <div class="field"><span>Ambition</span><b>0.95</b></div>
+          <div class="field"><span>Loyalty</span><b>0.45</b></div>
+          <div class="field"><span>Integrity</span><b>0.38</b></div>
+          <div class="field"><span>Competence</span><b>0.71</b></div>
+          <div class="field"><span>Temper</span><b>0.52</b></div>
+          <div class="field"><span>Vanity</span><b>0.66</b></div>
+          <div class="field"><span>Ideology</span><b>+0.63</b></div>
+          <div class="field"><span>Goal</span><b>Become leader</b></div>
+        </div>
+
+        <h3>Opinion of you</h3>
+        <p class="opinion"><b>−0.34</b> Baseline +0.21, plus what he remembers below. Plot count 7 of 10.</p>
+
+        <h3>What he remembers</h3>
+        <table class="ledger">
+          <thead><tr><th>Day</th><th>Memory</th><th>What happened</th><th class="n">Now weighs</th><th>Fades by half in</th></tr></thead>
+          <tbody>
+            <tr><td>12</td><td><span class="chit neg">HUMILIATED</span></td><td>Dressed down at the cabinet table</td><td class="n">−0.55</td><td>900 days</td></tr>
+            <tr><td>40</td><td><span class="chit neg">PROMISE BROKEN</span></td><td>The trade envoy job</td><td class="n">−0.47</td><td>1,000 days</td></tr>
+            <tr><td>61</td><td><span class="chit pos">COMPLIMENTED</span></td><td>Praised at the Ohio rally</td><td class="n">+0.06</td><td>45 days</td></tr>
+            <tr><td>88</td><td><span class="chit pos">FAVOUR</span></td><td>Funding for his home-state plant</td><td class="n">+0.29</td><td>180 days</td></tr>
+          </tbody>
+        </table>
+
+        <h3>What is known about him</h3>
+        <div class="secrets">
+          <p>fact-31 · private canvass for the leadership · evidence 0.50 · known to 4</p>
+          <p>fact-44 · <span class="redact">a second family account in Nevada</span> · known to 1, not to you</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <aside>
+    <section class="telex" aria-label="Decision waiting">
+      <span class="pin" aria-hidden="true"></span>
+      <h2>Somebody close is talking</h2>
+      <p>Three stories in nine days have carried lines only a handful of people could have known. Every trail ends near Teresa Valdane, who meets your eye across the table and says nothing.</p>
+      <ol>
+        <li><button>Have it out with Teresa Valdane, privately <small>1 time</small></button></li>
+        <li><button>Sack Teresa Valdane <small>2 time · 5 capital</small></button></li>
+        <li><button>Feed her a false line and watch where it surfaces <small>2 time</small></button></li>
+        <li><button>Let it run <small>default in 4 days</small></button></li>
+      </ol>
+    </section>
+
+    <section class="files" aria-label="Open scandals">
+      <h2>Open files</h2>
+      <div class="file">
+        <h4>The removal of a regulator at Victor Lasalle's request</h4>
+        <div class="stages" aria-label="Stage 1 of 5: rumour"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="meta"><span>Rumour · heat 53</span><span>evidence 0.40</span></div>
+      </div>
+      <div class="file">
+        <h4>The harbour contract</h4>
+        <div class="stages" aria-label="Stage 3 of 5: investigation"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="meta"><span>Investigation · heat 61</span><span>evidence 0.74</span></div>
+        <span class="stamp">BURIED ONCE</span>
+      </div>
+    </section>
+
+    <section class="docket" aria-label="Consequences waiting">
+      <h2>Sealed, waiting to open</h2>
+      <div class="envelope"><span class="seal">14</span><b>donor-calls-in</b><br>Cast: Victor Lasalle · only if the money stays secret<br><span class="when">Opens in 14 days</span></div>
+      <div class="envelope"><span class="seal">62</span><b>Stability −8</b><br>Supporters of Owen Marsh mark another month of detention<br><span class="when">Opens in 62 days</span></div>
+      <div class="envelope"><span class="seal">90</span><b>Promise broken</b><br>Inez Calderon, if still in office<br><span class="when">Opens in 90 days</span></div>
+    </section>
+  </aside>
+</main>
+</body>
+</html>
