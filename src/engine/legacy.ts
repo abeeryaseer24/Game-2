@@ -7,6 +7,7 @@ import type { GameState } from './types';
 
 export const L = {
   headDays: 'legacy:headDays',
+  oppDays: 'legacy:oppDays',
   months: 'legacy:months',
   growth: 'legacy:growth',
   unemp: 'legacy:unemp',
@@ -27,7 +28,10 @@ const num = (s: GameState, key: string) => (typeof s.flags[key] === 'number' ? (
 
 /** Daily bookkeeping, called by the pipeline. */
 export function recordDay(s: GameState, firstOfMonth: boolean): void {
-  if (s.meta.role !== 'head') return;
+  if (s.meta.role !== 'head') {
+    bump(s, L.oppDays, 1);
+    return;
+  }
   bump(s, L.headDays, 1);
   if (!firstOfMonth) return;
   const e = s.economy;
@@ -84,15 +88,16 @@ export function computeLegacy(s: GameState): Legacy {
   }
   add('Crises', num(s, L.crises));
   add('Wars started', -8 * num(s, L.wars));
-  add('Years in power', years * 6);
+  add('Years in power', years * 10);
+  add('Years leading the opposition', (num(s, L.oppDays) / 365) * 4);
 
   const mine = Object.values(s.scandals).filter((x) => x.subjectId === me);
   add('Convictions and charges', -20 * mine.filter((x) => x.outcome === 'charged').length);
-  add('Scandals', -3 * mine.filter((x) => x.stage !== 'rumour' || x.outcome !== 'fizzled').length);
+  add('Scandals', -3 * mine.filter((x) => x.outcome !== 'fizzled').length);
 
   const dark = Object.values(s.facts).filter((f) => f.implicates.includes(me) && DARK.has(f.kind));
-  add('What came out', -8 * dark.filter((f) => f.public).length);
-  add('What stayed buried', -2 * dark.filter((f) => !f.public).length);
+  add('What came out', -6 * dark.filter((f) => f.public).length);
+  add('What stayed buried', -1 * dark.filter((f) => !f.public).length);
 
   if (s.flags[L.emergency]) add('Rule by emergency', -15);
   if (s.regime.electionsSuspended && s.regime.type !== 'democracy') add('Elections suspended', -20);
@@ -101,7 +106,7 @@ export function computeLegacy(s: GameState): Legacy {
 
   const score = parts.reduce((a, p) => a + p.points, 0);
   const tyrant = s.regime.type === 'dictatorship';
-  const grade = tyrant ? 'T' : score >= 110 ? 'A+' : score >= 85 ? 'A' : score >= 60 ? 'B' : score >= 35 ? 'C' : score >= 10 ? 'D' : 'F';
+  const grade = tyrant ? 'T' : score >= 300 ? 'A+' : score >= 230 ? 'A' : score >= 150 ? 'B' : score >= 80 ? 'C' : score >= 25 ? 'D' : 'F';
   const name = s.characters[me]?.name ?? 'The leader';
 
   const HEADLINES: Record<string, string> = {

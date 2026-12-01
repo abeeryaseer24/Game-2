@@ -198,20 +198,20 @@ const DISASTERS: DisasterSpec[] = [
 ];
 
 export const US_HAZARDS = [
-  { storylet: 'hurricane', months: [6, 7, 8, 9, 10, 11], dailyChance: 0.005, cooldownDays: 45 },
-  { storylet: 'wildfire', months: [7, 8, 9, 10], dailyChance: 0.004, cooldownDays: 45 },
-  { storylet: 'winter-grid', months: [12, 1, 2], dailyChance: 0.003, cooldownDays: 60 },
-  { storylet: 'heat-dome', months: [6, 7, 8], dailyChance: 0.003, cooldownDays: 60 },
-  { storylet: 'tornadoes', months: [3, 4, 5, 6], dailyChance: 0.004, cooldownDays: 45 },
-  { storylet: 'floods', months: [3, 4, 5, 6, 7], dailyChance: 0.003, cooldownDays: 60 },
-  { storylet: 'earthquake', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.0005, cooldownDays: 365 },
-  { storylet: 'cyberattack', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.0012, cooldownDays: 120 },
-  { storylet: 'bank-run', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.0008, cooldownDays: 365 },
-  { storylet: 'derailment', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.001, cooldownDays: 180 },
-  { storylet: 'outbreak', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.0006, cooldownDays: 365 },
-  { storylet: 'blackout', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.0008, cooldownDays: 180 },
-  { storylet: 'market-crash', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.0006, cooldownDays: 365 },
-  { storylet: 'port-strike', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.0008, cooldownDays: 365 },
+  { storylet: 'hurricane', months: [6, 7, 8, 9, 10, 11], dailyChance: 0.003, cooldownDays: 45 },
+  { storylet: 'wildfire', months: [7, 8, 9, 10], dailyChance: 0.0024, cooldownDays: 45 },
+  { storylet: 'winter-grid', months: [12, 1, 2], dailyChance: 0.0018, cooldownDays: 60 },
+  { storylet: 'heat-dome', months: [6, 7, 8], dailyChance: 0.0018, cooldownDays: 60 },
+  { storylet: 'tornadoes', months: [3, 4, 5, 6], dailyChance: 0.0024, cooldownDays: 45 },
+  { storylet: 'floods', months: [3, 4, 5, 6, 7], dailyChance: 0.0018, cooldownDays: 60 },
+  { storylet: 'earthquake', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.0003, cooldownDays: 365 },
+  { storylet: 'cyberattack', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.00072, cooldownDays: 120 },
+  { storylet: 'bank-run', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.00048, cooldownDays: 365 },
+  { storylet: 'derailment', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.0006, cooldownDays: 180 },
+  { storylet: 'outbreak', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.00036, cooldownDays: 365 },
+  { storylet: 'blackout', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.00048, cooldownDays: 180 },
+  { storylet: 'market-crash', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.00036, cooldownDays: 365 },
+  { storylet: 'port-strike', months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], dailyChance: 0.00048, cooldownDays: 365 },
 ];
 
 const opponentLeader = { from: (s: GameState) => sel.all(s).filter((c) => c.id === (s.meta.playerPartyId === 'rep' ? 'dem-leader' : 'rep-leader')) };
@@ -252,7 +252,7 @@ export const US_CRISIS_STORYLETS: Storylet[] = [
       { label: 'Push through a short-term extension', cost: { pc: 3 }, effects: [{ fiscal: 'fundShort' }], outcome: 'You buy two and a half months. The fight is only postponed.' },
       { label: 'Refuse to negotiate', effects: [{ fiscal: 'refuse' }, { stat: 'leadershipSecurity', delta: 2 }], outcome: 'You tell the cameras you will not be held hostage. The clock keeps running.' },
     ],
-    defaultChoice: 2,
+    defaultChoice: 1,
   },
   {
     id: 'funding-leverage',

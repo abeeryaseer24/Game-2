@@ -3,7 +3,7 @@
  * the distributions. Usage:
  *   npm run balance -- --runs 200 --days 730 --party rep
  */
-import { advance, createGame, listActions, step, type GameState, type PlayerAction } from '../src/engine';
+import { advance, computeLegacy, createGame, listActions, step, type GameState, type PlayerAction } from '../src/engine';
 import { rng, seedRng, type Rng } from '../src/engine/rng';
 import { findStorylet } from '../src/engine/storylets';
 import { getPack } from '../src/engine/pack';
@@ -18,6 +18,12 @@ export interface RunSummary {
   scandals: number;
   charged: number;
   storyletFires: Record<string, number>;
+  grade: string;
+  parts: string;
+  legacy: number;
+  presidencies: number;
+  crises: number;
+  laws: number;
 }
 
 function others(s: GameState) {
@@ -25,7 +31,7 @@ function others(s: GameState) {
 }
 
 /** Picks plausible parameters for an action, or null if it has no sensible target. */
-function paramsFor(s: GameState, id: string, r: Rng): PlayerAction['params'] | null {
+function paramsFor(s: GameState, id: string, r: Rng, careful = false): PlayerAction['params'] | null {
   const me = s.meta.playerId;
   const party = others(s).filter((c) => c.partyId === s.meta.playerPartyId);
   const opponents = others(s).filter((c) => c.partyId !== null && c.partyId !== s.meta.playerPartyId);
@@ -41,6 +47,28 @@ function paramsFor(s: GameState, id: string, r: Rng): PlayerAction['params'] | n
     case 'courtOfficers':
     case 'generalStrike':
     case 'launchUprising':
+      return {};
+    case 'introduceBill': {
+      const ok = getPack(s.meta.countryId).bills.filter((b) => !Object.values(s.bills).some((x) => x.billId === b.id));
+      return ok.length && r.chance(0.3) ? { billId: r.pick(ok).id } : null;
+    }
+    case 'whipVotes':
+    case 'cutDeal': {
+      const open = Object.values(s.bills).filter((b) => b.stage === 'house' || b.stage === 'senate');
+      return open.length ? { billStateId: r.pick(open).id } : null;
+    }
+    case 'phoneLeader': {
+      const ns = Object.values(s.nations);
+      return ns.length ? { nationId: r.pick(ns).id, approach: r.pick(careful ? ['compliment', 'compliment', 'promise', 'ask'] : ['compliment', 'compliment', 'promise', 'ask', 'insult']) } : null;
+    }
+    case 'holdRally':
+    case 'openOffice':
+      return { unitId: r.pick(['PA', 'MI', 'WI', 'GA', 'AZ', 'NV', 'NC']) };
+    case 'autoCampaign': {
+      const f = s.campaign.funds[s.meta.playerPartyId] ?? 0;
+      return f > 5 ? { amount: Math.floor(f * 0.7) } : null;
+    }
+    case 'fundraiser':
       return {};
     case 'shutOutlet': {
       const open = Object.values(s.outlets).filter((o) => !o.banned);
@@ -91,14 +119,15 @@ function paramsFor(s: GameState, id: string, r: Rng): PlayerAction['params'] | n
   }
 }
 
-function spendWeek(s: GameState, r: Rng): GameState {
+function spendWeek(s: GameState, r: Rng, careful: boolean): GameState {
   let cur = s;
   for (let attempt = 0; attempt < 12 && cur.stats.ap > 0; attempt++) {
     const options = listActions(cur).filter((a) => a.available);
     if (options.length === 0) break;
     const a = r.pick(options);
+    if (careful && (a.dark || a.id === 'rebuke' || a.id === 'sack' || a.id === 'leakFact')) continue;
     if (!r.chance(a.dark ? 0.1 : 0.8)) continue;
-    const params = paramsFor(cur, a.id, r);
+    const params = paramsFor(cur, a.id, r, careful);
     if (params === null) continue;
     const res = step(cur, { type: a.id, params });
     if (!res.error) cur = res.state;
@@ -106,12 +135,22 @@ function spendWeek(s: GameState, r: Rng): GameState {
   return cur;
 }
 
-function answerDecisions(s: GameState, r: Rng): GameState {
+/** A choice that leaves evidence against the player or starts a war. */
+function isDarkChoice(effects: readonly unknown[]): boolean {
+  return effects.some((e) => {
+    const x = e as Record<string, unknown>;
+    if (x.world === 'escalate') return true;
+    const fact = x.fact as { implicates?: string[] } | undefined;
+    return Boolean(fact?.implicates?.includes('$player'));
+  });
+}
+
+function answerDecisions(s: GameState, r: Rng, careful = false): GameState {
   let cur = s;
   const library = getPack(cur.meta.countryId).storylets;
   for (const p of [...cur.pending]) {
     const st = findStorylet(library, p.storyletId);
-    const order = r.shuffle(Array.from({ length: st?.choices.length ?? 0 }, (_, i) => i));
+    const order = r.shuffle(Array.from({ length: st?.choices.length ?? 0 }, (_, i) => i)).filter((i) => !careful || !isDarkChoice(st!.choices[i]!.effects));
     let answered = false;
     for (const choice of order) {
       const res = step(cur, { type: 'choose', params: { pendingId: p.id, choice } });
@@ -126,7 +165,7 @@ function answerDecisions(s: GameState, r: Rng): GameState {
   return cur;
 }
 
-export function runBot(seed: string, opts: { countryId: string; partyId: string; days: number }): RunSummary {
+export function runBot(seed: string, opts: { countryId: string; partyId: string; days: number; careful?: boolean }): RunSummary {
   registerPacks();
   const r = rng(seedRng(`${seed}/bot`));
   let s = createGame({ countryId: opts.countryId, partyId: opts.partyId, mode: 'presentDay', seed });
@@ -135,10 +174,10 @@ export function runBot(seed: string, opts: { countryId: string; partyId: string;
   while (s.meta.day < opts.days && !s.meta.ended) {
     const week = Math.floor((s.meta.day + 1) / 7);
     if (week !== lastWeek) {
-      s = spendWeek(s, r);
+      s = spendWeek(s, r, opts.careful ?? false);
       lastWeek = week;
     }
-    s = answerDecisions(s, r);
+    s = answerDecisions(s, r, opts.careful ?? false);
     const res = advance(s, 'week');
     for (const e of res.log) {
       if (e.tags[0] === 'storylet' && e.tags[1]) fires[e.tags[1]] = (fires[e.tags[1]] ?? 0) + 1;
@@ -155,6 +194,12 @@ export function runBot(seed: string, opts: { countryId: string; partyId: string;
     scandals: scandals.length,
     charged: scandals.filter((x) => x.outcome === 'charged').length,
     storyletFires: fires,
+    parts: computeLegacy(s).parts.map((x) => `${x.label} ${x.points}`).join(', '),
+    grade: computeLegacy(s).grade,
+    legacy: computeLegacy(s).score,
+    presidencies: s.campaign.results.filter((r) => r.kind === 'presidential' && r.winner === s.meta.playerPartyId).length,
+    crises: Object.keys(s.crises).length,
+    laws: Object.values(s.bills).filter((b) => b.stage === 'law' && b.sponsorParty === s.meta.playerPartyId).length,
   };
 }
 
@@ -173,7 +218,8 @@ function main(): void {
   const days = Number(arg('days', '730'));
   const partyId = arg('party', 'rep');
   const countryId = arg('country', 'us');
-  const results = Array.from({ length: runs }, (_, i) => runBot(`balance-${i}`, { countryId, partyId, days }));
+  const careful = process.argv.includes('--careful');
+  const results = Array.from({ length: runs }, (_, i) => runBot(`balance-${i}`, { countryId, partyId, days, careful }));
 
   const approval = results.map((x) => x.finalApproval);
   const ends: Record<string, number> = {};
@@ -188,6 +234,14 @@ function main(): void {
   line('scandals per run', (results.reduce((a, x) => a + x.scandals, 0) / runs).toFixed(2));
   line('charged per run', (results.reduce((a, x) => a + x.charged, 0) / runs).toFixed(2));
   line('median days played', percentile(results.map((x) => x.daysPlayed), 50));
+  line('crises per run', (results.reduce((a, x) => a + x.crises, 0) / runs).toFixed(2));
+  line('own laws per run', (results.reduce((a, x) => a + x.laws, 0) / runs).toFixed(2));
+  line('presidential wins', results.reduce((a, x) => a + x.presidencies, 0));
+  const legacies = results.map((x) => x.legacy);
+  line('legacy p10/p50/p90', `${percentile(legacies, 10)} / ${percentile(legacies, 50)} / ${percentile(legacies, 90)}`);
+  const grades: Record<string, number> = {};
+  for (const x of results) grades[x.grade] = (grades[x.grade] ?? 0) + 1;
+  line('grades', Object.entries(grades).sort().map(([k, v]) => `${k} ${v}`).join(' · '));
   console.log('\nRun endings');
   for (const [k, v] of Object.entries(ends).sort((a, b) => b[1] - a[1])) line(`  ${k}`, v);
   console.log('\nStorylet fires (total)');

@@ -2,6 +2,7 @@
 import { applyElection, chooseAiNominee, otherParty, resolveElection, setupPrimary, tickInauguration, tickPrimary } from './elections';
 import { opinion } from './memory';
 import { getPack } from './pack';
+import { daysBetween } from './time';
 import type { Interrupt } from './pipeline';
 import type { Rng } from './rng';
 import type { GameState } from './types';
@@ -23,7 +24,13 @@ export function runElectionDay(s: GameState, r: Rng, interrupts: Interrupt[]): s
       .filter((x) => x.partyId === me && x.status === 'active' && x.id !== s.meta.playerId && (x.kind === 'partyFigure' || x.kind === 'legislator' || x.post === 'Vice President'))
       .filter((x) => x.title !== 'Former President')
       .sort((a, b) => b.traits.ambition - a.traits.ambition - (opinion(s, b.id, s.meta.playerId) - opinion(s, a.id, s.meta.playerId)));
-    if (s.meta.role === 'head') {
+    const termLimited = s.meta.role === 'head' && pack.termCapDays !== null && s.meta.termStart !== null && daysBetween(s.meta.termStart, c.nextElection.date) + 75 >= pack.termCapDays;
+    if (termLimited) {
+      // The party picks a successor; the outgoing president campaigns but is not on the ballot.
+      const heir = rivals.find((x) => x.post === 'Vice President') ?? rivals[0];
+      if (heir) c.nominees[me] = heir.id;
+      interrupts.push({ kind: 'election', refId: null, text: 'You are term-limited. Your party chooses a successor.' });
+    } else if (s.meta.role === 'head') {
       if (s.stats.leadershipSecurity < 35 && rivals[0]) {
         setupPrimary(s, pack, me, [rivals[0].id]);
         interrupts.push({ kind: 'election', refId: null, text: `${rivals[0].name} challenges you for the nomination.` });

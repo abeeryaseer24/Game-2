@@ -37,7 +37,7 @@ export function daysToElection(s: GameState): number {
 export function nationalShare(s: GameState): Record<string, number> {
   const me = s.meta.playerPartyId;
   const governing = s.meta.role === 'head' || s.meta.role === 'juniorPartner';
-  const raw = governing ? 50 + 0.45 * (s.stats.approval - 48) : 50 + 0.6 * (s.stats.approval - 42);
+  const raw = governing ? 50 + 0.45 * (s.stats.approval - 45) : 50 + 0.6 * (s.stats.approval - 37);
   const mine = clamp(30, 70, raw);
   return { [me]: mine, [otherParty(s, me)]: 100 - mine };
 }
@@ -229,7 +229,7 @@ export function candidateStrength(s: GameState, id: string): number {
   const party = c.partyId ?? '';
   const mood = partyMood(s, party, id);
   if (id === s.meta.playerId) {
-    return Math.max(0.1, 1 + 1.6 * mood + s.stats.approval / 60 + (s.campaign.funds[party] ?? 0) / 300);
+    return Math.max(0.1, 1.4 + 1.6 * mood + s.stats.approval / 60 + (s.campaign.funds[party] ?? 0) / 300);
   }
   return Math.max(0.1, 0.7 + c.traits.ambition * 0.8 + c.traits.competence * 0.6 + 1.2 * mood);
 }
@@ -407,6 +407,10 @@ export function applyElection(s: GameState, result: ElectionResult): string | nu
   const iWon = result.winner === me;
   const myNominee = result.nominees[me] === s.meta.playerId;
   if (s.meta.role === 'head') {
+    if (result.nominees[me] !== s.meta.playerId) {
+      if (!iWon) s.flags.transferPending = result.winner;
+      return null;
+    }
     if (!iWon) return 'lostReelection';
     addStat(s, 'politicalCapital', 15);
     addStat(s, 'leadershipSecurity', 15);

@@ -91,7 +91,8 @@ export function tickCrises(s: GameState, r: Rng): void {
     const minister = c.ministerId ? s.characters[c.ministerId] : undefined;
     const competence = minister && minister.status === 'active' ? minister.traits.competence : 0.4;
     c.response = clamp(0, 1, c.response + (competence - 0.5) * 0.012);
-    const weight = c.severity * (1 - 0.7 * c.response);
+    // Disasters cost half as much day to day as standoffs: the drama is in the decisions, not the drain.
+    const weight = c.severity * (1 - 0.7 * c.response) * (c.kind === 'shutdown' || c.kind === 'war' ? 1 : 0.5);
     // The government owns a disaster; an opposition leader only pays for standoffs they are part of.
     const owns = s.meta.role === 'head' || c.kind === 'shutdown';
     if (owns) for (const [stat, v] of Object.entries(c.daily) as [keyof Stats, number][]) addStat(s, stat, v * weight);

@@ -94,7 +94,7 @@ function enact(s: GameState, b: BillState, def: BillDef, r: Rng): void {
   b.stage = 'law';
   b.enactedDay = s.meta.day;
   applyEffects(s, def.effects, { r, cast: {} });
-  if (b.sponsorParty === s.meta.playerPartyId) bump(s, L.laws, def.significance * (s.meta.role === 'head' ? 8 : 4));
+  if (b.sponsorParty === s.meta.playerPartyId) bump(s, L.laws, def.significance * (s.meta.role === 'head' ? 5 : 3));
   if (b.sponsorParty === s.meta.playerPartyId) {
     addStat(s, 'politicalCapital', 2 + def.significance);
     addStat(s, 'leadershipSecurity', def.significance);
