@@ -4,6 +4,8 @@
  */
 import { checkPromises } from './actions/people';
 import { tickBusinessMonthly } from './business';
+import { rollHazards, tickCrises } from './crises';
+import { tickFiscal } from './fiscal';
 import { runElectionDay } from './electionDay';
 import { daysToElection, publishPoll, tickCampaignMonthly } from './elections';
 import { aiDaily, reviewGoals, tickLeadershipMonthly } from './ai';
@@ -73,6 +75,9 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
   const electionEnd = runElectionDay(s, r, interrupts);
   if (electionEnd && !s.meta.ended) s.meta.ended = { reason: electionEnd, day: s.meta.day };
 
+  tickFiscal(s, r);
+  tickCrises(s, r);
+  rollHazards(s, r);
   checkPromises(s);
   aiDaily(s, r);
   rollLeaks(s, r);

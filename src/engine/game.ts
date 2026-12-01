@@ -140,11 +140,15 @@ export function createGame(opts: NewGameOptions): GameState {
     campaign: undefined as unknown as GameState['campaign'],
     facts: {},
     scandals: {},
+    crises: {},
     pending: [],
     queue: [],
     promises: [],
     lastFired: {},
-    flags: opts.mode === 'newElection' ? { openingElectionPending: true } : {},
+    flags: {
+      ...(opts.mode === 'newElection' ? { openingElectionPending: true } : {}),
+      ...(pack.fiscal ? { 'fiscal:fundedUntil': pack.fiscal.firstDeadline } : {}),
+    },
     history: [],
   };
 

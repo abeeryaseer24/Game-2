@@ -1,6 +1,8 @@
 /** Serializable effects: the one way authored content changes state. */
 import { checkCondition, resolveRef, type Cast } from './conditions';
+import { closeCrisis, nudgeResponse, openCrisis } from './crises';
 import { addPolicy } from './economy';
+import { applyFiscal } from './fiscal';
 import { addFact } from './facts';
 import { log } from './log';
 import { clamp, remember } from './memory';
@@ -89,6 +91,26 @@ function applyEffect(s: GameState, e: Effect, ctx: EffectCtx): void {
   }
   if ('base' in e) {
     s.powerBases[e.base] = clamp(0, 100, s.powerBases[e.base] + e.delta);
+    return;
+  }
+  if ('crisis' in e) {
+    const minister = e.crisis.minister ? ref(e.crisis.minister) : null;
+    const c = openCrisis(s, e.crisis, minister && s.characters[minister] ? minister : null, ctx.r);
+    if (e.bindAs) ctx.cast[e.bindAs] = c.id;
+    return;
+  }
+  if ('crisisResponse' in e) {
+    const id = ref(e.crisisResponse);
+    if (id) nudgeResponse(s, id, e.delta);
+    return;
+  }
+  if ('endCrisis' in e) {
+    const id = ref(e.endCrisis);
+    if (id) closeCrisis(s, id, e.outcome);
+    return;
+  }
+  if ('fiscal' in e) {
+    applyFiscal(s, e.fiscal, ctx.r);
     return;
   }
   if ('regime' in e) {

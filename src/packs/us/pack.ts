@@ -4,6 +4,7 @@
  * verified during the content pass (presentDay.verified = false).
  */
 import type { CountryPack, PersonSeed } from '../../engine/pack';
+import { US_CRISIS_STORYLETS, US_HAZARDS } from './crises';
 import { US_NAMES } from './names';
 import { senateClassUp, US_UNITS } from './states';
 import { US_STORYLETS } from './storylets';
@@ -228,5 +229,7 @@ export const US_PACK: CountryPack = {
   ],
   inauguration: '01-20',
   senateClassUp,
-  storylets: US_STORYLETS,
+  hazards: US_HAZARDS,
+  fiscal: { yearStart: '10-01', firstDeadline: '2027-01-30', blockingChamber: 'senate', blockingSeats: 41, majorityChamber: 'house' },
+  storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS],
 };

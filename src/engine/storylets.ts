@@ -43,6 +43,12 @@ export interface Storylet {
   choices: Choice[];
   /** News-only storylets (no choices) apply these immediately. */
   effects?: Effect[];
+  /** Applied the moment the storylet fires, before the player chooses; bindAs names join the cast. */
+  onFire?: Effect[];
+  /** Fired by the hazard roll or a system, never by the daily random pick. */
+  system?: boolean;
+  /** Cast roles a system fills in when it fires this storylet. */
+  provides?: string[];
 }
 
 export const STORYLET_DAILY_CHANCE = 0.12;
@@ -98,7 +104,7 @@ export function castRoles(
 }
 
 export function isEligible(s: GameState, st: Storylet): boolean {
-  if (st.queuedOnly || !placeAllowed(s, st)) return false;
+  if (st.queuedOnly || st.system || !placeAllowed(s, st)) return false;
   const last = s.lastFired[st.id];
   if (last !== undefined) {
     if (st.once) return false;
@@ -113,8 +119,10 @@ export function isEligibleQueued(s: GameState, st: Storylet): boolean {
   return st.when ? st.when(s) : true;
 }
 
-export function fireStorylet(s: GameState, st: Storylet, cast: Record<string, string>, r: Rng): void {
+export function fireStorylet(s: GameState, st: Storylet, castIn: Record<string, string>, r: Rng): void {
   s.lastFired[st.id] = s.meta.day;
+  const cast = { ...castIn };
+  if (st.onFire) applyEffects(s, st.onFire, { r, cast });
   const title = renderTemplate(st.title, s, cast);
   const text = renderTemplate(st.text, s, cast);
   const refs = Object.values(cast);

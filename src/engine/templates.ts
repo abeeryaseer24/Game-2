@@ -17,6 +17,8 @@ export function renderTemplate(text: string, s: GameState, cast: Record<string, 
     }
     const f = s.facts[id];
     if (f && (field === 'summary' || !field)) return f.summary;
+    const cr = s.crises?.[id];
+    if (cr) return cr.title;
     const o = s.outlets[id];
     if (o) return o.name;
     return '[?]';

@@ -35,6 +35,14 @@ function scanEffects(effects: readonly Effect[] | undefined, out: Scan): void {
       if (e.bindAs) out.binds.push(e.bindAs);
     }
     if ('log' in e) out.texts.push(e.log);
+    if ('crisis' in e) {
+      out.texts.push(e.crisis.title);
+      if (e.crisis.minister) out.refs.push(e.crisis.minister);
+      if (e.crisis.checkInStorylet) out.schedules.push(e.crisis.checkInStorylet);
+      if (e.bindAs) out.binds.push(e.bindAs);
+    }
+    if ('crisisResponse' in e) out.refs.push(e.crisisResponse);
+    if ('endCrisis' in e) out.refs.push(e.endCrisis);
     if ('schedule' in e) {
       if (e.schedule.storylet) out.schedules.push(e.schedule.storylet);
       refsInCondition(e.schedule.when, out.refs);
@@ -46,6 +54,7 @@ function scanEffects(effects: readonly Effect[] | undefined, out: Scan): void {
 function scan(st: Storylet): Scan {
   const out: Scan = { refs: [], binds: [], schedules: [], texts: [st.title, st.text] };
   scanEffects(st.effects, out);
+  scanEffects(st.onFire, out);
   for (const c of st.choices) {
     out.texts.push(c.label, c.outcome ?? '');
     scanEffects(c.effects, out);
@@ -62,7 +71,7 @@ export function lintStorylets(library: readonly Storylet[]): string[] {
   }
 
   const scans = new Map(library.map((st) => [st.id, scan(st)]));
-  const own = (st: Storylet) => [...Object.keys(st.cast ?? {}), ...(scans.get(st.id)?.binds ?? [])];
+  const own = (st: Storylet) => [...Object.keys(st.cast ?? {}), ...(st.provides ?? []), ...(scans.get(st.id)?.binds ?? [])];
   const inherited = new Map<string, Set<string>>();
   for (const st of library) {
     for (const target of scans.get(st.id)?.schedules ?? []) {

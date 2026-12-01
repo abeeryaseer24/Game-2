@@ -5,7 +5,7 @@ import { ActionTray } from './ActionTray';
 import { CampaignRoom } from './CampaignRoom';
 import { Dossier } from './Dossier';
 import { ENDING_LABEL, longDate, money } from './format';
-import { CardIndex, Docket, Files, Slip, Telex, Wire } from './panels';
+import { CardIndex, CrisisBoard, Docket, Files, Slip, Telex, Wire } from './panels';
 import { useDesk } from './store';
 
 export type Room = 'desk' | 'cabinet' | 'congress' | 'press' | 'phone' | 'situation' | 'campaign';
@@ -127,6 +127,7 @@ export function Desk() {
         </div>
         <aside className="col-right">
           <Telex g={g} />
+          <CrisisBoard g={g} />
           <Files g={g} />
           <Docket g={g} />
           <Slip g={g} />

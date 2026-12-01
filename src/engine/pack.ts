@@ -54,6 +54,10 @@ export interface CountryPack {
   /** Month-day power changes hands after a presidential election. */
   inauguration: string;
   senateClassUp: (year: number) => 1 | 2 | 3;
+  /** Disasters and sudden failures: a storylet that may fire on any day in its months. */
+  hazards: { storylet: string; months: number[]; dailyChance: number; cooldownDays: number }[];
+  /** Government funding: when the fiscal year starts and who can block it. */
+  fiscal: { yearStart: string; firstDeadline: string; blockingChamber: string; blockingSeats: number; majorityChamber: string } | null;
   storylets: Storylet[];
 }
 

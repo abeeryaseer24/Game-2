@@ -75,9 +75,10 @@ export function Telex({ g }: { g: GameState }) {
           const label = renderTemplate(ch.label, g, p.cast);
           const costText = [cost.ap ? `${cost.ap} time` : '', cost.pc ? `${cost.pc} capital` : ''].filter(Boolean).join(' · ');
           const isDefault = i === (st.defaultChoice ?? st.choices.length - 1);
+          if (!allowed) return null;
           return (
             <li key={i}>
-              <button disabled={!allowed || !affordable} onClick={() => choose(p.id, i)}>
+              <button disabled={!affordable} onClick={() => choose(p.id, i)}>
                 {label}{' '}
                 <small>
                   {costText}
@@ -190,6 +191,43 @@ export function Slip({ g }: { g: GameState }) {
         </div>
       ))}
       {g.regime.type !== 'democracy' && <span className="stamp small regime">{g.regime.type.toUpperCase()}</span>}
+    </section>
+  );
+}
+
+export function CrisisBoard({ g }: { g: GameState }) {
+  const select = useDesk((s) => s.select);
+  const open = Object.values(g.crises).filter((c) => c.outcome === null);
+  if (open.length === 0) return null;
+  return (
+    <section className="board" aria-label="Crises">
+      <h2>Situation board</h2>
+      {open.map((c) => {
+        const m = c.ministerId ? g.characters[c.ministerId] : undefined;
+        return (
+          <div key={c.id} className="crisis">
+            <h4>{c.title}</h4>
+            <div className="gauge">
+              <span>Response</span>
+              <i style={{ width: `${c.response * 100}%`, background: c.response >= 0.5 ? '#3e6b3a' : 'var(--stamp)' }} />
+              <b>{Math.round(c.response * 100)}</b>
+            </div>
+            <p className="meta">
+              Day {g.meta.day - c.startedDay + 1}
+              {c.endsDay !== null ? ` · eases in about ${Math.max(0, c.endsDay - g.meta.day)} days` : ' · no end in sight'}
+              {m ? (
+                <>
+                  {' · '}
+                  <button className="inline" onClick={() => select(m.id)}>
+                    {m.name}
+                  </button>{' '}
+                  in charge
+                </>
+              ) : null}
+            </p>
+          </div>
+        );
+      })}
     </section>
   );
 }

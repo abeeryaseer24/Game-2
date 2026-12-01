@@ -7,7 +7,7 @@ import { getPack, hasPack } from './pack';
 import { defaultRegime, DEFAULT_POWER_BASES } from './regime';
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const SAVE_FORMAT = 'mandate-save';
 
 export interface SaveEnvelope {
@@ -44,6 +44,10 @@ export const MIGRATIONS: Record<number, Migration> = {
     for (const c of Object.values(st.characters ?? {}) as Record<string, unknown>[]) c.nickname ??= '';
     st.meta.termStart ??= st.meta.role === 'head' && hasPack(st.meta.countryId) ? getPack(st.meta.countryId).presentDay.termStart : null;
     if (!st.campaign && hasPack(st.meta.countryId)) st.campaign = initCampaign(st as GameState, getPack(st.meta.countryId));
+  },
+  // v4 added crises.
+  3: (env) => {
+    (env.state as Record<string, any>).crises ??= {};
   },
 };
 

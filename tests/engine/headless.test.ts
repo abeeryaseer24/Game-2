@@ -9,7 +9,7 @@ describe('headless bot runs', () => {
     expect(runBot('head-3', { countryId: 'us', partyId: 'dem', days: 365 })).toEqual(runs[3]);
 
     const fired = new Set(runs.flatMap((r) => Object.keys(r.storyletFires)));
-    const reachable = US_PACK.storylets.filter((st) => !st.queuedOnly && !st.rare).map((st) => st.id);
+    const reachable = US_PACK.storylets.filter((st) => !st.queuedOnly && !st.rare && !st.system).map((st) => st.id);
     expect(reachable.filter((id) => !fired.has(id))).toEqual([]);
   });
 });

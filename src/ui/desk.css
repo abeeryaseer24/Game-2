@@ -345,3 +345,12 @@ table.ledger { width: 100%; border-collapse: collapse; font: .86rem var(--type);
 .popular { font: .9rem var(--type); margin: 12px 0 0; }
 .who .nick { font: italic .92rem var(--serif); color: var(--stamp); margin: -6px 0 10px; }
 @media (max-width: 900px) { .war-cols { grid-template-columns: 1fr; } }
+
+/* Situation board */
+.board .crisis { background: #f3eedf; border-left: 5px solid var(--stamp); padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(0,0,0,.35); }
+.board h4 { font: 400 .98rem/1.3 var(--serif); margin: 0 0 8px; }
+.board .gauge { grid-template-columns: 64px 1fr 28px; }
+.board .meta { font: .74rem var(--sans); color: var(--muted); margin: 4px 0 0; }
+.roll .k-crisis { color: var(--stamp); font-weight: 700; }
+.roll .k-election, .roll .k-campaign { color: var(--carbon); }
+.roll .k-money, .roll .k-congress { color: #4a5a2a; }

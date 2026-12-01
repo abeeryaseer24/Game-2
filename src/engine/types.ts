@@ -246,6 +246,40 @@ export interface Campaign {
   senate: Record<string, string>;
 }
 
+export interface Crisis {
+  id: string;
+  kind: string;
+  title: string;
+  /** 0–1 */
+  severity: number;
+  startedDay: number;
+  /** Day it resolves on its own; null runs until something ends it. */
+  endsDay: number | null;
+  /** 0–1: how well the response is going. */
+  response: number;
+  /** Stat change per day at full severity and no response. */
+  daily: Partial<Record<keyof Stats, number>>;
+  ministerId: string | null;
+  checkInEvery: number;
+  checkInStorylet: string | null;
+  nextCheckIn: number;
+  outcome: null | 'handled' | 'botched' | 'ended';
+}
+
+export interface CrisisSpec {
+  kind: string;
+  title: string;
+  severity: number;
+  days: [number, number] | null;
+  daily: Partial<Record<keyof Stats, number>>;
+  minister?: Ref;
+  checkInEvery?: number;
+  checkInStorylet?: string;
+  /** Growth points lost while it lasts. */
+  growthHit?: number;
+  response?: number;
+}
+
 export interface Fact {
   id: string;
   subjectId: string;
@@ -351,6 +385,10 @@ export type Effect =
   | { faction: string; mood?: number; strength?: number }
   | { status: Ref; to: CharacterStatus }
   | { base: keyof PowerBases; delta: number }
+  | { crisis: CrisisSpec; bindAs?: string }
+  | { crisisResponse: Ref; delta: number }
+  | { endCrisis: Ref; outcome: 'handled' | 'botched' | 'ended' }
+  | { fiscal: 'fundYear' | 'fundShort' | 'deal' | 'refuse' | 'block' | 'holdFirm' | 'giveIn' }
   | { regime: RegimeType }
   | { log: string; tags?: string[] };
 
@@ -424,6 +462,7 @@ export interface GameState {
   campaign: Campaign;
   facts: Record<string, Fact>;
   scandals: Record<string, Scandal>;
+  crises: Record<string, Crisis>;
   pending: PendingDecision[];
   queue: ScheduledItem[];
   promises: PromiseRecord[];
