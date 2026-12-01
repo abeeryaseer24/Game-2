@@ -125,6 +125,7 @@ function spendWeek(s: GameState, r: Rng, careful: boolean): GameState {
     const options = listActions(cur).filter((a) => a.available);
     if (options.length === 0) break;
     const a = r.pick(options);
+    if (a.id === 'resignOffice') continue;
     if (careful && (a.dark || a.id === 'rebuke' || a.id === 'sack' || a.id === 'leakFact')) continue;
     if (!r.chance(a.dark ? 0.1 : 0.8)) continue;
     const params = paramsFor(cur, a.id, r, careful);
@@ -140,6 +141,7 @@ function isDarkChoice(effects: readonly unknown[]): boolean {
   return effects.some((e) => {
     const x = e as Record<string, unknown>;
     if (x.world === 'escalate') return true;
+    if (x.removal === 'resign' || x.removal === 'stepAside' || x.removal === 'purge') return true;
     const fact = x.fact as { implicates?: string[] } | undefined;
     return Boolean(fact?.implicates?.includes('$player'));
   });
@@ -150,7 +152,8 @@ function answerDecisions(s: GameState, r: Rng, careful = false): GameState {
   const library = getPack(cur.meta.countryId).storylets;
   for (const p of [...cur.pending]) {
     const st = findStorylet(library, p.storyletId);
-    const order = r.shuffle(Array.from({ length: st?.choices.length ?? 0 }, (_, i) => i)).filter((i) => !careful || !isDarkChoice(st!.choices[i]!.effects));
+    const quits = (i: number) => st!.choices[i]!.effects.some((e) => 'removal' in e && (e.removal === 'resign' || e.removal === 'stepAside'));
+    const order = r.shuffle(Array.from({ length: st?.choices.length ?? 0 }, (_, i) => i)).filter((i) => !quits(i) && (!careful || !isDarkChoice(st!.choices[i]!.effects)));
     let answered = false;
     for (const choice of order) {
       const res = step(cur, { type: 'choose', params: { pendingId: p.id, choice } });

@@ -63,7 +63,7 @@ function scan(st: Storylet): Scan {
 }
 
 /** Storylets the engine itself schedules (not authored effects). */
-const SYSTEM_SCHEDULED = new Set(['court-vacancy', 'court-vacancy-opp', 'special-counsel']);
+const SYSTEM_SCHEDULED = new Set(['court-vacancy', 'court-vacancy-opp', 'special-counsel', 'impeachment-inquiry', 'impeachment-caucus', 'twenty-fifth']);
 
 export function lintStorylets(library: readonly Storylet[]): string[] {
   const errors: string[] = [];

@@ -17,6 +17,7 @@ import {
 } from '../engine';
 import { longDate } from './format';
 import { MembersPanel } from './MembersPanel';
+import { RemovalPanel } from './RemovalPanel';
 import { useDesk } from './store';
 
 /** A hemicycle of dots, one per seat, left party on the left. */
@@ -97,6 +98,7 @@ export function CongressRoom({ g }: { g: GameState }) {
 
   return (
     <div className="room-congress">
+      <RemovalPanel g={g} />
       <section className="sheet capitol">
         <div className="hemis">
           {g.legislature.chambers.map((c) => (

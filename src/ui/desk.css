@@ -514,3 +514,30 @@ table.ledger { width: 100%; border-collapse: collapse; font: .86rem var(--type);
 .leak select, .vacancy select { min-width: 0; width: 100%; }
 @media (max-width: 700px) { .vacancy { grid-template-columns: 1fr; } .room-agencies td.acts { flex-wrap: wrap; } }
 .desk { overflow-x: clip; }
+
+/* Impeachment and the 25th Amendment: a House resolution typed on the record. */
+.articles { border-left: 6px double var(--stamp); }
+.articles .docket { font: .74rem var(--type); letter-spacing: .08em; text-transform: uppercase; color: #6b5f48; margin: 0 0 4px; }
+.articles h3 { font: 400 1.45rem/1.2 var(--serif); margin: 0 120px 12px 0; }
+.charges { list-style: none; padding: 0; margin: 0 0 16px; font: .9rem/1.5 var(--type); }
+.charges li { padding: 6px 0; border-bottom: 1px dotted #b9ad92; }
+.charges li span { font-weight: 700; margin-right: 6px; }
+.track { list-style: none; display: flex; gap: 0; padding: 0; margin: 0 0 14px; counter-reset: step; }
+.track li { flex: 1; font: 600 .74rem var(--sans); color: #8a826f; padding: 8px 0 0; border-top: 4px solid rgba(0,0,0,.12); }
+.track li.past { color: #4b453b; border-top-color: #6b5f48; }
+.track li.now { color: var(--stamp); border-top-color: var(--stamp); }
+.tally { font: .84rem var(--type); margin: 0 0 4px; }
+.tally.next { color: #4b453b; margin: 8px 0 10px; }
+.swing-head { font: 600 .78rem var(--sans); text-transform: uppercase; letter-spacing: .06em; color: #6b5f48; margin: 16px 0 6px; }
+.swing { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 24px; }
+.swing li { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 8px; align-items: baseline; break-inside: avoid; padding: 4px 0; border-bottom: 1px solid #ddd3bb; font: .84rem var(--sans); }
+.swing li b { font: .78rem var(--type); color: #4b453b; }
+.swing li small { color: #6b5f48; }
+@media (max-width: 760px) { .swing { columns: 1; } .articles h3 { margin-right: 0; } }
+
+.succession { list-style: none; padding: 0; margin: 0 0 12px; }
+.succession li { display: grid; grid-template-columns: 26px minmax(0, 15em) 1fr; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid #ddd3bb; font: .88rem var(--sans); }
+.succession li .n { font: 700 .8rem var(--type); color: #6b5f48; }
+.succession li em { font: italic .9rem var(--serif); color: var(--stamp); }
+.succession li button { justify-self: start; text-align: left; }
+.ledger td small.sub { display: block; font: .7rem var(--sans); color: var(--muted); }

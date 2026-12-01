@@ -474,7 +474,34 @@ export type Effect =
   | { world: 'backDown' | 'hold' | 'escalate' | 'ceasefire'; about: Ref }
   | { fiscal: 'fundYear' | 'fundShort' | 'deal' | 'refuse' | 'block' | 'holdFirm' | 'giveIn' }
   | { regime: RegimeType }
+  | { removal: RemovalChoice }
   | { log: string; tags?: string[] };
+
+export type RemovalKind = 'impeachment' | 'twentyFifth';
+export type RemovalStage = 'inquiry' | 'house' | 'trial' | 'contest' | 'closed';
+export type RemovalOutcome = 'dropped' | 'failedInHouse' | 'acquitted' | 'convicted' | 'restored' | 'removed' | 'resigned' | 'stoodAside';
+export type RemovalChoice = 'cooperate' | 'stonewall' | 'counter' | 'resign' | 'open' | 'holdBack' | 'contest' | 'purge' | 'stepAside';
+
+/** An attempt to remove a head of government: impeachment and trial, or a declaration of inability. */
+export interface Removal {
+  id: string;
+  kind: RemovalKind;
+  targetId: string;
+  /** Which side the player is on. */
+  side: 'defend' | 'prosecute' | 'none';
+  stage: RemovalStage;
+  articles: string[];
+  startedDay: number;
+  /** Day the next stage happens (committee report, floor vote, verdict). */
+  nextDay: number;
+  /** The player's whip operation: party-wide pressure toward their side. */
+  whip: number;
+  /** Members the player has personally worked. */
+  memberWhip: string[];
+  stonewalled: boolean;
+  votes: VoteRecord[];
+  outcome: RemovalOutcome | null;
+}
 
 export interface PendingDecision {
   id: string;
@@ -552,6 +579,8 @@ export interface GameState {
   /** Public finances; absent for packs that do not model them. */
   budget: Budget | null;
   agencies: Record<string, Agency>;
+  /** Impeachments and 25th Amendment declarations, oldest first; the last may be open. */
+  removals: Removal[];
   /** Executive orders signed, by id, with the day signed. */
   orders: Record<string, number>;
   pending: PendingDecision[];

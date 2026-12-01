@@ -13,6 +13,7 @@ import { log } from './log';
 import { clamp, opinion } from './memory';
 import { getPack, type BillDef } from './pack';
 import type { Rng } from './rng';
+import { presidentId } from './succession';
 import type { BillState, Chamber, GameState, VoteRecord } from './types';
 
 export const VOTE_DELAY_DAYS = 14;
@@ -115,7 +116,7 @@ function enact(s: GameState, b: BillState, def: BillDef, r: Rng): void {
 
 function presidentDecides(s: GameState, b: BillState, def: BillDef, r: Rng): void {
   const gov = governingParty(s);
-  const president = gov ? (getPack(s.meta.countryId).people.find((p) => p.leaderOf === gov)?.id ?? null) : null;
+  const president = gov ? presidentId(s) : null;
   const playerIsPresident = s.meta.role === 'head';
   const opposed = gov !== null && b.sponsorParty !== gov && Math.sign(def.ideology) === (gov === twoParties(s)[0] ? -1 : 1) && Math.abs(def.ideology) > 0.25;
   if (playerIsPresident && b.sponsorParty !== s.meta.playerPartyId) {

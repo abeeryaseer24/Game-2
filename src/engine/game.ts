@@ -149,6 +149,7 @@ export function createGame(opts: NewGameOptions): GameState {
       pack.nations.map((n) => [n.id, { id: n.id, name: n.name, leaderId: n.leader.id, stance: n.stance, tension: n.tension, trade: false, sanctioned: false, atWar: false, crisisId: null }]),
     ),
     orders: {},
+    removals: [],
     agencies: Object.fromEntries(pack.agencies.map((a) => [a.id, { ...a, headId: null, morale: 70 }])),
     budget: pack.budget
       ? { ...pack.budget, revenue: { ...pack.budget.revenue }, spending: { ...pack.budget.spending }, effectiveRate: 3.3, yield10: 4.2, confidence: 95, pressure: 0, defaultCrisisId: null }

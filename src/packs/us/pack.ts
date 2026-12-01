@@ -10,6 +10,7 @@ import { SPORTS_BETTING, US_BILLS, US_ORDERS } from './legislation';
 import { US_NAMES } from './names';
 import { US_HQ, US_LOBBY, US_MORE_COMPANIES, US_SOCIETY_PEOPLE, US_SOCIETY_STORYLETS } from './society';
 import { US_NATIONS } from './world';
+import { US_REMOVAL_STORYLETS } from './removal';
 import { senateClassUp, US_UNITS } from './states';
 import { US_STORYLETS } from './storylets';
 
@@ -66,8 +67,8 @@ export const US_PACK: CountryPack = {
   institutions: { pressFreedom: 85, judicialIndependence: 85 },
   people: [
     // Party leaders. The player takes the chosen party's slot.
-    { id: 'rep-leader', nickname: 'the Showman', name: 'Harlan Whitlock', kind: 'partyFigure', partyId: 'rep', factionId: 'rep-populist', leaderOf: 'rep' },
-    { id: 'dem-leader', nickname: 'the Schoolteacher', name: 'Margaret Ellery', kind: 'partyFigure', partyId: 'dem', factionId: 'dem-moderate', leaderOf: 'dem' },
+    { id: 'rep-leader', nickname: 'the Showman', name: 'Harlan Whitlock', age: 80, kind: 'partyFigure', partyId: 'rep', factionId: 'rep-populist', leaderOf: 'rep' },
+    { id: 'dem-leader', nickname: 'the Schoolteacher', name: 'Margaret Ellery', age: 70, kind: 'partyFigure', partyId: 'dem', factionId: 'dem-moderate', leaderOf: 'dem' },
 
     rep('rep-state', 'Corinne Ashby', 'Secretary of State', 'rep-establishment'),
     rep('rep-treasury', 'Dale Pruett', 'Secretary of the Treasury', 'rep-establishment'),
@@ -131,8 +132,12 @@ export const US_PACK: CountryPack = {
       bio: 'One term, fifty years in Washington, and a memoir that settles scores politely.' },
     { id: 'ex-brandt', nickname: 'the Decider', name: 'Walter Brandt', kind: 'partyFigure', partyId: 'rep', factionId: 'rep-establishment', title: 'Former President', traits: { ambition: 0.2, hawkishness: 0.8 },
       bio: 'A wartime two-term president who now paints portraits of veterans and stays out of politics, until he does not.' },
-    { id: 'rep-vp', nickname: 'the Elegist', name: 'Caleb Rhyne', kind: 'minister', partyId: 'rep', factionId: 'rep-populist', post: 'Vice President', traits: { ambition: 0.95, loyalty: 0.45 },
+    { id: 'rep-vp', nickname: 'the Elegist', name: 'Caleb Rhyne', age: 42, kind: 'minister', partyId: 'rep', factionId: 'rep-populist', post: 'Vice President', traits: { ambition: 0.95, loyalty: 0.45 },
       bio: 'Young, sharp and a heartbeat away. Has already been to Iowa twice "for family reasons".' },
+    { id: 'rep-speaker', nickname: 'the Quiet Gavel', name: 'Duane Kessling', age: 54, kind: 'legislator', partyId: 'rep', factionId: 'rep-populist', post: 'Speaker of the House', traits: { loyalty: 0.85, ambition: 0.4 },
+      bio: 'A soft-spoken constitutional lawyer who won the gavel on the fifteenth ballot because nobody else wanted it. Second in line, and visibly uneasy about it.' },
+    { id: 'rep-protem', nickname: 'the Oldest Man in the Room', name: 'Thaddeus Grier', age: 89, kind: 'legislator', partyId: 'rep', factionId: 'rep-establishment', post: 'President pro tempore of the Senate', title: 'Senator', traits: { integrity: 0.6, ambition: 0.15 },
+      bio: 'First elected when the Senate still had ashtrays. Tweets about his morning walks and has not missed a vote since 1993.' },
     { id: 'rep-gov', nickname: 'the Governor of the Swamp', name: 'Rory Delgado', kind: 'partyFigure', partyId: 'rep', factionId: 'rep-populist', title: 'Governor of a large southern state', traits: { ambition: 0.9, temper: 0.75 },
       bio: 'Fights the press, the teachers and the theme park, and wins re-election by twenty points every time.' },
     { id: 'dem-gov', nickname: 'Hair Force One', name: 'Julian Hart', kind: 'partyFigure', partyId: 'dem', factionId: 'dem-moderate', title: 'Governor of the largest state', traits: { ambition: 0.95, vanity: 0.85 },
@@ -203,6 +208,7 @@ export const US_PACK: CountryPack = {
   stats: { approval: 44, stability: 58, treasury: 750, politicalCapital: 20, leadershipSecurity: 70 },
   presentDay: { accurateTo: '2025-01-03', verified: false, governingPartyId: 'rep', termStart: '2025-01-20' },
   offices: { head: 'President of the United States', opposition: 'Senate Minority Leader', minorOpposition: 'Party Chair' },
+  succession: ['Vice President', 'Speaker of the House', 'President pro tempore of the Senate', 'Secretary of State', 'Secretary of the Treasury', 'Secretary of Defense', 'Attorney General', 'Secretary of Homeland Security'],
   names: US_NAMES,
   groups: [
     { id: 'rep-committee', name: 'Republican National Committee', kind: 'committee', lean: 1, issue: 'party', capacity: 6, tycoonId: null, stateId: null },
@@ -279,7 +285,7 @@ export const US_PACK: CountryPack = {
   orders: US_ORDERS,
   congress: { lowerChamber: 'house', filibusterChamber: 'senate', cloture: 60 },
   fiscal: { yearStart: '10-01', firstDeadline: '2027-01-30', blockingChamber: 'senate', blockingSeats: 41, majorityChamber: 'house' },
-  storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS, ...US_LAW_STORYLETS, ...US_SOCIETY_STORYLETS],
+  storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS, ...US_LAW_STORYLETS, ...US_SOCIETY_STORYLETS, ...US_REMOVAL_STORYLETS],
 };
 
 // Headquarters for the original companies.

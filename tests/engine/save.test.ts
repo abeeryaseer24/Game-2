@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { advance, createGame } from '../../src/engine';
-import { deserialize, SAVE_FORMAT, SaveError, serialize } from '../../src/engine/save';
+import { deserialize, SAVE_FORMAT, SAVE_VERSION, SaveError, serialize } from '../../src/engine/save';
 import type { GameState } from '../../src/engine/types';
 import { registerPacks } from '../../src/packs';
 
@@ -44,7 +44,7 @@ describe('save format', () => {
     const v0 = JSON.stringify({ format: SAVE_FORMAT, version: 0, savedAt: s.meta.date, state: { ...v0state, meta: { ...s.meta, version: 0 } } });
     const loaded = deserialize(v0);
     expect(loaded.promises).toEqual([]);
-    expect(loaded.meta.version).toBe(9);
+    expect(loaded.meta.version).toBe(SAVE_VERSION);
   });
 
   it('upgrades a v1 save with democracy defaults', () => {

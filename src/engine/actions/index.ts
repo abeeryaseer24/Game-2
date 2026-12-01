@@ -5,6 +5,7 @@ import { registerCovertActions } from './covert';
 import { registerMediaActions } from './media';
 import { registerPeopleActions } from './people';
 import { registerRegimeActions } from './regime';
+import { registerRemovalActions } from './removal';
 import { registerWorldActions } from './world';
 import { allActions } from './registry';
 
@@ -27,6 +28,7 @@ export function ensureActions(): void {
   registerMemberActions();
   registerAgencyActions();
   registerWorldActions();
+  registerRemovalActions();
   registered = true;
 }
 

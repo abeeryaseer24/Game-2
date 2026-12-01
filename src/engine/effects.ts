@@ -11,6 +11,7 @@ import { log } from './log';
 import { clamp, remember } from './memory';
 import { scheduleItem } from './queue';
 import { setRegime } from './regime';
+import { applyRemovalChoice } from './removal';
 import { renderTemplate } from './templates';
 import type { Rng } from './rng';
 import type { Effect, GameState, Stats } from './types';
@@ -169,6 +170,10 @@ function applyEffect(s: GameState, e: Effect, ctx: EffectCtx): void {
   }
   if ('fiscal' in e) {
     applyFiscal(s, e.fiscal, ctx.r);
+    return;
+  }
+  if ('removal' in e) {
+    applyRemovalChoice(s, e.removal, ctx.r);
     return;
   }
   if ('regime' in e) {

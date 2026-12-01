@@ -47,6 +47,8 @@ export interface CountryPack {
   stats: Omit<Stats, 'ap'>;
   presentDay: { accurateTo: string; verified: boolean; governingPartyId: string; termStart: string };
   offices: { head: string; opposition: string; minorOpposition: string };
+  /** Posts in the order they succeed the head of government; the first is the deputy. */
+  succession?: string[];
   names: { first: string[]; last: string[] };
   units: ElectoralUnit[];
   groups: Omit<FundingGroup, 'relation' | 'backing'>[];

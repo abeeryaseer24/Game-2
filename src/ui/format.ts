@@ -89,4 +89,8 @@ export const ENDING_LABEL: Record<string, string> = {
   lostReelection: 'Defeated for re-election',
   lostGeneral: 'Lost the general election',
   lostPrimary: 'Lost the nomination',
+  removedFromOffice: 'Impeached, convicted and removed',
+  removed25th: 'Removed under the 25th Amendment',
+  resigned: 'Resigned the presidency',
+  stoodAside: 'Stood aside under the 25th Amendment',
 };

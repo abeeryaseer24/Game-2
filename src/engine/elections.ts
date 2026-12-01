@@ -6,6 +6,7 @@
 import { addStat } from './effects';
 import { reassignCabinet } from './agencies';
 import { replaceMember, syncChambers } from './members';
+import { deputyPost, holder, rotateChamberLeaders } from './succession';
 import { log } from './log';
 import { clamp, opinion } from './memory';
 import { getPack, type CountryPack } from './pack';
@@ -300,8 +301,13 @@ export function chooseAiNominee(s: GameState, partyId: string): string | null {
   );
   // A sitting head of government runs again if allowed.
   const incumbent = pool.find((c) => c.post === pack.offices.head);
-  if (incumbent) return incumbent.id;
-  const best = pool.sort((a, b) => b.traits.ambition + b.traits.competence - (a.traits.ambition + a.traits.competence))[0];
+  const since = typeof s.flags['head:since'] === 'string' ? (s.flags['head:since'] as string) : pack.presentDay.termStart;
+  const limited = pack.termCapDays !== null && daysBetween(since, s.campaign.nextElection.date) + 75 >= pack.termCapDays;
+  if (incumbent && !limited) return incumbent.id;
+  // A term-limited President's deputy is the heir apparent.
+  const heir = pool.find((c) => c.post === (pack.succession?.[0] ?? 'Vice President'));
+  if (heir) return heir.id;
+  const best = pool.filter((c) => c.id !== incumbent?.id).sort((a, b) => b.traits.ambition + b.traits.competence - (a.traits.ambition + a.traits.competence))[0];
   return best?.id ?? leader ?? null;
 }
 
@@ -432,6 +438,8 @@ export function applyElection(s: GameState, result: ElectionResult): string | nu
     });
   }
 
+  rotateChamberLeaders(s);
+
   // The calendar moves on.
   const next = pack.electionCalendar.find((x) => x.date > s.meta.date);
   if (next) c.nextElection = { date: next.date, kind: next.kind };
@@ -460,6 +468,10 @@ export function applyElection(s: GameState, result: ElectionResult): string | nu
   return null;
 }
 
+function lastNominees(s: GameState): Record<string, string> {
+  return s.campaign.results.filter((x) => x.kind === 'presidential').at(-1)?.nominees ?? {};
+}
+
 /** On inauguration day, power changes hands if the election said so. */
 export function tickInauguration(s: GameState): void {
   const pack = getPack(s.meta.countryId);
@@ -472,6 +484,22 @@ export function tickInauguration(s: GameState): void {
     if (ch.post === pack.offices.head) {
       ch.post = 'Former President';
       ch.title = 'Former President';
+    }
+  }
+  // The outgoing deputy leaves with the outgoing President when the party changes.
+  const dp = deputyPost(s);
+  const oldDeputy = dp ? holder(s, dp) : undefined;
+  if (oldDeputy && oldDeputy.partyId !== to) {
+    oldDeputy.post = null;
+    oldDeputy.title = `Former ${dp}`;
+  }
+  if (to !== s.meta.playerPartyId) {
+    const winner = s.characters[lastNominees(s)[to] ?? ''];
+    if (winner && winner.status === 'active') {
+      winner.post = pack.offices.head;
+      winner.title = pack.offices.head;
+      s.flags['head:since'] = s.meta.date;
+      log(s, 'election', `${winner.name} takes the oath of office.`, { tags: ['election', 'inauguration'], refs: [winner.id] });
     }
   }
   const me = s.characters[s.meta.playerId]!;

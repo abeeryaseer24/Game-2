@@ -24,6 +24,8 @@ import { fireQueue } from './queue';
 import { rng, type Rng } from './rng';
 import { partyRulesSuspended, termLimitsApply, tickRegimeMonthly } from './regime';
 import { tickScandals } from './scandals';
+import { tickRemovals } from './removal';
+import { tickSuccessionMonthly } from './succession';
 import { expirePending, rollStorylets, type Storylet } from './storylets';
 import { dayToIso, daysBetween, isFirstOfMonth, isMonday } from './time';
 import type { GameState, LogEntry } from './types';
@@ -33,12 +35,12 @@ export const SPAN_DAYS = { day: 1, week: 7, month: 30 } as const;
 export type Span = keyof typeof SPAN_DAYS;
 
 export interface Interrupt {
-  kind: 'decision' | 'scandal' | 'election' | 'ended' | 'monthlyReport';
+  kind: 'decision' | 'scandal' | 'election' | 'impeachment' | 'ended' | 'monthlyReport';
   refId: string | null;
   text: string;
 }
 
-const STOPPING: ReadonlySet<Interrupt['kind']> = new Set(['decision', 'scandal', 'election', 'ended']);
+const STOPPING: ReadonlySet<Interrupt['kind']> = new Set(['decision', 'scandal', 'election', 'impeachment', 'ended']);
 
 export function checkEnd(s: GameState): string | null {
   if (s.stats.leadershipSecurity <= 0 && !partyRulesSuspended(s)) return 'removedByParty';
@@ -73,6 +75,7 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
     tickWorldMonthly(s, r);
     tickFinanceMonthly(s, r);
     tickCourtMonthly(s, r);
+    tickSuccessionMonthly(s, r);
     if (s.meta.date.slice(5) === '04-01' && s.budget) fireBudget(s, r);
     const fell = tickRegimeMonthly(s, r);
     if (fell) s.meta.ended = { reason: fell, day: s.meta.day };
@@ -94,6 +97,8 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
   aiDaily(s, r);
   rollLeaks(s, r);
   tickScandals(s, r);
+  const removed = tickRemovals(s, r, interrupts);
+  if (removed && !s.meta.ended) s.meta.ended = { reason: removed, day: s.meta.day };
   fireQueue(s, r, library);
   expirePending(s, r, library);
   rollStorylets(s, r, library);

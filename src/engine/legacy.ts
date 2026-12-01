@@ -66,6 +66,10 @@ const ENDING_POINTS: Record<string, number> = {
   exiled: -10,
   lostPrimary: -5,
   lostGeneral: -5,
+  removedFromOffice: -35,
+  removed25th: -20,
+  resigned: -15,
+  stoodAside: -10,
 };
 
 export function computeLegacy(s: GameState): Legacy {

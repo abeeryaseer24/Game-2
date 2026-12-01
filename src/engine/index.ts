@@ -20,3 +20,5 @@ export { computeLegacy, type Legacy } from './legacy';
 export { agencyCompetence, agencyHead, courtMedian, justices, type Agency } from './agencies';
 export { deficit, LINE_LABEL, sum as sumLines, trifecta, type Budget } from './finance';
 export { leader as nationLeader } from './diplomacy';
+export { activeRemoval, lastRemoval, caseAgainst, projectRemoval, removalYes, strengthOf, presidentApproval } from './removal';
+export { presidentId, lineOfSuccession, deputy, deputyPost } from './succession';
