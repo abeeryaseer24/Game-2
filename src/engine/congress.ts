@@ -6,6 +6,7 @@
 import { addStat, applyEffects } from './effects';
 import { otherParty, twoParties } from './elections';
 import { newId } from './ids';
+import { bump, L } from './legacy';
 import { log } from './log';
 import { clamp, opinion } from './memory';
 import { getPack, type BillDef } from './pack';
@@ -93,6 +94,7 @@ function enact(s: GameState, b: BillState, def: BillDef, r: Rng): void {
   b.stage = 'law';
   b.enactedDay = s.meta.day;
   applyEffects(s, def.effects, { r, cast: {} });
+  if (b.sponsorParty === s.meta.playerPartyId) bump(s, L.laws, def.significance * (s.meta.role === 'head' ? 8 : 4));
   if (b.sponsorParty === s.meta.playerPartyId) {
     addStat(s, 'politicalCapital', 2 + def.significance);
     addStat(s, 'leadershipSecurity', def.significance);

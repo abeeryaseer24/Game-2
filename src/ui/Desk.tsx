@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { GameState } from '../engine';
 import { ActionTray } from './ActionTray';
 import { CampaignRoom } from './CampaignRoom';
+import { Epilogue } from './Epilogue';
 import { CongressRoom } from './CongressRoom';
 import { Dossier } from './Dossier';
 import { ENDING_LABEL, longDate, money } from './format';
@@ -109,6 +110,11 @@ export function Desk() {
         ))}
       </nav>
       <Notice />
+      {g.meta.ended && (
+        <div className="epilogue-wrap">
+          <Epilogue g={g} />
+        </div>
+      )}
       <main className="desk">
         <div className="col-left">
           <Wire g={g} />

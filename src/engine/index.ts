@@ -15,3 +15,5 @@ export { findStorylet, sel, type Storylet, type Choice, type CastSpec } from './
 export * from './types';
 export { projectBill, billDef, governingParty, isLaw, activeBill, FILIBUSTER_OFF } from './congress';
 export { fundedUntil, canBlock } from './fiscal';
+export { computeLegacy, type Legacy } from './legacy';
+export { leader as nationLeader } from './diplomacy';

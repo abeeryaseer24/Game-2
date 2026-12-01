@@ -6,6 +6,7 @@
 import { closeCrisis, openCrisis } from './crises';
 import { addPolicy } from './economy';
 import { addStat } from './effects';
+import { bump, L } from './legacy';
 import { log } from './log';
 import { clamp, inheritLedger, opinion, remember } from './memory';
 import { getPack } from './pack';
@@ -90,6 +91,7 @@ export function strike(s: GameState, n: Nation, r: Rng): void {
   const l = leader(s, n);
   n.tension = 100;
   n.atWar = true;
+  bump(s, L.wars, 1);
   if (l) remember(l, s.meta.playerId, 'betrayed', s.meta.day);
   addStat(s, 'approval', 4);
   const c = openCrisis(

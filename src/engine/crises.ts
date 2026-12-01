@@ -7,6 +7,7 @@ import { addPolicy } from './economy';
 import { addStat } from './effects';
 import { addFact } from './facts';
 import { newId } from './ids';
+import { bump, L } from './legacy';
 import { log } from './log';
 import { clamp } from './memory';
 import { getPack } from './pack';
@@ -54,6 +55,8 @@ export function closeCrisis(s: GameState, id: string, outcome: NonNullable<Crisi
     log(s, 'crisis', outcome === 'botched' ? `${c.title}: the government's response is being called a failure.` : `${c.title} is over.`, { tags: ['crisis', outcome], refs: [c.id] });
     return;
   }
+  if (outcome === 'handled') bump(s, L.crises, 8 * c.severity);
+  if (outcome === 'botched') bump(s, L.crises, -10 * c.severity);
   if (outcome === 'handled') {
     addStat(s, 'approval', 2 * c.severity);
     log(s, 'crisis', `The worst of it is over: ${c.title}. The response is being called a success.`, { tags: ['crisis', 'handled'], refs: [c.id] });

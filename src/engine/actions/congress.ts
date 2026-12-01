@@ -1,6 +1,7 @@
 /** Legislative actions: bills, whipping, deals, signatures, vetoes, orders and the filibuster. */
 import { activeBill, billDef, FILIBUSTER_OFF, governingParty, introduce, isLaw, signOrVeto } from '../congress';
 import { addStat, applyEffects } from '../effects';
+import { bump, L } from '../legacy';
 import { log } from '../log';
 import { getPack } from '../pack';
 import { scheduleItem } from '../queue';
@@ -86,6 +87,7 @@ export function registerCongressActions(): void {
     resolve: (s, p, r) => {
       const def = getPack(s.meta.countryId).orders.find((o) => o.id === p.orderId)!;
       s.orders[def.id] = s.meta.day;
+      bump(s, L.orders, def.significance * 2);
       applyEffects(s, def.effects, { r, cast: {} });
       log(s, 'congress', `You sign an executive order: ${def.title}.`, { tags: ['congress', 'order'] });
       // The courts may strike it down: likelier the more independent they are and the further it reaches.
@@ -99,6 +101,7 @@ export function registerCongressActions(): void {
               { stat: 'approval', delta: -1 },
               { stat: 'leadershipSecurity', delta: -1 },
               { flag: `order:struck:${def.id}`, set: true },
+              { flag: L.orders, add: -def.significance * 3 },
               { log: `A federal court strikes down your executive order: ${def.title}.`, tags: ['congress', 'court'] },
             ],
           },

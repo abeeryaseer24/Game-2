@@ -16,6 +16,7 @@ import {
 } from '../engine';
 import { longDate } from './format';
 import { useDesk } from './store';
+import { UsMap } from './UsMap';
 
 const GROUP_KIND: Record<string, string> = {
   committee: 'Party committee',
@@ -56,51 +57,6 @@ function EvBar({ g, ev, label }: { g: GameState; ev: Record<string, number>; lab
   );
 }
 
-function TileMap({
-  g,
-  units,
-  colourOf,
-  selected,
-  onSelect,
-}: {
-  g: GameState;
-  units: ElectoralUnit[];
-  colourOf: (u: ElectoralUnit) => string;
-  selected: string | null;
-  onSelect: (id: string) => void;
-}) {
-  const statewide = units.filter((u) => u.id === u.state);
-  const districts = units.filter((u) => u.id !== u.state);
-  return (
-    <div className="tilemap" role="group" aria-label="Electoral map">
-      {statewide.map((u) => (
-        <button
-          key={u.id}
-          className={`tile${selected === u.id ? ' on' : ''}`}
-          style={{ gridColumn: u.x + 1, gridRow: u.y + 1, background: colourOf(u) }}
-          onClick={() => onSelect(u.id)}
-          aria-label={`${u.name}, ${u.ev} electoral votes`}
-        >
-          <b>{u.id}</b>
-          <small>{u.ev + districts.filter((d) => d.state === u.id).reduce((a, d) => a + d.ev, 0)}</small>
-          {districts.filter((d) => d.state === u.id).length > 0 && (
-            <span className="dists">
-              {districts
-                .filter((d) => d.state === u.id)
-                .map((d) => (
-                  <i key={d.id} title={d.name} style={{ background: colourOf(d) }} />
-                ))}
-            </span>
-          )}
-        </button>
-      ))}
-      <span className="tilemap-note" style={{ gridColumn: '1 / -1', gridRow: 9 }}>
-        {g.parties[twoParties(g)[1]]!.shortName} left, {g.parties[twoParties(g)[0]]!.shortName} right · darker is safer
-      </span>
-    </div>
-  );
-}
-
 function ElectionNight({ g, result }: { g: GameState; result: ElectionResult }) {
   const units = getPack(g.meta.countryId).units;
   const [hour, setHour] = useState(30);
@@ -121,8 +77,7 @@ function ElectionNight({ g, result }: { g: GameState; result: ElectionResult }) 
         <input type="range" min={18} max={30} step={0.5} value={hour} onChange={(e) => setHour(Number(e.target.value))} aria-label="Time on election night" />
       </label>
       <EvBar g={g} ev={ev} label="Electoral votes called" />
-      <TileMap
-        g={g}
+      <UsMap
         units={units}
         selected={null}
         onSelect={() => undefined}
@@ -185,8 +140,8 @@ export function CampaignRoom({ g }: { g: GameState }) {
           <span className="countdown">{daysToElection(g)} days</span>
         </div>
         <EvBar g={g} ev={f.ev} label="Forecast electoral votes" />
-        <TileMap
-          g={g}
+        <UsMap
+          caption={`${g.parties[left]!.shortName} blue, ${g.parties[right]!.shortName} red; darker is safer, manila is a toss-up`}
           units={pack.units}
           selected={unitId}
           onSelect={setUnitId}

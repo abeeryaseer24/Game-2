@@ -6,6 +6,7 @@ import { checkPromises } from './actions/people';
 import { tickBusinessMonthly } from './business';
 import { tickCongress } from './congress';
 import { tickWorldMonthly } from './diplomacy';
+import { recordDay } from './legacy';
 import { rollHazards, tickCrises } from './crises';
 import { tickFiscal } from './fiscal';
 import { runElectionDay } from './electionDay';
@@ -60,6 +61,7 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
   s.meta.date = dayToIso(s.meta.startDate, s.meta.day);
 
   if (isMonday(s.meta.date)) s.stats.ap = AP_PER_WEEK;
+  recordDay(s, isFirstOfMonth(s.meta.date));
   if (isFirstOfMonth(s.meta.date)) {
     tickEconomyMonthly(s, r);
     tickOpinionMonthly(s, r);

@@ -386,3 +386,37 @@ table.ledger { width: 100%; border-collapse: collapse; font: .86rem var(--type);
 .record b { font: 400 .9rem var(--serif); }
 .danger { margin-top: 12px; border-color: var(--stamp) !important; color: var(--stamp) !important; }
 @media (max-width: 900px) { .hemis { grid-template-columns: 1fr; } }
+
+/* ── Epilogue: the one broadsheet page in the game ─────────────── */
+.epilogue-wrap { padding: 22px 28px 0; }
+.epilogue { background: #f1ebdb; padding: 28px 36px 34px; box-shadow: 0 16px 36px rgba(0,0,0,.55); max-width: 1100px; margin: 0 auto; }
+.masthead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; border-bottom: 3px double var(--ink); padding-bottom: 10px; font: .78rem var(--sans); color: var(--muted); }
+.masthead span:last-child { text-align: right; }
+.masthead h1 { font: 700 2.8rem/1 var(--serif); margin: 0 18px; color: var(--ink); text-align: center; }
+.front { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 32px; margin-top: 20px; }
+.lead h2 { font: 400 2rem/1.15 var(--serif); margin: 0 0 14px; }
+.lead p { font: 1.05rem/1.65 var(--serif); margin: 0 0 12px; max-width: 64ch; }
+.dropcap::first-letter { float: left; font: 700 3.4rem/.85 var(--serif); margin: 6px 8px 0 0; }
+.grade { border-left: 1px solid #c9bfa6; padding-left: 24px; }
+.grade p { font: .85rem var(--type); color: var(--muted); }
+.stamp.big { position: static; display: inline-block; font-size: 3.4rem; padding: 2px 22px; transform: rotate(-7deg); }
+.grade .primary { margin-top: 16px; }
+@media (max-width: 800px) { .front { grid-template-columns: 1fr; } .grade { border: 0; padding: 0; } .masthead h1 { font-size: 1.8rem; } }
+
+/* ── The map ───────────────────────────────────────────────────── */
+.usmap { margin: 6px 0 0; }
+.usmap svg { width: 100%; height: auto; display: block; }
+.usmap .state { stroke: #f1ebdb; stroke-width: 1; cursor: pointer; transition: filter .12s; }
+.usmap .state:hover { filter: brightness(1.08); }
+.usmap .state:focus-visible { outline: none; stroke: var(--ink); stroke-width: 2.5; }
+.usmap .state.on { stroke: var(--ink); stroke-width: 2.5; }
+.usmap .slabel { font: 700 13px var(--sans); fill: #1c1a16; stroke: rgba(241,235,219,.85); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+.usmap .slabel .sev { font: 400 11px var(--type); }
+.usmap .dist { stroke: #f1ebdb; stroke-width: 1; cursor: pointer; }
+.usmap .dist.on { stroke: var(--ink); stroke-width: 2; }
+.usmap .callout { cursor: pointer; }
+.usmap .callout line { stroke: rgba(0,0,0,.35); stroke-width: .8; }
+.usmap .callout rect { stroke: #f1ebdb; }
+.usmap .callout.on rect { stroke: var(--ink); stroke-width: 2; }
+.usmap .ckey { font: 700 13px var(--sans); fill: var(--ink); }
+.usmap figcaption { font: italic .8rem var(--serif); color: var(--muted); margin-top: 4px; }

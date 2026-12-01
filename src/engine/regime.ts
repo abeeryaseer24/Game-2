@@ -44,6 +44,7 @@ export function setRegime(s: GameState, type: RegimeType): void {
   };
   s.regime.type = type;
   s.regime.since = s.meta.day;
+  if (type === 'emergency' || type === 'dictatorship') s.flags['legacy:emergency'] = true;
   if (type === 'democracy') s.regime.electionsSuspended = false;
   if (type === 'junta' || type === 'dictatorship') s.regime.electionsSuspended = true;
   log(s, 'regime', words[type], { tags: ['regime', type] });
