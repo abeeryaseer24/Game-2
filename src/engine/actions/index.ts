@@ -1,3 +1,4 @@
+import { registerBusinessActions } from './business';
 import { registerCovertActions } from './covert';
 import { registerMediaActions } from './media';
 import { registerPeopleActions } from './people';
@@ -14,6 +15,7 @@ export function ensureActions(): void {
   registerPeopleActions();
   registerCovertActions();
   registerMediaActions();
+  registerBusinessActions();
   registered = true;
 }
 

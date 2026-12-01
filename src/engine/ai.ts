@@ -20,6 +20,7 @@ export function chooseGoal(s: GameState, c: Character): Goal {
   const sameParty = c.partyId !== null && c.partyId === player?.partyId;
   if (c.kind === 'journalist') return { kind: 'expose', target: null };
   if (c.kind === 'donor') return { kind: 'profit', target: null };
+  if (c.kind === 'tycoon') return { kind: c.traits.vanity > 0.7 || c.traits.ambition > 0.85 ? 'influence' : 'profit', target: null };
   if (sameParty && c.traits.ambition > 0.7 && opinion(s, c.id, s.meta.playerId) < 0) {
     return { kind: 'becomeLeader', target: s.meta.playerId };
   }

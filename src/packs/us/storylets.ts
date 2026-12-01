@@ -291,6 +291,72 @@ export const US_STORYLETS: Storylet[] = [
   },
 
   {
+    id: 'tycoon-summons',
+    countries: ['us'],
+    roles: '*',
+    cooldownDays: 45,
+    cast: { tycoon: { from: sel.kind('tycoon') } },
+    title: '{tycoon.name} would like you at dinner',
+    text:
+      'The invitation is hand-delivered. {tycoon.name} ({tycoon.title}) will be at the usual place on Thursday and would value your thinking. Nobody refuses these lightly, and nobody accepts them for free.',
+    choices: [
+      {
+        label: 'Go',
+        cost: { ap: 2 },
+        effects: [
+          { memory: 'complimented', who: '@tycoon', about: '$player' },
+          { memory: 'favour', who: '@tycoon', about: '$player', scale: 0.5 },
+        ],
+        outcome: 'Three hours, four courses, and one request made so lightly you almost miss it.',
+      },
+      {
+        label: 'Send your chief of staff',
+        effects: [{ memory: 'insulted', who: '@tycoon', about: '$player', scale: 0.5 }],
+      },
+      {
+        label: 'Attack {tycoon.name} in public instead',
+        cost: { ap: 1 },
+        effects: [
+          { memory: 'humiliated', who: '@tycoon', about: '$player' },
+          { stat: 'approval', delta: 1.5 },
+          { log: 'Your speech on billionaires who think they run the country is the most shared clip of the week. {tycoon.name} is not amused.' },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: 'midnight-post',
+    countries: ['us'],
+    roles: '*',
+    cooldownDays: 30,
+    cast: {
+      tycoon: {
+        from: sel.kind('tycoon'),
+        where: (c, s) => opinion(s, c.id, s.meta.playerId) < -0.2 && c.traits.temper > 0.5,
+      },
+    },
+    title: '{tycoon.name} posts about you at 3 a.m.',
+    text: 'Fourteen words, two misspelt, forty million views by breakfast. Your staff want to know whether to answer.',
+    choices: [
+      {
+        label: 'Answer in kind',
+        cost: { ap: 1 },
+        effects: [
+          { memory: 'humiliated', who: '@tycoon', about: '$player', scale: 0.5 },
+          { stat: 'approval', delta: 0.5 },
+          { stat: 'leadershipSecurity', delta: -1 },
+        ],
+        outcome: 'The exchange runs for two days. Neither of you looks dignified; both of you gain followers.',
+      },
+      {
+        label: 'Rise above it',
+        effects: [{ stat: 'approval', delta: -0.5 }],
+      },
+    ],
+  },
+
+  {
     id: 'quiet-week',
     countries: ['*'],
     roles: '*',

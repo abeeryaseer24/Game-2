@@ -3,6 +3,7 @@
  * Skip Month driver that stops when something needs the player.
  */
 import { checkPromises } from './actions/people';
+import { tickBusinessMonthly } from './business';
 import { aiDaily, reviewGoals, tickLeadershipMonthly } from './ai';
 import { tickEconomyMonthly, tickOpinionMonthly } from './economy';
 import { rollLeaks } from './facts';
@@ -55,6 +56,7 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
   if (isFirstOfMonth(s.meta.date)) {
     tickEconomyMonthly(s, r);
     tickOpinionMonthly(s, r);
+    tickBusinessMonthly(s, r);
     tickLeadershipMonthly(s);
     for (const c of Object.values(s.characters)) pruneMemory(c, s.meta.day);
     reviewGoals(s);
