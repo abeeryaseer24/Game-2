@@ -4,7 +4,7 @@
  */
 import type { CharacterKind } from '../types';
 
-export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach' | 'member' | 'line';
+export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach' | 'member' | 'line' | 'agency';
 
 export interface ParamSpec {
   key: string;
@@ -88,6 +88,12 @@ export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec
   memberDeal: { group: 'congress', params: [{ key: 'billStateId', kind: 'billState', label: 'Which bill' }, { key: 'memberId', kind: 'member', label: 'Which member' }] },
   proposeBudget: { group: 'congress', params: [{ key: 'line', kind: 'line', label: 'Which line' }, { key: 'delta', kind: 'money', label: 'Change ($bn a year, negative cuts)' }] },
   pressureFed: { group: 'covert', params: [] },
+  nominate: { group: 'state', params: [{ key: 'agencyId', kind: 'agency', label: 'Which agency' }, { key: 'targetId', kind: 'character', label: 'Nominee' }] },
+  fireAgencyHead: { group: 'state', params: [{ key: 'agencyId', kind: 'agency', label: 'Which agency' }] },
+  orderInvestigation: { group: 'covert', params: [{ key: 'targetId', kind: 'character', label: 'Who' }] },
+  orderAudit: { group: 'covert', params: [{ key: 'targetId', kind: 'character', label: 'Who' }] },
+  pardon: { group: 'state', params: [{ key: 'targetId', kind: 'character', label: 'Who' }] },
+  selfPardon: { group: 'covert', params: [] },
   leanOnMember: { group: 'congress', params: [{ key: 'memberId', kind: 'member', label: 'Which member' }] },
   phoneLeader: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }, { key: 'approach', kind: 'approach', label: 'How to play it' }] },
   tradeDeal: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },

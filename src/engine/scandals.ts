@@ -7,6 +7,7 @@ import { addStat } from './effects';
 import { addFact } from './facts';
 import { newId } from './ids';
 import { log } from './log';
+import { scheduleItem } from './queue';
 import type { Rng } from './rng';
 import type { Fact, GameState, Scandal } from './types';
 
@@ -101,6 +102,7 @@ export function tickScandals(s: GameState, _r: Rng): void {
       setStage(s, sc, 'story', `A second source confirms the story about ${sc.title}.`);
     } else if (sc.stage === 'story' && sc.evidence >= 0.6 && sc.heat >= 45) {
       setStage(s, sc, 'investigation', `An investigation opens into ${sc.title}.`);
+      if (sc.subjectId === s.meta.playerId && s.meta.role === 'head') scheduleItem(s, [1, 2], { storylet: 'special-counsel' }, {}, _r);
     } else if (sc.stage === 'investigation' && sc.evidence >= 0.8 && inStage >= 30) {
       setStage(s, sc, 'hearings', `Hearings begin on ${sc.title}.`);
     } else if (sc.stage === 'hearings' && inStage >= 60) {

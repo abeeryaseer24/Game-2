@@ -96,3 +96,49 @@ export const US_FINANCE_STORYLETS: Storylet[] = [
     defaultChoice: 0,
   },
 ];
+
+export const US_LAW_STORYLETS: Storylet[] = [
+  {
+    id: 'special-counsel',
+    countries: ['us'],
+    roles: ['head'],
+    queuedOnly: false,
+    system: true,
+    title: 'An investigation into you is open',
+    text: 'The Justice Department has opened a formal investigation. Your Attorney General asks how you want it handled, and chooses the words carefully.',
+    choices: [
+      { label: 'Appoint an independent special counsel', effects: [{ counsel: 'independent' }], outcome: 'You let it run. It is the right thing to do, and it may destroy you.' },
+      { label: 'Keep it inside the Justice Department', effects: [{ counsel: 'loyal' }] },
+      { label: 'Fire the lead prosecutor', cost: { pc: 5 }, effects: [{ counsel: 'fire' }] },
+    ],
+    defaultChoice: 0,
+  },
+  {
+    id: 'court-vacancy',
+    countries: ['us'],
+    roles: ['head'],
+    queuedOnly: true,
+    title: 'A Supreme Court seat is open',
+    text: 'One nomination can shape the country for thirty years. The Senate will have to confirm whoever you pick, and both sides are already raising money off it.',
+    choices: [
+      { label: 'Nominate a reliable ideologue', cost: { pc: 6 }, effects: [{ justice: 'ideologue' }, { stat: 'leadershipSecurity', delta: 3 }] },
+      { label: 'Nominate a respected moderate', cost: { pc: 3 }, effects: [{ justice: 'moderate' }, { stat: 'approval', delta: 1 }] },
+      { label: 'Nominate someone personally loyal to you', cost: { pc: 5 }, effects: [{ justice: 'loyalist' }, { stat: 'stability', delta: -1 }] },
+    ],
+    defaultChoice: 1,
+  },
+  {
+    id: 'court-vacancy-opp',
+    countries: ['us'],
+    roles: ['opposition', 'minorOpposition', 'extraParliamentary'],
+    queuedOnly: true,
+    title: 'A Supreme Court seat is open',
+    text: 'The President will nominate. Your senators can fight it, deal on it, or save their strength.',
+    choices: [
+      { label: 'Fight the nomination with everything', effects: [{ stat: 'leadershipSecurity', delta: 3 }, { stat: 'approval', delta: 0.5 }] },
+      { label: 'Quietly demand a moderate', effects: [{ stat: 'politicalCapital', delta: 3 }] },
+      { label: 'Save your fire', effects: [] },
+    ],
+    defaultChoice: 2,
+  },
+];

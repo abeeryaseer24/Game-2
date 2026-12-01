@@ -7,7 +7,7 @@ import { getPack, hasPack } from './pack';
 import { defaultRegime, DEFAULT_POWER_BASES } from './regime';
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 export const SAVE_FORMAT = 'mandate-save';
 
 export interface SaveEnvelope {
@@ -74,6 +74,14 @@ export const MIGRATIONS: Record<number, Migration> = {
     if (st.budget === undefined) {
       const pb = hasPack(st.meta.countryId) ? getPack(st.meta.countryId).budget : null;
       st.budget = pb ? { ...pb, revenue: { ...pb.revenue }, spending: { ...pb.spending }, effectiveRate: 3.3, yield10: 4.2, confidence: 95, pressure: 0, defaultCrisisId: null } : null;
+    }
+  },
+  // v9 added agencies.
+  8: (env) => {
+    const st = env.state as Record<string, any>;
+    if (!st.agencies) {
+      const pack = hasPack(st.meta.countryId) ? getPack(st.meta.countryId) : null;
+      st.agencies = pack ? Object.fromEntries(pack.agencies.map((a) => [a.id, { ...a, headId: null, morale: 70 }])) : {};
     }
   },
 };

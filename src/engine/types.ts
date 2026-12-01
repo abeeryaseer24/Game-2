@@ -3,6 +3,7 @@
  * functions, Maps, Sets or Dates. Authored content (packs, storylets) may hold
  * functions; it never enters state.
  */
+import type { Agency } from './agencies';
 import type { Budget } from './finance';
 import type { RngState } from './rng';
 
@@ -79,6 +80,8 @@ export interface Character {
   bio: string;
   /** What the papers call them. */
   nickname: string;
+  /** Years; only tracked for people whose age matters (judges). */
+  age?: number;
   goal: Goal;
   memory: MemoryEntry[];
 }
@@ -305,7 +308,7 @@ export interface CrisisSpec {
   response?: number;
 }
 
-export type BillStage = 'house' | 'senate' | 'president' | 'law' | 'dead' | 'vetoed';
+export type BillStage = 'house' | 'senate' | 'president' | 'law' | 'dead' | 'vetoed' | 'struck';
 
 export interface VoteRecord {
   chamber: string;
@@ -460,6 +463,9 @@ export type Effect =
   | { endCrisis: Ref; outcome: 'handled' | 'botched' | 'ended' }
   | { group: string; relation: number }
   | { budget: string; delta: number }
+  | { review: string }
+  | { counsel: 'independent' | 'loyal' | 'fire' }
+  | { justice: 'ideologue' | 'moderate' | 'loyalist' }
   | { finance: 'raiseCeiling' | 'pressureFed' }
   | { world: 'backDown' | 'hold' | 'escalate' | 'ceasefire'; about: Ref }
   | { fiscal: 'fundYear' | 'fundShort' | 'deal' | 'refuse' | 'block' | 'holdFirm' | 'giveIn' }
@@ -541,6 +547,7 @@ export interface GameState {
   nations: Record<string, Nation>;
   /** Public finances; absent for packs that do not model them. */
   budget: Budget | null;
+  agencies: Record<string, Agency>;
   /** Executive orders signed, by id, with the day signed. */
   orders: Record<string, number>;
   pending: PendingDecision[];

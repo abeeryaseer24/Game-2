@@ -5,7 +5,7 @@
  */
 import type { CountryPack, PersonSeed } from '../../engine/pack';
 import { US_CRISIS_STORYLETS, US_HAZARDS, US_WORLD_STORYLETS } from './crises';
-import { US_BUDGET, US_FINANCE_STORYLETS } from './finance';
+import { US_BUDGET, US_FINANCE_STORYLETS, US_LAW_STORYLETS } from './finance';
 import { US_BILLS, US_ORDERS } from './legislation';
 import { US_NAMES } from './names';
 import { US_NATIONS } from './world';
@@ -157,9 +157,29 @@ export const US_PACK: CountryPack = {
       bio: 'Can shut half the Midwest down with a phone call, and has endorsed candidates of both parties when it suited his members.' },
 
     // The Supreme Court.
-    { id: 'judge-hargrove', nickname: 'the Umpire', name: 'Edmund Hargrove', kind: 'judge', ideology: 0.5, title: 'Chief Justice of the United States', traits: { integrity: 0.8, pragmatism: 0.7 },
+    { id: 'judge-hargrove', nickname: 'the Umpire', age: 71, name: 'Edmund Hargrove', kind: 'judge', ideology: 0.5, title: 'Chief Justice of the United States', traits: { integrity: 0.8, pragmatism: 0.7 },
       bio: 'Guards the reputation of the Court more jealously than any doctrine. Has been the deciding vote more often than he would like.' },
-    { id: 'judge-castellane', nickname: 'the Great Dissenter', name: 'Miriam Castellane', kind: 'judge', ideology: -0.5, title: 'Associate Justice', traits: { integrity: 0.85, temper: 0.6 },
+    { id: 'judge-kincaid', name: 'Walter Kincaid', age: 76, kind: 'judge', ideology: 0.75, title: 'Associate Justice', traits: { integrity: 0.6, temper: 0.7 },
+      bio: 'The Court\'s most senior conservative. His concurrences read like sermons and his questions like cross-examinations.' },
+    { id: 'judge-ashgrove', name: 'Daniel Ashgrove', age: 61, kind: 'judge', ideology: 0.6, title: 'Associate Justice', traits: { integrity: 0.75 },
+      bio: 'A former solicitor general who counts votes better than anyone on the bench.' },
+    { id: 'judge-moorfield', name: 'Catherine Moorfield', age: 59, kind: 'judge', ideology: 0.55, title: 'Associate Justice', traits: { integrity: 0.8, pragmatism: 0.7 },
+      bio: 'Seven children, two clerkships, and a habit of voting against the side that appointed her just often enough.' },
+    { id: 'judge-halvard', name: 'Gregory Halvard', age: 58, kind: 'judge', ideology: 0.8, title: 'Associate Justice', traits: { integrity: 0.55 },
+      bio: 'An originalist who believes the original meaning is clear, and that he alone can see it.' },
+    { id: 'judge-tolliver', name: 'Brendan Tolliver', age: 60, kind: 'judge', ideology: 0.65, title: 'Associate Justice', traits: { integrity: 0.5, vanity: 0.7 },
+      bio: 'Confirmed by a single vote after hearings nobody involved will discuss.' },
+    { id: 'judge-ellington', name: 'Maya Ellington-Ross', age: 55, kind: 'judge', ideology: -0.6, title: 'Associate Justice', traits: { integrity: 0.85 },
+      bio: 'The youngest liberal on the bench, playing a very long game.' },
+    { id: 'judge-venkataraman', name: 'Priya Venkataraman', age: 54, kind: 'judge', ideology: -0.55, title: 'Associate Justice', traits: { integrity: 0.85, competence: 0.9 },
+      bio: 'A former public defender whose dissents are increasingly cited by the majority.' },
+    { id: 'off-cia', name: 'Marguerite Dellacorte', kind: 'official', title: 'Director of the CIA', traits: { integrity: 0.5, competence: 0.8 },
+      bio: 'Thirty years in the clandestine service. Says less in an hour than most people say in a sentence.' },
+    { id: 'off-irs', name: 'Howard Pemberley', kind: 'official', title: 'Commissioner of Internal Revenue', traits: { integrity: 0.75 },
+      bio: 'A career tax lawyer with a reputation for treating every taxpayer equally, which some find inconvenient.' },
+    { id: 'off-epa', name: 'Nadia Farrow', kind: 'official', title: 'EPA Administrator', traits: { competence: 0.6 },
+      bio: 'An industry lawyer turned regulator, trusted by nobody and therefore occasionally effective.' },
+    { id: 'judge-castellane', nickname: 'the Great Dissenter', age: 81, name: 'Miriam Castellane', kind: 'judge', ideology: -0.5, title: 'Associate Justice', traits: { integrity: 0.85, temper: 0.6 },
       bio: 'Writes the dissents law students memorise. Eighty-one, and not retiring, whatever anyone suggests.' },
 
     { id: 'activist-1', name: 'Dana Ruiz-Holt', kind: 'activist', title: 'Organiser, Fair Wages Coalition' },
@@ -236,10 +256,24 @@ export const US_PACK: CountryPack = {
   senateClassUp,
   hazards: US_HAZARDS,
   bills: US_BILLS,
+  agencies: [
+    { id: 'doj', name: 'Department of Justice', post: 'Attorney General', independence: 0.55 },
+    { id: 'fbi', name: 'Federal Bureau of Investigation', post: 'Director, Federal Bureau of Investigation', independence: 0.8 },
+    { id: 'cia', name: 'Central Intelligence Agency', post: 'Director of the CIA', independence: 0.55 },
+    { id: 'odni', name: 'Office of the Director of National Intelligence', post: 'Director of National Intelligence', independence: 0.5 },
+    { id: 'irs', name: 'Internal Revenue Service', post: 'Commissioner of Internal Revenue', independence: 0.7 },
+    { id: 'dhs', name: 'Department of Homeland Security', post: 'Secretary of Homeland Security', independence: 0.3 },
+    { id: 'dod', name: 'Department of Defense', post: 'Secretary of Defense', independence: 0.3 },
+    { id: 'state', name: 'Department of State', post: 'Secretary of State', independence: 0.2 },
+    { id: 'treasury', name: 'Department of the Treasury', post: 'Secretary of the Treasury', independence: 0.25 },
+    { id: 'fed', name: 'Federal Reserve', post: 'Chair of the Federal Reserve', independence: 0.95 },
+    { id: 'epa', name: 'Environmental Protection Agency', post: 'EPA Administrator', independence: 0.3 },
+  ],
+  courtSeats: 9,
   budget: US_BUDGET,
   nations: US_NATIONS,
   orders: US_ORDERS,
   congress: { lowerChamber: 'house', filibusterChamber: 'senate', cloture: 60 },
   fiscal: { yearStart: '10-01', firstDeadline: '2027-01-30', blockingChamber: 'senate', blockingSeats: 41, majorityChamber: 'house' },
-  storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS],
+  storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS, ...US_LAW_STORYLETS],
 };

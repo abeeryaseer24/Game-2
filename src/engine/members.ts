@@ -118,7 +118,7 @@ export interface BillLike {
 export function memberYes(s: GameState, m: Member, b: BillState, def: BillLike): number {
   const alignment = 1 - Math.abs(def.ideology - m.ideology) / 2;
   const own = m.party === b.sponsorParty;
-  let x = 7 * (alignment - 0.62) + (own ? 0.6 + m.loyalty : -(1 + m.loyalty));
+  let x = 7 * (alignment - 0.62) + (own ? 1.2 + m.loyalty : -(1 + m.loyalty));
   if (m.party === s.meta.playerPartyId) {
     const mood = m.faction ? (s.factions[m.faction]?.mood ?? 0) : 0;
     x += 0.35 * b.whip + 1.2 * mood;
@@ -143,6 +143,7 @@ export function memberTally(
   r: Rng | null,
 ): { yes: number; byParty: Record<string, [number, number]>; roll: string } {
   let yes = 0;
+  let expected = 0;
   const byParty: Record<string, [number, number]> = {};
   let roll = '';
   for (const m of s.legislature.members) {
@@ -151,6 +152,7 @@ export function memberTally(
       continue;
     }
     const p = memberYes(s, m, b, def);
+    expected += p;
     const v = r ? r.chance(clamp(0, 1, p + (r.float() - 0.5) * m.rebel * 0.3)) : p >= 0.5;
     const pair = (byParty[m.party] ??= [0, 0]);
     if (v) {
@@ -159,7 +161,8 @@ export function memberTally(
     } else pair[1] += 1;
     roll += v ? '1' : '0';
   }
-  return { yes, byParty, roll };
+  // A projection (no dice) reports the expected count, which is what the whips actually see.
+  return { yes: r ? yes : Math.round(expected), byParty, roll };
 }
 
 /** A member who loses or retires is replaced by a newcomer. */

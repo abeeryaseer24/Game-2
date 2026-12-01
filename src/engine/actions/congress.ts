@@ -1,12 +1,16 @@
 /** Legislative actions: bills, whipping, deals, signatures, vetoes, orders and the filibuster. */
 import { activeBill, billDef, FILIBUSTER_OFF, governingParty, introduce, isLaw, signOrVeto } from '../congress';
+import { agencyHead, appoint, confirmationVote, fireHead, pardon, weaponise } from '../agencies';
 import { addStat, applyEffects } from '../effects';
+import { addFact } from '../facts';
+import { remember } from '../memory';
+import { breakScandal } from '../scandals';
 import { bump, L } from '../legacy';
 import { log } from '../log';
 import { getPack } from '../pack';
 import { scheduleItem } from '../queue';
 import type { GameState } from '../types';
-import { registerAction, type Params } from './registry';
+import { registerAction, target, targetError, type Params } from './registry';
 
 function openBill(s: GameState, p: Params): string | null {
   const b = typeof p.billStateId === 'string' ? s.bills[p.billStateId] : undefined;
@@ -184,6 +188,105 @@ export function registerMemberActions(): void {
       m.rebel = Math.max(0, m.rebel - 0.15);
       m.grudge = Math.max(-1, m.grudge - 0.3);
       log(s, 'congress', `${m.name} is told, gently, that a primary challenger is available. The message is received.`, { tags: ['congress', 'threat'] });
+    },
+  });
+}
+
+function agencyOf(s: GameState, p: Params) {
+  return typeof p.agencyId === 'string' ? s.agencies[p.agencyId] : undefined;
+}
+
+export function registerAgencyActions(): void {
+  registerAction<{ agencyId?: string; targetId?: string }>({
+    id: 'nominate',
+    label: 'Nominate an agency head',
+    roles: ['head'],
+    cost: () => ({ ap: 2, pc: 3 }),
+    validate: (s, p) => {
+      const a = agencyOf(s, p);
+      if (!a) return 'Choose an agency.';
+      const t = typeof p.targetId === 'string' ? s.characters[p.targetId] : undefined;
+      if (!t || t.status !== 'active' || t.id === s.meta.playerId) return 'Choose someone to nominate.';
+      if (t.kind === 'judge' || t.kind === 'foreignLeader' || t.kind === 'journalist') return `${t.name} cannot take that job.`;
+      return null;
+    },
+    resolve: (s, p, r) => {
+      const a = agencyOf(s, p)!;
+      const t = s.characters[p.targetId as string]!;
+      const v = confirmationVote(s, t, r);
+      if (v.passed) {
+        appoint(s, a, t);
+        log(s, 'congress', `The Senate confirms ${t.name} as ${a.post}, ${v.yes} to ${v.no}.`, { tags: ['congress', 'confirmed'], refs: [t.id] });
+      } else {
+        remember(t, s.meta.playerId, 'humiliated', s.meta.day, 0.4);
+        log(s, 'congress', `The Senate rejects ${t.name} for ${a.post}, ${v.yes} to ${v.no}.`, { tags: ['congress', 'rejected'], refs: [t.id] });
+      }
+    },
+  });
+
+  registerAction<{ agencyId?: string }>({
+    id: 'fireAgencyHead',
+    label: 'Fire an agency head',
+    roles: ['head'],
+    cost: () => ({ ap: 1, pc: 4 }),
+    validate: (s, p) => {
+      const a = agencyOf(s, p);
+      if (!a) return 'Choose an agency.';
+      return agencyHead(s, a) ? null : 'Nobody holds that post.';
+    },
+    resolve: (s, p, r) => fireHead(s, agencyOf(s, p)!, r),
+  });
+
+  registerAction<{ targetId?: string }>({
+    id: 'orderInvestigation',
+    label: 'Order the Justice Department to investigate someone',
+    roles: ['head'],
+    dark: true,
+    cost: () => ({ ap: 2, pc: 5 }),
+    validate: (s, p) => targetError(s, p) ?? (s.agencies.doj ? null : 'There is no Justice Department.'),
+    resolve: (s, p, r) => {
+      weaponise(s, s.agencies.doj!, target(s, p), 'investigation', r);
+    },
+  });
+
+  registerAction<{ targetId?: string }>({
+    id: 'orderAudit',
+    label: 'Have the IRS audit someone',
+    roles: ['head'],
+    dark: true,
+    cost: () => ({ ap: 1, pc: 4 }),
+    validate: (s, p) => targetError(s, p) ?? (s.agencies.irs ? null : 'There is no tax agency.'),
+    resolve: (s, p, r) => {
+      weaponise(s, s.agencies.irs!, target(s, p), 'audit', r);
+    },
+  });
+
+  registerAction<{ targetId?: string }>({
+    id: 'pardon',
+    label: 'Grant a pardon',
+    roles: ['head'],
+    cost: () => ({ ap: 1, pc: 3 }),
+    validate: (s, p) => {
+      const id = p.targetId;
+      const t = typeof id === 'string' ? s.characters[id] : undefined;
+      if (!t || t.id === s.meta.playerId) return 'Choose someone to pardon.';
+      return t.status === 'dead' ? `${t.name} is beyond pardoning.` : null;
+    },
+    resolve: (s, p) => pardon(s, s.characters[p.targetId as string]!),
+  });
+
+  registerAction({
+    id: 'selfPardon',
+    label: 'Pardon yourself',
+    roles: ['head'],
+    dark: true,
+    cost: () => ({ ap: 2, pc: 15 }),
+    resolve: (s, _p, r) => {
+      for (const sc of Object.values(s.scandals)) if (sc.subjectId === s.meta.playerId && sc.stage !== 'resolved') sc.evidence = Math.min(sc.evidence, 0.5);
+      addStat(s, 'approval', -6);
+      addStat(s, 'stability', -4);
+      const f = addFact(s, { subjectId: s.meta.playerId, kind: 'selfPardon', summary: 'the pardon you granted yourself', severity: 0.9, evidence: 1, knownBy: [], implicates: [s.meta.playerId] });
+      breakScandal(s, f, r, null);
     },
   });
 }

@@ -6,6 +6,7 @@ import { checkPromises } from './actions/people';
 import { tickBusinessMonthly } from './business';
 import { tickCongress } from './congress';
 import { tickWorldMonthly } from './diplomacy';
+import { tickCourtMonthly } from './agencies';
 import { tickFinanceMonthly } from './finance';
 import { castRoles, findStorylet as findSt, fireStorylet } from './storylets';
 import { recordDay } from './legacy';
@@ -71,6 +72,7 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
     tickCampaignMonthly(s, r);
     tickWorldMonthly(s, r);
     tickFinanceMonthly(s, r);
+    tickCourtMonthly(s, r);
     if (s.meta.date.slice(5) === '04-01' && s.budget) fireBudget(s, r);
     const fell = tickRegimeMonthly(s, r);
     if (fell) s.meta.ended = { reason: fell, day: s.meta.day };

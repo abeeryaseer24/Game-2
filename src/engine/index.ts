@@ -17,5 +17,6 @@ export { memberYes } from './members';
 export { projectBill, billDef, governingParty, isLaw, activeBill, FILIBUSTER_OFF } from './congress';
 export { fundedUntil, canBlock } from './fiscal';
 export { computeLegacy, type Legacy } from './legacy';
+export { agencyCompetence, agencyHead, courtMedian, justices, type Agency } from './agencies';
 export { deficit, LINE_LABEL, sum as sumLines, trifecta, type Budget } from './finance';
 export { leader as nationLeader } from './diplomacy';

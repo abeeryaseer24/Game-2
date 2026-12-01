@@ -1,5 +1,6 @@
 /** Serializable effects: the one way authored content changes state. */
 import { checkCondition, resolveRef, type Cast } from './conditions';
+import { applyCounsel, courtReview, nominateJustice } from './agencies';
 import { closeCrisis, nudgeResponse, openCrisis } from './crises';
 import { ceasefire, nationForCrisis, strike } from './diplomacy';
 import { addPolicy } from './economy';
@@ -137,6 +138,18 @@ function applyEffect(s: GameState, e: Effect, ctx: EffectCtx): void {
   if ('group' in e) {
     const g = s.campaign.groups[e.group];
     if (g) g.relation = clamp(-1, 1, g.relation + e.relation);
+    return;
+  }
+  if ('review' in e) {
+    courtReview(s, e.review);
+    return;
+  }
+  if ('counsel' in e) {
+    applyCounsel(s, e.counsel, ctx.r);
+    return;
+  }
+  if ('justice' in e) {
+    nominateJustice(s, e.justice, ctx.r);
     return;
   }
   if ('budget' in e) {

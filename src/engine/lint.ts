@@ -62,6 +62,9 @@ function scan(st: Storylet): Scan {
   return out;
 }
 
+/** Storylets the engine itself schedules (not authored effects). */
+const SYSTEM_SCHEDULED = new Set(['court-vacancy', 'court-vacancy-opp', 'special-counsel']);
+
 export function lintStorylets(library: readonly Storylet[]): string[] {
   const errors: string[] = [];
   const ids = new Set<string>();
@@ -96,7 +99,7 @@ export function lintStorylets(library: readonly Storylet[]): string[] {
         }
       }
     }
-    if (st.queuedOnly && !inherited.has(st.id)) errors.push(`${st.id}: queued-only but nothing schedules it`);
+    if (st.queuedOnly && !inherited.has(st.id) && !SYSTEM_SCHEDULED.has(st.id)) errors.push(`${st.id}: queued-only but nothing schedules it`);
   }
   return errors;
 }

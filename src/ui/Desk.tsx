@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { GameState } from '../engine';
 import { ActionTray } from './ActionTray';
+import { AgenciesRoom } from './AgenciesRoom';
 import { CabinetRoom } from './CabinetRoom';
 import { CampaignRoom } from './CampaignRoom';
 import { Epilogue } from './Epilogue';
@@ -15,13 +16,14 @@ import { SituationRoom } from './SituationRoom';
 import { TreasuryRoom } from './TreasuryRoom';
 import { useDesk } from './store';
 
-export type Room = 'desk' | 'cabinet' | 'congress' | 'treasury' | 'press' | 'phone' | 'situation' | 'campaign';
+export type Room = 'desk' | 'cabinet' | 'congress' | 'treasury' | 'agencies' | 'press' | 'phone' | 'situation' | 'campaign';
 
 const ROOMS: { id: Room; label: string }[] = [
   { id: 'desk', label: 'Desk' },
   { id: 'cabinet', label: 'Cabinet' },
   { id: 'congress', label: 'Congress' },
   { id: 'treasury', label: 'Treasury' },
+  { id: 'agencies', label: 'Agencies' },
   { id: 'press', label: 'Press' },
   { id: 'phone', label: 'Phone' },
   { id: 'situation', label: 'Situation' },
@@ -123,6 +125,8 @@ export function Desk() {
               <Dossier g={g} />
               <ActionTray g={g} />
             </>
+          ) : room === 'agencies' ? (
+            <AgenciesRoom g={g} />
           ) : room === 'treasury' ? (
             <TreasuryRoom g={g} />
           ) : room === 'cabinet' ? (

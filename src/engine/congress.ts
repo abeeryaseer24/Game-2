@@ -7,6 +7,7 @@ import { addStat, applyEffects } from './effects';
 import { otherParty, twoParties } from './elections';
 import { newId } from './ids';
 import { memberTally } from './members';
+import { scheduleItem } from './queue';
 import { bump, L } from './legacy';
 import { log } from './log';
 import { clamp, opinion } from './memory';
@@ -109,6 +110,7 @@ function enact(s: GameState, b: BillState, def: BillDef, r: Rng): void {
     addStat(s, 'leadershipSecurity', def.significance);
   }
   log(s, 'congress', `The ${def.title} is signed into law.`, { tags: ['congress', 'law'], refs: [b.id] });
+  if (Math.abs(def.ideology) >= 0.4) scheduleItem(s, [90, 300], { effects: [{ review: b.id }] }, {}, r);
 }
 
 function presidentDecides(s: GameState, b: BillState, def: BillDef, r: Rng): void {

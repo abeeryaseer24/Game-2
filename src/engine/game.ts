@@ -6,6 +6,7 @@ import { ensureActions, performAction, type PlayerAction } from './actions';
 import { reviewGoals } from './ai';
 import { initCampaign, twoParties } from './elections';
 import { generateMembers, seatNotables } from './members';
+import { linkHeads } from './agencies';
 import { applyNameOverrides } from './names';
 import { getPack, type CountryPack, type PersonSeed } from './pack';
 import { AP_PER_WEEK, newEntries } from './pipeline';
@@ -86,6 +87,7 @@ function makeCharacter(seed: PersonSeed, pack: CountryPack, r: Rng, name: () => 
     post: seed.post ?? null,
     bio: seed.bio ?? '',
     nickname: seed.nickname ?? '',
+    ...(seed.age ? { age: seed.age } : {}),
     goal: { kind: 'loyal', target: null },
     memory: [],
   };
@@ -147,6 +149,7 @@ export function createGame(opts: NewGameOptions): GameState {
       pack.nations.map((n) => [n.id, { id: n.id, name: n.name, leaderId: n.leader.id, stance: n.stance, tension: n.tension, trade: false, sanctioned: false, atWar: false, crisisId: null }]),
     ),
     orders: {},
+    agencies: Object.fromEntries(pack.agencies.map((a) => [a.id, { ...a, headId: null, morale: 70 }])),
     budget: pack.budget
       ? { ...pack.budget, revenue: { ...pack.budget.revenue }, spending: { ...pack.budget.spending }, effectiveRate: 3.3, yield10: 4.2, confidence: 95, pressure: 0, defaultCrisisId: null }
       : null,
@@ -169,6 +172,7 @@ export function createGame(opts: NewGameOptions): GameState {
     Object.values(s.characters).filter((c) => c.kind === 'legislator' || /Senate|House Minority|Senator/.test(c.post ?? c.title)),
   );
   s.campaign = initCampaign(s, pack);
+  linkHeads(s);
   if (s.meta.role === 'head') s.meta.termStart = pack.presentDay.termStart;
   // Every party leader holds the office their party's position gives them.
   for (const p of pack.people.filter((x) => x.leaderOf)) {

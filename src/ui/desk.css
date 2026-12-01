@@ -483,3 +483,12 @@ table.ledger { width: 100%; border-collapse: collapse; font: .86rem var(--type);
 .room-treasury td.acts { display: flex; gap: 8px; justify-content: flex-end; }
 .room-treasury tr.total td { font-weight: 700; border-top: 2px solid var(--ink); }
 .room-treasury td { font-size: .86rem; }
+
+/* Agencies */
+.room-agencies { display: grid; gap: 22px; }
+.room-agencies td { font-size: .84rem; }
+.room-agencies td.acts { display: flex; gap: 8px; align-items: center; }
+.room-agencies td.acts select { font: .78rem var(--sans); padding: 4px; border: 1px solid #a99f86; background: #fffdf6; max-width: 180px; }
+.justice { display: grid; grid-template-columns: 1fr 100px 60px; gap: 10px; align-items: center; padding: 4px 0; border-bottom: 1px dotted #c9bfa6; }
+.justice .lean { width: 100px; margin: 0; }
+.justice small { font: .74rem var(--sans); color: var(--muted); text-align: right; }

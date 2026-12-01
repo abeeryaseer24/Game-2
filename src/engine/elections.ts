@@ -4,6 +4,7 @@
  * positive toward the more right-wing of the two.
  */
 import { addStat } from './effects';
+import { reassignCabinet } from './agencies';
 import { replaceMember, syncChambers } from './members';
 import { log } from './log';
 import { clamp, opinion } from './memory';
@@ -466,6 +467,7 @@ export function tickInauguration(s: GameState): void {
   if (typeof to !== 'string' || s.meta.date.slice(5) !== pack.inauguration) return;
   delete s.flags.transferPending;
   for (const p of Object.values(s.parties)) p.inGovernment = p.id === to;
+  reassignCabinet(s, to);
   for (const ch of Object.values(s.characters)) {
     if (ch.post === pack.offices.head) {
       ch.post = 'Former President';

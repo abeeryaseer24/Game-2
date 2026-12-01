@@ -18,6 +18,7 @@ export interface PersonSeed {
   post?: string | null;
   bio?: string;
   nickname?: string;
+  age?: number;
   traits?: Partial<Traits>;
   ideology?: number;
   /** Party leaders: the player takes the chosen party's leader slot. */
@@ -62,6 +63,8 @@ export interface CountryPack {
   bills: BillDef[];
   orders: OrderDef[];
   nations: NationSeed[];
+  agencies: { id: string; name: string; post: string; independence: number }[];
+  courtSeats: number | null;
   budget: { revenue: Record<string, number>; spending: Record<string, number>; debt: number; debtLimit: number; rate: number; index: number } | null;
   congress: { lowerChamber: string; filibusterChamber: string; cloture: number };
   fiscal: { yearStart: string; firstDeadline: string; blockingChamber: string; blockingSeats: number; majorityChamber: string } | null;
