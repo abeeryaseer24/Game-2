@@ -687,3 +687,24 @@ details.advanced p { font-size: var(--t-xs); color: var(--ink-soft); margin: 8px
 .personal .fields { margin-top: 0; }
 .health { height: 8px; background: var(--rule-soft); margin-top: 4px; }
 .health i { display: block; height: 100%; }
+
+/* The morning paper */
+.morning { border-top: 4px solid var(--stripe); }
+.masthead-small { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 -18px 12px; padding: 8px 18px; background: var(--head-bg); color: var(--head-ink); font-size: var(--t-xs); }
+.masthead-small b { font: 800 var(--t-l) var(--sans); letter-spacing: -.01em; }
+.morning h2 { font: 800 var(--t-xl)/1.2 var(--sans); letter-spacing: -.01em; margin: 0 0 6px; max-width: 40ch; }
+.stories { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 24px; }
+.stories li { break-inside: avoid; padding: 6px 0; border-bottom: 1px solid var(--rule-soft); font-size: var(--t-s); }
+.stories time { display: block; font-size: var(--t-xs); color: var(--ink-soft); }
+@media (max-width: 760px) { .stories { columns: 1; } }
+
+/* Coming up */
+.calendar { background: var(--field); border: 1px solid var(--rule); padding: 12px 14px 14px; }
+.calendar h2 { font: 700 var(--t-s) var(--sans); margin: -12px -14px 10px; padding: 6px 14px; background: var(--bar); color: var(--bar-ink); }
+.calendar ol { list-style: none; margin: 0; padding: 0; }
+.calendar li { display: grid; grid-template-columns: 74px 1fr; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--rule-soft); font-size: var(--t-s); }
+.calendar li b { font-weight: 700; }
+.calendar li.k-deadline b, .calendar li.k-war b { color: var(--void); }
+.calendar li.k-election b { color: var(--pen); }
+.saves { border-top: 4px solid var(--bar); }
+.ticker .sub { display: block; font-size: var(--t-xs); color: var(--ink-soft); }

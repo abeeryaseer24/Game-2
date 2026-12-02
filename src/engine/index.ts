@@ -32,3 +32,4 @@ export { stateName } from './governors';
 export { metricTargets } from './metrics';
 export { COVERT, covertOdds, treatyAllies, type CovertOp } from './intel';
 export { STAFF_POSTS, staff, stressNow } from './personal';
+export { upcoming, type CalendarItem } from './calendar';

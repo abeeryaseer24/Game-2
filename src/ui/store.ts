@@ -28,6 +28,12 @@ interface DeskState {
   /** Debug view: show secrets the player does not know. */
   reveal: boolean;
   recent: LogEntry[];
+  /** The morning paper after a skip: what happened while the clock ran. */
+  edition: { from: string; to: string; entries: LogEntry[] } | null;
+  closeEdition: () => void;
+  load: (g: GameState) => void;
+  savesOpen: boolean;
+  toggleSaves: () => void;
   start: (opts: NewGameOptions) => void;
   resume: () => Promise<boolean>;
   act: (a: PlayerAction) => boolean;
@@ -60,6 +66,14 @@ export const useDesk = create<DeskState>((set, get) => ({
   notice: null,
   reveal: false,
   recent: [],
+  edition: null,
+  closeEdition: () => set({ edition: null }),
+  load: (game) => {
+    persist(game);
+    set({ game, selectedId: game.meta.playerId, notice: null, recent: [], edition: null, savesOpen: false });
+  },
+  savesOpen: false,
+  toggleSaves: () => set((s) => ({ savesOpen: !s.savesOpen })),
 
   start: (opts) => {
     const game = createGame(opts);
@@ -100,7 +114,8 @@ export const useDesk = create<DeskState>((set, get) => ({
       return;
     }
     persist(res.state);
-    set({ game: res.state, notice: null, recent: res.log });
+    const edition = res.daysAdvanced >= 3 && res.log.length >= 2 ? { from: g.meta.date, to: res.state.meta.date, entries: res.log } : null;
+    set({ game: res.state, notice: null, recent: res.log, edition });
   },
 
   select: (id) => set({ selectedId: id }),

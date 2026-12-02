@@ -5,11 +5,10 @@ import { OrderButton } from './OrderButton';
 import { signed } from './format';
 import { useDesk } from './store';
 
-function trend(now: number, target: number, goodIfDown: boolean): string {
+function trend(now: number, target: number): string {
   const d = target - now;
-  if (Math.abs(d) < Math.abs(now) * 0.01) return 'holding';
-  const up = d > 0;
-  return `${up ? 'rising' : 'falling'}${(up ? !goodIfDown : goodIfDown) ? '' : ', and that hurts'}`;
+  if (Math.abs(d) < Math.abs(now) * 0.01) return 'Holding steady';
+  return d > 0 ? 'Rising' : 'Falling';
 }
 
 export function StatesRoom({ g }: { g: GameState }) {
@@ -21,23 +20,24 @@ export function StatesRoom({ g }: { g: GameState }) {
   const open = g.aidRequests.filter((a) => a.status === 'open');
   const govs = Object.values(g.governors).sort((a, b) => a.state.localeCompare(b.state));
   const mine = govs.filter((x) => x.party === g.meta.playerPartyId).length;
-  const rows: [string, string, string][] = [
-    ['Petrol', `$${m.petrol.toFixed(2)} a gallon`, trend(m.petrol, t.petrol, true)],
-    ['Border encounters', `${Math.round(m.crossings)}k a month`, trend(m.crossings, t.crossings, true)],
-    ['Violent crime', `${Math.round(m.crime)} per 100,000`, trend(m.crime, t.crime, true)],
-    ['Uninsured', `${m.uninsured.toFixed(1)}%`, trend(m.uninsured, t.uninsured, true)],
-    ['Emissions', `${(m.emissions / 1000).toFixed(2)}bn tonnes`, trend(m.emissions, t.emissions, true)],
+  // Red once a number is bad enough to hurt the party in power (the same thresholds the engine uses).
+  const rows: [string, string, string, boolean][] = [
+    ['Petrol', `$${m.petrol.toFixed(2)} a gallon`, trend(m.petrol, t.petrol), m.petrol > 3.5],
+    ['Border encounters', `${Math.round(m.crossings)}k a month`, trend(m.crossings, t.crossings), m.crossings > 80],
+    ['Violent crime', `${Math.round(m.crime)} per 100,000`, trend(m.crime, t.crime), m.crime > 410],
+    ['Uninsured', `${m.uninsured.toFixed(1)}%`, trend(m.uninsured, t.uninsured), m.uninsured > 9.5],
+    ['Emissions', `${(m.emissions / 1000).toFixed(2)}bn tonnes`, trend(m.emissions, t.emissions), m.emissions > 5000],
   ];
   return (
     <div className="room-states">
       <section className="sheet">
         <h3>What people feel</h3>
         <div className="ticker">
-          {rows.map(([k, v, tr]) => (
+          {rows.map(([k, v, tr, bad]) => (
             <div key={k}>
               <span>{k}</span>
-              <b className={tr.endsWith('hurts') ? 'red' : undefined}>{v}</b>
-              <small className="sub">{tr}</small>
+              <b className={bad ? 'red' : undefined}>{v}</b>
+              <small className="sub">{bad ? `${tr}, and hurting you` : tr}</small>
             </div>
           ))}
         </div>

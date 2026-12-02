@@ -27,7 +27,8 @@ export function initGovernors(s: GameState, pack: CountryPack, r: Rng, name: () 
   const out: Record<string, Governor> = {};
   for (const u of pack.units) {
     if (u.id !== u.state || u.senateClasses.length === 0) continue;
-    const party = u.lean + r.normal(0, 7) >= 0 ? rightOf(s) : leftOf(s);
+    // Governors run ahead of their states' presidential lean: about 27 to 23 today.
+    const party = u.lean - 3 + r.normal(0, 6) >= 0 ? rightOf(s) : leftOf(s);
     out[u.state] = { state: u.state, name: name(), party, relation: party === s.meta.playerPartyId ? 0.3 : -0.2, since: 0 };
   }
   return out;

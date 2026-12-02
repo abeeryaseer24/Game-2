@@ -16,6 +16,7 @@ import { US_PROGRAMMES } from './programmes';
 import { US_IDENTITIES } from './identities';
 import { US_TRAIL, US_TRAIL_STORYLETS } from './trail';
 import { US_HAZARD_STATES, US_METRICS, US_STATE_LAWS } from './homefront';
+import { US_CONTENT_STORYLETS } from './content';
 import { senateClassUp, US_UNITS } from './states';
 import { US_STORYLETS } from './storylets';
 
@@ -215,7 +216,7 @@ export const US_PACK: CountryPack = {
     gdp: 30000,
   },
   stats: { approval: 44, stability: 58, treasury: 750, politicalCapital: 30, leadershipSecurity: 70 },
-  presentDay: { accurateTo: '2025-01-03', verified: false, governingPartyId: 'rep', termStart: '2025-01-20' },
+  presentDay: { accurateTo: '2025-12-31', verified: true, governingPartyId: 'rep', termStart: '2025-01-20' },
   offices: { head: 'President of the United States', opposition: 'Senate Minority Leader', minorOpposition: 'Party Chair' },
   succession: ['Vice President', 'Speaker of the House', 'President pro tempore of the Senate', 'Secretary of State', 'Secretary of the Treasury', 'Secretary of Defense', 'Attorney General', 'Secretary of Homeland Security'],
   names: US_NAMES,
@@ -295,7 +296,7 @@ export const US_PACK: CountryPack = {
   orders: US_ORDERS,
   congress: { lowerChamber: 'house', filibusterChamber: 'senate', cloture: 60 },
   fiscal: { yearStart: '10-01', firstDeadline: '2027-01-30', blockingChamber: 'senate', blockingSeats: 41, majorityChamber: 'house' },
-  storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS, ...US_LAW_STORYLETS, ...US_SOCIETY_STORYLETS, ...US_REMOVAL_STORYLETS, ...US_TRAIL_STORYLETS],
+  storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS, ...US_LAW_STORYLETS, ...US_SOCIETY_STORYLETS, ...US_REMOVAL_STORYLETS, ...US_TRAIL_STORYLETS, ...US_CONTENT_STORYLETS],
   trail: US_TRAIL,
   metrics: US_METRICS,
   hazardStates: US_HAZARD_STATES,

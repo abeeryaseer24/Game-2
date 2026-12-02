@@ -16,6 +16,7 @@ import { SituationRoom } from './SituationRoom';
 import { SocietyRoom } from './SocietyRoom';
 import { TreasuryRoom } from './TreasuryRoom';
 import { StatesRoom } from './StatesRoom';
+import { Calendar, Morning, Saves } from './Morning';
 import { useDesk } from './store';
 
 export type Room = 'desk' | 'cabinet' | 'congress' | 'treasury' | 'agencies' | 'society' | 'press' | 'phone' | 'situation' | 'campaign' | 'states';
@@ -71,6 +72,7 @@ export function ModeSwitch() {
 function Bar({ g }: { g: GameState }) {
   const skip = useDesk((s) => s.skip);
   const quit = useDesk((s) => s.quit);
+  const toggleSaves = useDesk((s) => s.toggleSaves);
   const me = g.characters[g.meta.playerId]!;
   const party = g.parties[g.meta.playerPartyId]!;
   const debating = g.campaign.debate !== null;
@@ -89,6 +91,7 @@ function Bar({ g }: { g: GameState }) {
       <Week g={g} />
       <div className="controls">
         <ModeSwitch />
+        <button className="mode" onClick={toggleSaves}>Saves</button>
         {ended ? (
           <>
             <span className="hold">{ENDING_LABEL[ended.reason] ?? ended.reason}</span>
@@ -232,6 +235,8 @@ export function Desk() {
           <CardIndex g={g} />
         </div>
         <div className="col-mid">
+          <Saves g={g} />
+          <Morning g={g} />
           {room === 'desk' ? (
             <>
               <Dossier g={g} />
@@ -261,6 +266,7 @@ export function Desk() {
         </div>
         <aside className="col-right">
           <Telex g={g} />
+          <Calendar g={g} />
           <CrisisBoard g={g} />
           <Files g={g} />
           <Docket g={g} />
