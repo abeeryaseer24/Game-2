@@ -92,11 +92,11 @@ function ElectionNight({ g, result }: { g: GameState; result: ElectionResult }) 
         }}
       />
       <p className="popular">
-        Popular vote: {g.parties[left]!.shortName} {(result.popular[left] ?? 0).toFixed(1)}M · {g.parties[right]!.shortName} {(result.popular[right] ?? 0).toFixed(1)}M
-        {result.kind === 'presidential' && hour >= 30 && result.winner ? ` · ${g.characters[result.nominees[result.winner] ?? '']?.name ?? g.parties[result.winner]!.shortName} wins` : ''}
+        Popular vote: {g.parties[left]!.shortName} {(result.popular[left] ?? 0).toFixed(1)}M, {g.parties[right]!.shortName} {(result.popular[right] ?? 0).toFixed(1)}M
+        {result.kind === 'presidential' && hour >= 30 && result.winner ? `. ${g.characters[result.nominees[result.winner] ?? '']?.name ?? g.parties[result.winner]!.shortName} wins.` : ''}
       </p>
       <p className="popular">
-        House {result.houseAfter[left]}–{result.houseAfter[right]} · Senate {result.senateAfter[left]}–{result.senateAfter[right]}
+        House {result.houseAfter[left]}–{result.houseAfter[right]}, Senate {result.senateAfter[left]}–{result.senateAfter[right]}
       </p>
     </section>
   );
@@ -168,8 +168,8 @@ function Electorate({ g }: { g: GameState }) {
                       <i style={{ width: `${r}%`, background: R.colour }} />
                     </span>
                     <small className="sub">
-                      {L.shortName[0]} {(100 - r).toFixed(0)} · {R.shortName[0]} {r.toFixed(0)}
-                      {polled !== undefined ? <em> · polled {(100 - polled).toFixed(0)}–{polled.toFixed(0)}</em> : null}
+                      {L.shortName[0]} {(100 - r).toFixed(0)}, {R.shortName[0]} {r.toFixed(0)}
+                      {polled !== undefined ? <em>; polled {(100 - polled).toFixed(0)}–{polled.toFixed(0)}</em> : null}
                     </small>
                   </td>
                   <td className={`n ${Math.abs(sw) < 0.3 ? '' : (sw > 0) === (right === g.meta.playerPartyId) ? 'green' : 'red'}`}>
@@ -255,8 +255,8 @@ export function CampaignRoom({ g }: { g: GameState }) {
           <section className="statecard sheet" aria-label={unit.name}>
             <h3>{unit.name}</h3>
             <p className="meta">
-              {unit.ev} electoral {unit.ev === 1 ? 'vote' : 'votes'} · lean {leanText(unit)}
-              {unit.votes ? ` · about ${unit.votes.toFixed(1)}M voters` : ''}
+              {unit.ev} electoral {unit.ev === 1 ? 'vote' : 'votes'}, lean {leanText(unit)}
+              {unit.votes ? `, about ${unit.votes.toFixed(1)}M voters` : ''}
             </p>
             <div className="split">
               <span style={{ color: g.parties[left]!.colour }}>{g.parties[left]!.shortName} {share[left]!.toFixed(1)}%</span>
@@ -264,7 +264,7 @@ export function CampaignRoom({ g }: { g: GameState }) {
             </div>
             {unitPoll && (
               <p className="meta">
-                Latest poll ({unitPoll.pollster}, {unitPoll.date}): {g.parties[left]!.shortName} {unitPoll.states[unit.id]![left]} · {g.parties[right]!.shortName} {unitPoll.states[unit.id]![right]}
+                Latest poll ({unitPoll.pollster}, {unitPoll.date}): {g.parties[left]!.shortName} {unitPoll.states[unit.id]![left]}, {g.parties[right]!.shortName} {unitPoll.states[unit.id]![right]}
               </p>
             )}
             <dl className="effort">
@@ -274,7 +274,7 @@ export function CampaignRoom({ g }: { g: GameState }) {
                   <div key={p}>
                     <dt style={{ color: g.parties[p]!.colour }}>{g.parties[p]!.shortName}</dt>
                     <dd>
-                      ${(e?.ads[p] ?? 0).toFixed(1)}M ads · {e?.offices[p] ?? 0} offices · {(e?.rallies[p] ?? 0).toFixed(1)} rallies
+                      ${(e?.ads[p] ?? 0).toFixed(1)}M of ads, {e?.offices[p] ?? 0} offices, {(e?.rallies[p] ?? 0).toFixed(1)} rallies
                     </dd>
                   </div>
                 );
@@ -299,7 +299,7 @@ export function CampaignRoom({ g }: { g: GameState }) {
               <div key={p}>
                 <dt>{p === me ? 'Yours' : `${g.parties[p]!.shortName}s`}</dt>
                 <dd>
-                  ${(c.funds[p] ?? 0).toFixed(1)}M <small>raised ${(c.raised[p] ?? 0).toFixed(0)}M · spent ${(c.spent[p] ?? 0).toFixed(0)}M</small>
+                  ${(c.funds[p] ?? 0).toFixed(1)}M <small>raised ${(c.raised[p] ?? 0).toFixed(0)}M, spent ${(c.spent[p] ?? 0).toFixed(0)}M</small>
                 </dd>
               </div>
             ))}
@@ -362,8 +362,8 @@ export function CampaignRoom({ g }: { g: GameState }) {
                       <td>
                         {gr.name}
                         <small className="sub">
-                          {GROUP_KIND[gr.kind]} · {gr.issue}
-                          {gr.tycoonId ? ` · ${g.characters[gr.tycoonId]?.name}` : ''}
+                          {GROUP_KIND[gr.kind]}, {gr.issue}
+                          {gr.tycoonId ? `, funded by ${g.characters[gr.tycoonId]?.name}` : ''}
                         </small>
                       </td>
                       <td>{gr.backing ? <span className="swatch-dot" style={{ background: g.parties[gr.backing]!.colour }} title={g.parties[gr.backing]!.shortName} /> : '—'}</td>

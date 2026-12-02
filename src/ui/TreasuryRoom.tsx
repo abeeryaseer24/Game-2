@@ -2,6 +2,7 @@
 import { deficit, LINE_LABEL, sumLines, trifecta, type GameState } from '../engine';
 import { money } from './format';
 import { useDesk } from './store';
+import { Programmes } from './Programmes';
 
 const STEPS = [-100, -25, 25, 100];
 
@@ -45,7 +46,9 @@ export function TreasuryRoom({ g }: { g: GameState }) {
 
   return (
     <div className="room-treasury">
-      <section className="sheet ticker">
+      <section className="sheet">
+        <h3>The books</h3>
+        <div className="ticker">
         <div>
           <span>Deficit</span>
           <b className={d > 0 ? 'red' : ''}>{money(d)}</b>
@@ -74,12 +77,18 @@ export function TreasuryRoom({ g }: { g: GameState }) {
           <span>Consumer confidence</span>
           <b>{Math.round(b.confidence)}</b>
         </div>
+        <div>
+          <span>Treasury balance</span>
+          <b className={g.stats.treasury < 0 ? 'red' : ''}>{money(g.stats.treasury)}</b>
+        </div>
+        </div>
       </section>
+      <Programmes g={g} />
       <p className="room-note">
         {head
           ? trifecta(g)
-            ? 'Your party holds both chambers: budget changes pass as you send them. Each costs 2 time and 3 capital.'
-            : 'The other side holds a chamber: every budget change you send comes back halved.'
+            ? 'Your party holds both chambers: budget changes pass as you send them.'
+            : 'The other side holds a chamber: every budget change you send comes back halved in negotiation.'
           : 'In opposition you do not write the budget, but every line of it is ammunition.'}
       </p>
       <div className="war-cols">

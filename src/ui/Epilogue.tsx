@@ -16,11 +16,11 @@ export function Epilogue({ g }: { g: GameState }) {
         <h1>The Verdict of History</h1>
         <span>{ENDING_LABEL[g.meta.ended?.reason ?? ''] ?? 'The record'}</span>
       </header>
-      <div className="front">
+      <div className="front-page">
         <div className="lead">
           <h2>{legacy.headline}</h2>
           {legacy.verdict.map((p, i) => (
-            <p key={i} className={i === 0 ? 'dropcap' : undefined}>
+            <p key={i} >
               {p}
             </p>
           ))}

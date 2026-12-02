@@ -3,13 +3,13 @@ export { createGame, deriveRole, step, STATE_VERSION, type NewGameOptions, type 
 export { advance, AP_PER_WEEK, SPAN_DAYS, spanDays, type AdvanceResult, type Interrupt, type Span } from './pipeline';
 export { AGENDA, capitalIncome, type IncomePart } from './agenda';
 export { EMERGENCY, emergencyDaysLeft, extensionCost, inEmergency } from './emergency';
-export { listActions, checkAction, getAction, ACTION_META, type PlayerAction, type ActionGroup, type ParamKind, type ParamSpec } from './actions';
+export { ensureActions, listActions, checkAction, getAction, ACTION_META, type PlayerAction, type ActionGroup, type ParamKind, type ParamSpec } from './actions';
 export { opinion, baseline, decayedWeight, MEMORY_DEFAULTS } from './memory';
 export { uprisingChance } from './regime';
 export { choiceCost, PC_FLOOR } from './storylets';
 export { renderTemplate } from './templates';
 export { forecast, unitShare, nationalShare, willingness, daysToElection, twoParties, otherParty, candidateStrength, isElectionYear, MAJORITY_EV, TOTAL_DELEGATES } from './elections';
-export { registerPack, getPack, type CountryPack, type PersonSeed } from './pack';
+export { registerPack, getPack, type CountryPack, type PersonSeed, type ProgrammeDef, type ProgrammeCategory, type NationProfile } from './pack';
 export { lintStorylets } from './lint';
 export { applyNameOverrides, parseNameFile, type NameFile } from './names';
 export { serialize, deserialize, SaveError, SAVE_VERSION } from './save';

@@ -23,7 +23,7 @@ export function MembersPanel({ g, bill }: { g: GameState; bill: BillState | null
   return (
     <section className="sheet members">
       <div className="members-head">
-        <h3>Members{def ? ` · on the ${def.title}` : ''}</h3>
+        <h3>{def ? `How members stand on the ${def.title}` : 'Members'}</h3>
         <div className="filters">
           <select value={chamber} onChange={(e) => setChamber(e.target.value)} aria-label="Chamber">
             {g.legislature.chambers.map((c) => (
@@ -62,7 +62,7 @@ export function MembersPanel({ g, bill }: { g: GameState; bill: BillState | null
                 <span className="swatch-dot" style={{ background: g.parties[m.party]?.colour }} /> {m.name}
                 <small className="sub">
                   {m.state}
-                  {m.chamber === 'house' ? `-${m.seat}` : ''} · {m.seniority} yrs{m.characterId ? ' · notable' : ''}
+                  {m.chamber === 'house' ? `-${m.seat}` : ''}, {m.seniority} years{m.characterId ? ', notable' : ''}
                 </small>
               </td>
               <td className="n">{m.lean > 0 ? `R+${m.lean}` : m.lean < 0 ? `D+${-m.lean}` : 'EVEN'}</td>

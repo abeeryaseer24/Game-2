@@ -57,7 +57,7 @@ export function PressRoom({ g }: { g: GameState }) {
           return (
             <article key={o.id} className="paper">
               <h3>{o.name}</h3>
-              <p className="dateline">{shortDate(g.meta.date)} · reach {Math.round(o.reach * 100)}</p>
+              <p className="dateline">{shortDate(g.meta.date)}, read by {Math.round(o.reach * 100)}%</p>
               {lead ? (
                 <>
                   {kicker(lead.kind, friendly) && <p className="kicker">{kicker(lead.kind, friendly)}</p>}

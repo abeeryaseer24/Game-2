@@ -87,8 +87,8 @@ export function CabinetRoom({ g }: { g: GameState }) {
                   {c ? (
                     <button className="inline" onClick={() => select(c.id)}>
                       {c.name}
-                      {c.age ? <small> · {c.age}</small> : null}
-                      {c.partyId ? <small> · {g.parties[c.partyId]?.shortName}</small> : null}
+                      {c.age ? <small>, {c.age}</small> : null}
+                      {c.partyId ? <small>, {g.parties[c.partyId]?.shortName}</small> : null}
                     </button>
                   ) : (
                     <em>Vacant</em>
@@ -104,7 +104,7 @@ export function CabinetRoom({ g }: { g: GameState }) {
                 <option value="">Choose a nominee…</option>
                 {vpPool.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name} · competence {c.traits.competence.toFixed(2)} · opinion {signed(opinion(g, c.id, me))}
+                    {c.name}: competence {Math.round(c.traits.competence * 100)}, opinion of you {signed(opinion(g, c.id, me))}
                   </option>
                 ))}
               </select>
@@ -125,7 +125,7 @@ export function CabinetRoom({ g }: { g: GameState }) {
               <option value="">Choose who to appoint…</option>
               {bench.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name} · competence {c.traits.competence.toFixed(2)} · opinion {signed(opinion(g, c.id, me))}
+                  {c.name}: competence {Math.round(c.traits.competence * 100)}, opinion of you {signed(opinion(g, c.id, me))}
                 </option>
               ))}
             </select>

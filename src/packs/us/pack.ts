@@ -210,7 +210,7 @@ export const US_PACK: CountryPack = {
     baseDeficit: 1800,
     gdp: 30000,
   },
-  stats: { approval: 44, stability: 58, treasury: 750, politicalCapital: 20, leadershipSecurity: 70 },
+  stats: { approval: 44, stability: 58, treasury: 750, politicalCapital: 30, leadershipSecurity: 70 },
   presentDay: { accurateTo: '2025-01-03', verified: false, governingPartyId: 'rep', termStart: '2025-01-20' },
   offices: { head: 'President of the United States', opposition: 'Senate Minority Leader', minorOpposition: 'Party Chair' },
   succession: ['Vice President', 'Speaker of the House', 'President pro tempore of the Senate', 'Secretary of State', 'Secretary of the Treasury', 'Secretary of Defense', 'Attorney General', 'Secretary of Homeland Security'],

@@ -70,7 +70,7 @@ export function registerWorldActions(): void {
     label: 'Order a military strike',
     roles: ['head'],
     dark: true,
-    cost: () => ({ ap: 3, pc: 10 }),
+    cost: () => ({ ap: 3, pc: 6 }),
     validate: (s, p) => {
       const n = nation(s, p);
       if (typeof n === 'string') return n;

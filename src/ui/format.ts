@@ -31,16 +31,16 @@ export function signed(n: number, digits = 2): string {
 }
 
 export const MEMORY_LABEL: Record<MemoryKind, string> = {
-  complimented: 'COMPLIMENTED',
-  favour: 'FAVOUR',
-  promoted: 'PROMOTED',
-  promiseKept: 'PROMISE KEPT',
-  insulted: 'INSULTED',
-  threatened: 'THREATENED',
-  humiliated: 'HUMILIATED',
-  promiseBroken: 'PROMISE BROKEN',
-  sacked: 'SACKED',
-  betrayed: 'BETRAYED',
+  complimented: 'Praised',
+  favour: 'Did them a favour',
+  promoted: 'Promoted',
+  promiseKept: 'Kept a promise',
+  insulted: 'Insulted',
+  threatened: 'Threatened',
+  humiliated: 'Humiliated',
+  promiseBroken: 'Broke a promise',
+  sacked: 'Fired',
+  betrayed: 'Betrayed',
 };
 
 export const GOAL_LABEL: Record<Goal['kind'], string> = {

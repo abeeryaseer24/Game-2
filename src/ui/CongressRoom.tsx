@@ -65,7 +65,7 @@ function Hemicycle({ g, chamber, bill }: { g: GameState; chamber: Chamber; bill:
       <figcaption>
         <b>{chamber.name}</b>
         <span>
-          {order.map((p) => `${g.parties[p]?.shortName} ${chamber.byParty[p] ?? 0}`).join(' · ')} · {majority} for a majority
+          {order.map((p) => `${g.parties[p]?.shortName} ${chamber.byParty[p] ?? 0}`).join(', ')}. {majority} for a majority
         </span>
       </figcaption>
     </figure>
@@ -180,7 +180,7 @@ export function CongressRoom({ g }: { g: GameState }) {
                       <i style={{ left: ideologyMark(d.ideology) }} />
                     </span>
                     <small>
-                      {d.summary} · {'★'.repeat(d.significance)}
+                      {d.summary} Weight {d.significance} of 5.
                     </small>
                   </div>
                   <button className="inline" disabled={law || active} onClick={() => act({ type: 'introduceBill', params: { billId: d.id } })}>
@@ -227,8 +227,8 @@ export function CongressRoom({ g }: { g: GameState }) {
               const last = b.votes.at(-1);
               return (
                 <p key={b.id} className="record">
-                  <b>{billDef(g, b.billId)?.title}</b> · {STAGE_TEXT[b.stage]}
-                  {last ? ` · ${last.yes}–${last.no} in the ${g.legislature.chambers.find((c) => c.id === last.chamber)?.name}` : ''}
+                  <b>{billDef(g, b.billId)?.title}</b>: {(STAGE_TEXT[b.stage] ?? b.stage).toLowerCase()}
+                  {last ? `, ${last.yes}–${last.no} in the ${g.legislature.chambers.find((c) => c.id === last.chamber)?.name}` : ''}
                 </p>
               );
             })}

@@ -96,7 +96,7 @@ export function AgenciesRoom({ g }: { g: GameState }) {
                 <i style={{ left: `${(j.ideology + 1) * 50}%` }} />
               </span>
               <small>
-                {j.title === 'Chief Justice of the United States' ? 'Chief · ' : ''}
+                {j.title === 'Chief Justice of the United States' ? 'Chief Justice ' : ''}
                 {j.age ?? '?'}
               </small>
             </div>
@@ -108,7 +108,7 @@ export function AgenciesRoom({ g }: { g: GameState }) {
           {pardonable.length === 0 && <p className="empty-ink">Nobody is in prison or charged who you could pardon.</p>}
           {pardonable.map((c) => (
             <p key={c.id} className="record">
-              <b>{c.name}</b> · {c.status === 'detained' ? 'detained' : 'charged'}{' '}
+              <b>{c.name}</b>, {c.status === 'detained' ? 'detained' : 'charged'}{' '}
               {head && (
                 <button className="inline" onClick={() => act({ type: 'pardon', params: { targetId: c.id } })}>
                   Pardon

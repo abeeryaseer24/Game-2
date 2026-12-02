@@ -1,4 +1,9 @@
-/** Running a war, paying for things, and the home front. None of it locks while the shooting goes on. */
+/**
+ * Running a war, paying for things, and the home front. None of it locks while
+ * the shooting goes on. Orders that are the President's alone (escalate, pull
+ * back, blockade, talk, withdraw) cost time, not capital: their price is paid in
+ * money, lives and approval. Capital is for asking others: Congress, allies, the enemy.
+ */
 import { addStat } from '../effects';
 import { log } from '../log';
 import { activeProgramme, cancelProgramme, launchProgramme, programmeDef, routeBlocked } from '../programmes';
@@ -19,30 +24,48 @@ const warErr = (s: GameState, p: Params) => {
 };
 const theWar = (s: GameState, p: Params) => war(s, p) as War;
 
+/** Some orders need time to take effect before they can be changed again. */
+const COOLDOWN = 14;
+function cooling(s: GameState, w: War, key: string): string | null {
+  const last = s.flags[`war:${w.id}:${key}`];
+  if (typeof last !== 'number') return null;
+  const left = COOLDOWN - (s.meta.day - last);
+  return left > 0 ? `The last order is still being carried out. Wait ${left} more ${left === 1 ? 'day' : 'days'}.` : null;
+}
+const mark = (s: GameState, w: War, key: string) => {
+  s.flags[`war:${w.id}:${key}`] = s.meta.day;
+};
+
 export function registerWarActions(): void {
   registerAction<{ nationId?: string }>({
     id: 'escalateWar',
     label: 'Escalate the war',
     roles: ['head'],
-    cost: () => ({ ap: 2, pc: 6 }),
-    validate: (s, p) => warErr(s, p) ?? (theWar(s, p).level >= 4 ? 'The war is already at full mobilisation.' : null),
-    resolve: (s, p) => escalate(s, theWar(s, p)),
+    cost: () => ({ ap: 2, pc: 0 }),
+    validate: (s, p) => warErr(s, p) ?? (theWar(s, p).level >= 4 ? 'The war is already at full mobilisation.' : cooling(s, theWar(s, p), 'level')),
+    resolve: (s, p) => {
+      mark(s, theWar(s, p), 'level');
+      escalate(s, theWar(s, p));
+    },
   });
 
   registerAction<{ nationId?: string }>({
     id: 'deescalateWar',
     label: 'Scale the war back',
     roles: ['head'],
-    cost: () => ({ ap: 1, pc: 3 }),
-    validate: (s, p) => warErr(s, p) ?? (theWar(s, p).level <= 1 ? 'It is already limited to strikes.' : null),
-    resolve: (s, p) => deescalate(s, theWar(s, p)),
+    cost: () => ({ ap: 1, pc: 0 }),
+    validate: (s, p) => warErr(s, p) ?? (theWar(s, p).level <= 1 ? 'It is already limited to strikes.' : cooling(s, theWar(s, p), 'level')),
+    resolve: (s, p) => {
+      mark(s, theWar(s, p), 'level');
+      deescalate(s, theWar(s, p));
+    },
   });
 
   registerAction<{ nationId?: string }>({
     id: 'seekWarAuthorization',
     label: 'Ask Congress to authorise the war',
     roles: ['head'],
-    cost: () => ({ ap: 2, pc: 6 }),
+    cost: () => ({ ap: 2, pc: 4 }),
     validate: (s, p) => warErr(s, p) ?? (theWar(s, p).authorized ? 'Congress has already authorised it.' : null),
     resolve: (s, p, r) => {
       seekAuthorization(s, theWar(s, p), r);
@@ -53,7 +76,7 @@ export function registerWarActions(): void {
     id: 'toggleBlockade',
     label: 'Impose or lift a naval blockade',
     roles: ['head'],
-    cost: () => ({ ap: 2, pc: 4 }),
+    cost: () => ({ ap: 2, pc: 0 }),
     validate: warErr,
     resolve: (s, p) => {
       const w = theWar(s, p);
@@ -65,7 +88,7 @@ export function registerWarActions(): void {
     id: 'rallyCoalition',
     label: 'Ask allies to join the fight',
     roles: ['head'],
-    cost: () => ({ ap: 2, pc: 4 }),
+    cost: () => ({ ap: 2, pc: 3 }),
     validate: warErr,
     resolve: (s, p, r) => {
       rallyCoalition(s, theWar(s, p), r);
@@ -76,16 +99,19 @@ export function registerWarActions(): void {
     id: 'backchannel',
     label: 'Open a back channel',
     roles: ['head'],
-    cost: () => ({ ap: 1, pc: 2 }),
-    validate: warErr,
-    resolve: (s, p, r) => backchannel(s, theWar(s, p), r),
+    cost: () => ({ ap: 1, pc: 0 }),
+    validate: (s, p) => warErr(s, p) ?? cooling(s, theWar(s, p), 'talks'),
+    resolve: (s, p, r) => {
+      mark(s, theWar(s, p), 'talks');
+      backchannel(s, theWar(s, p), r);
+    },
   });
 
   registerAction<{ nationId?: string }>({
     id: 'seekCeasefire',
     label: 'Offer a ceasefire',
     roles: ['head'],
-    cost: () => ({ ap: 2, pc: 5 }),
+    cost: () => ({ ap: 2, pc: 2 }),
     validate: warErr,
     resolve: (s, p, r) => {
       seekPeace(s, theWar(s, p), r);
@@ -96,7 +122,7 @@ export function registerWarActions(): void {
     id: 'withdrawForces',
     label: 'Bring the troops home',
     roles: ['head'],
-    cost: () => ({ ap: 2, pc: 4 }),
+    cost: () => ({ ap: 2, pc: 0 }),
     validate: warErr,
     resolve: (s, p) => withdraw(s, theWar(s, p)),
   });
@@ -106,7 +132,7 @@ export function registerWarActions(): void {
     label: 'Keep the coffins off the news',
     roles: ['head'],
     dark: true,
-    cost: () => ({ ap: 1, pc: 5 }),
+    cost: () => ({ ap: 1, pc: 3 }),
     validate: warErr,
     resolve: (s, p) => censorCoverage(s, theWar(s, p)),
   });
@@ -115,7 +141,7 @@ export function registerWarActions(): void {
     id: 'warBonds',
     label: 'Sell war bonds',
     roles: ['head'],
-    cost: () => ({ ap: 1, pc: 2 }),
+    cost: () => ({ ap: 1, pc: 0 }),
     validate: (s) => {
       if (!openWars(s).length) return 'Only in wartime.';
       const last = s.flags['war:bondsDay'];

@@ -80,7 +80,7 @@ export function backingOf(s: GameState, c: Character): string {
   if (c.kind === 'judge') parts.push(`appointed for life, ${c.ideology > 0.2 ? 'conservative' : c.ideology < -0.2 ? 'liberal' : 'swing'}`);
   if (c.kind === 'official') parts.push('career service');
   if (c.kind === 'officer') parts.push('the armed forces');
-  return parts.filter(Boolean).join(' · ') || 'Independent';
+  return parts.filter(Boolean).join(', ') || 'Independent';
 }
 
 export function identityOf(s: GameState, c: Character): Identity {

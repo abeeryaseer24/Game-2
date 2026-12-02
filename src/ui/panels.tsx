@@ -34,7 +34,7 @@ export function CardIndex({ g }: { g: GameState }) {
   return (
     <section className="cards" aria-label="Card index">
       <div className="cards-head">
-        <h2>Card index</h2>
+        <h2>People</h2>
         <label className="reveal">
           <input type="checkbox" checked={reveal} onChange={toggleReveal} /> Show what you don't know
         </label>
@@ -64,7 +64,6 @@ export function Telex({ g }: { g: GameState }) {
   const st = findStorylet(getPack(g.meta.countryId).storylets, p.storyletId);
   return (
     <section className="telex" aria-label="Decision waiting" key={p.id}>
-      <span className="pin" aria-hidden="true" />
       <h2>{p.title}</h2>
       <p>{p.text}</p>
       <ol>
@@ -73,7 +72,7 @@ export function Telex({ g }: { g: GameState }) {
           const allowed = !ch.requires || ch.requires(g, p.cast);
           const affordable = g.stats.ap >= cost.ap && g.stats.politicalCapital - cost.pc >= PC_FLOOR;
           const label = renderTemplate(ch.label, g, p.cast);
-          const costText = [cost.ap ? `${cost.ap} time` : '', cost.pc ? `${cost.pc} capital` : ''].filter(Boolean).join(' · ');
+          const costText = [cost.ap ? `${cost.ap} ${cost.ap === 1 ? 'slot' : 'slots'}` : '', cost.pc ? `${cost.pc} capital` : ''].filter(Boolean).join(', ');
           const isDefault = i === (st.defaultChoice ?? st.choices.length - 1);
           if (!allowed) return null;
           return (
@@ -81,9 +80,9 @@ export function Telex({ g }: { g: GameState }) {
               <button disabled={!affordable} onClick={() => choose(p.id, i)}>
                 {label}{' '}
                 <small>
-                  {costText}
-                  {isDefault ? `${costText ? ' · ' : ''}default in ${Math.max(0, p.expiresDay - g.meta.day)} days` : ''}
-                  {!affordable ? ' · cannot afford' : ''}
+                  {costText || 'Free'}
+                  {isDefault ? `. Happens by default in ${Math.max(0, p.expiresDay - g.meta.day)} days` : ''}
+                  {!affordable ? `. You cannot afford it: ${g.stats.ap} slots and ${Math.floor(g.stats.politicalCapital)} capital left` : ''}
                 </small>
               </button>
             </li>
@@ -114,11 +113,11 @@ export function Files({ g }: { g: GameState }) {
             </div>
             <div className="meta">
               <span>
-                {g.characters[sc.subjectId]?.name ?? 'Unknown'} · {STAGE_LABEL[sc.stage]} · heat {sc.heat.toFixed(0)}
+                {g.characters[sc.subjectId]?.name ?? 'Unknown'}, {STAGE_LABEL[sc.stage].toLowerCase()}, heat {sc.heat.toFixed(0)}
               </span>
               <span>evidence {sc.evidence.toFixed(2)}</span>
             </div>
-            {sc.coverUps > 0 && <span className="stamp small">{sc.coverUps === 1 ? 'BURIED ONCE' : `BURIED ${sc.coverUps}×`}</span>}
+            {sc.coverUps > 0 && <span className="stamp small">{sc.coverUps === 1 ? 'Buried once' : `Buried ${sc.coverUps} times`}</span>}
           </button>
         );
       })}
@@ -197,7 +196,7 @@ export function Slip({ g }: { g: GameState }) {
           <b>{v.toFixed(0)}</b>
         </div>
       ))}
-      {g.regime.type !== 'democracy' && <span className="stamp small regime">{g.regime.type.toUpperCase()}</span>}
+      {g.regime.type !== 'democracy' && <span className="stamp small regime">{g.regime.type === 'emergency' ? 'Emergency' : g.regime.type === 'junta' ? 'Military rule' : g.regime.type === 'dictatorship' ? 'Decree' : 'Provisional'}</span>}
     </section>
   );
 }
@@ -208,7 +207,7 @@ export function CrisisBoard({ g }: { g: GameState }) {
   if (open.length === 0) return null;
   return (
     <section className="board" aria-label="Crises">
-      <h2>Situation board</h2>
+      <h2>Crises</h2>
       {open.map((c) => {
         const m = c.ministerId ? g.characters[c.ministerId] : undefined;
         return (
@@ -216,15 +215,15 @@ export function CrisisBoard({ g }: { g: GameState }) {
             <h4>{c.title}</h4>
             <div className="gauge">
               <span>Response</span>
-              <i style={{ width: `${c.response * 100}%`, background: c.response >= 0.5 ? '#3e6b3a' : 'var(--stamp)' }} />
+              <i style={{ width: `${c.response * 100}%`, background: c.response >= 0.5 ? 'var(--good)' : 'var(--void)' }} />
               <b>{Math.round(c.response * 100)}</b>
             </div>
             <p className="meta">
               Day {g.meta.day - c.startedDay + 1}
-              {c.endsDay !== null ? ` · eases in about ${Math.max(0, c.endsDay - g.meta.day)} days` : ' · no end in sight'}
+              {c.endsDay !== null ? `, eases in about ${Math.max(0, c.endsDay - g.meta.day)} days.` : ', no end in sight.'}
               {m ? (
                 <>
-                  {' · '}
+                  {' '}
                   <button className="inline" onClick={() => select(m.id)}>
                     {m.name}
                   </button>{' '}

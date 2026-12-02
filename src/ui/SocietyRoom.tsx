@@ -40,8 +40,8 @@ export function SocietyRoom({ g }: { g: GameState }) {
                   <td>
                     {c.name}
                     <small className="sub">
-                      {SECTOR[c.sector] ?? c.sector} · {c.hqState ?? '?'}
-                      {c.status === 'nationalised' ? ' · state-owned' : ''}
+                      {SECTOR[c.sector] ?? c.sector}, {c.hqState ?? 'no fixed base'}
+                      {c.status === 'nationalised' ? ', state-owned' : ''}
                     </small>
                   </td>
                   <td>

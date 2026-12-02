@@ -1,6 +1,7 @@
-/** The out-tray: every action you can take, grouped, with the pickers each one needs. */
+/** Orders: every action you can take, each a row with its exact cost, and the reason when it is not open. */
 import { useMemo, useState } from 'react';
-import { getPack, listActions, type ActionGroup, type GameState, type ParamSpec } from '../engine';
+import { checkAction, getAction, getPack, listActions, openWars, programmeDef, type ActionGroup, type GameState, type ParamSpec } from '../engine';
+import { money } from './format';
 import { useDesk } from './store';
 
 const GROUPS: { id: ActionGroup; label: string }[] = [
@@ -13,7 +14,18 @@ const GROUPS: { id: ActionGroup; label: string }[] = [
   { id: 'campaign', label: 'Campaign' },
   { id: 'congress', label: 'Congress' },
   { id: 'world', label: 'World' },
+  { id: 'war', label: 'War' },
 ];
+
+const ROUTE_LABEL: Record<string, string> = { congress: 'Ask Congress to appropriate it', treasury: 'Pay from the Treasury balance', emergency: 'Reprogramme under emergency powers' };
+
+/** "2 slots, 6 capital" in words, nothing hidden. */
+export function costText(ap: number, pc: number, extra?: string): string {
+  const parts = [`${ap} ${ap === 1 ? 'slot' : 'slots'}`];
+  if (pc) parts.push(`${pc} capital`);
+  if (extra) parts.push(extra);
+  return ap === 0 && !pc && !extra ? 'Free' : parts.join(', ');
+}
 
 function options(g: GameState, p: ParamSpec): { id: string; label: string }[] {
   const me = g.meta.playerId;
@@ -71,6 +83,16 @@ function options(g: GameState, p: ParamSpec): { id: string; label: string }[] {
       return (getPack(g.meta.countryId).blocs ?? []).map((b) => ({ id: b.id, label: b.label }));
     case 'issue':
       return (getPack(g.meta.countryId).issues ?? []).map((i) => ({ id: i.id, label: i.label }));
+    case 'war':
+      return openWars(g).map((w) => ({ id: w.nationId, label: g.nations[w.nationId]?.name ?? w.nationId }));
+    case 'programme':
+      return (getPack(g.meta.countryId).programmes ?? []).map((x) => ({ id: x.id, label: `${x.title} (${money(x.cost)})` }));
+    case 'route':
+      return Object.entries(ROUTE_LABEL).map(([id, label]) => ({ id, label }));
+    case 'programmeState':
+      return Object.values(g.programmes)
+        .filter((x) => x.status === 'building')
+        .map((x) => ({ id: x.id, label: programmeDef(g, x.defId)?.title ?? x.defId }));
     case 'promise':
       return g.promises.filter((x) => !x.fulfilled).map((x) => ({ id: x.id, label: `${x.key}, to ${g.characters[x.to]?.name ?? 'someone'}` }));
     default:
@@ -108,8 +130,11 @@ export function ActionTray({ g }: { g: GameState }) {
     if (act({ type: current.id, params: values })) setActionId(null);
   };
 
+  const role = 'Not available in your current role.';
+  const blocker = current ? checkAction(g, getAction(current.id)!, values) : null;
+
   return (
-    <section className="tray" aria-label="Actions">
+    <section className="tray" aria-label="Orders">
       <div className="tray-tabs" role="tablist">
         {groups.map((gr) => (
           <button key={gr.id} role="tab" aria-selected={group === gr.id} className={group === gr.id ? 'on' : undefined} onClick={() => { setGroup(gr.id); setActionId(null); }}>
@@ -118,22 +143,22 @@ export function ActionTray({ g }: { g: GameState }) {
         ))}
       </div>
       <div className="tray-body">
-        <ul className="tray-list">
+        <ul className="orders">
           {inGroup.map((a) => (
             <li key={a.id}>
-              <button className={`${actionId === a.id ? 'on' : ''}${a.dark ? ' dark' : ''}`} disabled={!a.available} title={a.reason ?? undefined} onClick={() => pick(a.id)}>
-                {a.label}
-                <small>
-                  {a.cost.ap} time{a.cost.pc ? ` · ${a.cost.pc} capital` : ''}
-                </small>
+              <button className={`order${actionId === a.id ? ' on' : ''}${a.dark ? ' dark' : ''}`} disabled={!a.available} onClick={() => pick(a.id)}>
+                <span className="what">{a.label}</span>
+                <span className="cost">{costText(a.cost.ap, a.cost.pc)}</span>
+                {!a.available && a.reason !== role && <span className="why">{a.reason}</span>}
               </button>
             </li>
           ))}
         </ul>
+        {!current && <p className="tray-hint">Choose an order. Each line shows what it costs; red text says what is missing.</p>}
         {current && (
           <form className="tray-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
             <h3>{current.label}</h3>
-            {current.params.length === 0 && <p>No details needed.</p>}
+            <p className="bill-line">Costs {costText(current.cost.ap, current.cost.pc).toLowerCase()}{current.dark ? '. It will leave a trail.' : '.'}</p>
             {current.params.map((p) => {
               const set = (v: unknown) => setValues((x) => ({ ...x, [p.key]: v }));
               if (p.kind === 'toggle')
@@ -178,6 +203,7 @@ export function ActionTray({ g }: { g: GameState }) {
                 </label>
               );
             })}
+            {blocker && Object.keys(values).length > 0 && <p className="bill-line red">{blocker}</p>}
             <button type="submit" className="primary">
               {current.label}
             </button>

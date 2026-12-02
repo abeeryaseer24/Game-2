@@ -1,6 +1,6 @@
-/** The duty desk: brass rail, room tabs, and the room in front of you. */
+/** The form: the bar (date, week, time, capital, clock), headline figures, rooms, and the standing band for emergencies and wars. */
 import { useState } from 'react';
-import type { GameState } from '../engine';
+import { AGENDA, capitalIncome, emergencyDaysLeft, extensionCost, openWars, spanDays, WAR, type GameState } from '../engine';
 import { ActionTray } from './ActionTray';
 import { AgenciesRoom } from './AgenciesRoom';
 import { CabinetRoom } from './CabinetRoom';
@@ -8,7 +8,7 @@ import { CampaignRoom } from './CampaignRoom';
 import { Epilogue } from './Epilogue';
 import { CongressRoom } from './CongressRoom';
 import { Dossier } from './Dossier';
-import { ENDING_LABEL, longDate, money } from './format';
+import { ENDING_LABEL, longDate, money, shortDate } from './format';
 import { CardIndex, CrisisBoard, Docket, Files, Slip, Telex, Wire } from './panels';
 import { PhoneRoom } from './PhoneRoom';
 import { PressRoom } from './PressRoom';
@@ -21,67 +21,171 @@ export type Room = 'desk' | 'cabinet' | 'congress' | 'treasury' | 'agencies' | '
 
 const ROOMS: { id: Room; label: string }[] = [
   { id: 'desk', label: 'Desk' },
-  { id: 'cabinet', label: 'Cabinet' },
-  { id: 'congress', label: 'Congress' },
+  { id: 'situation', label: 'Situation Room' },
   { id: 'treasury', label: 'Treasury' },
+  { id: 'congress', label: 'Congress' },
+  { id: 'cabinet', label: 'Cabinet' },
+  { id: 'phone', label: 'World' },
   { id: 'agencies', label: 'Agencies' },
-  { id: 'society', label: 'Society' },
-  { id: 'press', label: 'Press' },
-  { id: 'phone', label: 'Phone' },
-  { id: 'situation', label: 'Situation' },
   { id: 'campaign', label: 'Campaign' },
+  { id: 'press', label: 'Press' },
+  { id: 'society', label: 'Society' },
 ];
 
-function Plate({ label, value, down }: { label: string; value: string; down?: boolean }) {
+const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+function addDays(iso: string, n: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Monday to Sunday with today marked, and the week's agenda slots as squares. */
+function Week({ g }: { g: GameState }) {
+  const dow = (new Date(`${g.meta.date}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const slots = g.stats.ap;
+  const total = Math.max(AGENDA.slotsPerWeek, slots);
+  const inc = capitalIncome(g);
   return (
-    <div className="plate">
-      <span>{label}</span>
-      <b className={down ? 'down' : undefined}>{value}</b>
+    <div className="week">
+      <div className="days" aria-label={`Day ${dow + 1} of the week`}>
+        {WEEKDAYS.map((d, i) => (
+          <span key={i} className={i < dow ? 'past' : i === dow ? 'today' : undefined}>
+            {d}
+          </span>
+        ))}
+      </div>
+      <div className="slots" aria-label={`${slots} agenda slots left this week`}>
+        <div className="boxes">
+          {Array.from({ length: total }, (_, i) => (
+            <i key={i} className={`${i < slots ? 'full' : ''}${i >= AGENDA.slotsPerWeek ? ' extra' : ''}`} />
+          ))}
+        </div>
+        <small>
+          {slots} of {AGENDA.slotsPerWeek} slots left, refill Monday (up to {AGENDA.carryOver} carry over)
+        </small>
+      </div>
+      <div className="capital" title={inc.parts.map((p) => `${p.label} ${p.value >= 0 ? '+' : ''}${p.value}`).join('\n')}>
+        <b>{Math.floor(g.stats.politicalCapital)} capital</b>
+        <small>+{inc.total} next Monday</small>
+      </div>
     </div>
   );
 }
 
-function Rail({ g }: { g: GameState }) {
+function Bar({ g }: { g: GameState }) {
   const skip = useDesk((s) => s.skip);
   const quit = useDesk((s) => s.quit);
   const me = g.characters[g.meta.playerId]!;
   const party = g.parties[g.meta.playerPartyId]!;
   const blocked = g.pending.some((p) => p.interrupt);
   const ended = g.meta.ended;
-  const head = g.meta.role === 'head';
+  const monday = addDays(g.meta.date, spanDays('week', g.meta.date));
+  const firstOfMonth = addDays(g.meta.date, spanDays('month', g.meta.date));
   return (
-    <header className="rail">
-      <div className="date">
-        {longDate(g.meta.date)}
-        <small>
-          Day {g.meta.day} · {party.shortName} · {me.post ?? me.title}
-        </small>
+    <header className="bar">
+      <div className="when">
+        <h1>{longDate(g.meta.date)}</h1>
+        <p>
+          {me.post ?? me.title}, {party.shortName}. Day {g.meta.day + 1} of the run.
+        </p>
       </div>
-      <div className="plates" aria-label="Headline figures">
-        <Plate label={head ? 'Approval' : 'Party poll'} value={`${g.stats.approval.toFixed(1)}%`} down={g.stats.approval < 40} />
-        <Plate label="Stability" value={g.stats.stability.toFixed(0)} down={g.stats.stability < 40} />
-        {head && <Plate label="Treasury" value={money(g.stats.treasury)} down={g.stats.treasury < 0} />}
-        <Plate label="Capital" value={g.stats.politicalCapital.toFixed(0)} down={g.stats.politicalCapital < 0} />
-        <Plate label="Time left" value={`${g.stats.ap} of 10`} />
-        <Plate label="Backing" value={g.stats.leadershipSecurity.toFixed(0)} down={g.stats.leadershipSecurity < 30} />
-        {head ? <Plate label="Army" value={g.powerBases.army.toFixed(0)} /> : <Plate label="Street" value={g.powerBases.street.toFixed(0)} />}
-      </div>
+      <Week g={g} />
       <div className="controls">
         {ended ? (
           <>
             <span className="hold">{ENDING_LABEL[ended.reason] ?? ended.reason}</span>
-            <button onClick={quit}>New run</button>
+            <button className="go" onClick={quit}>Start a new run</button>
           </>
         ) : (
           <>
-            {blocked && <span className="hold">A decision is waiting</span>}
-            <button disabled={blocked} onClick={() => skip('day')}>Next day</button>
-            <button disabled={blocked} onClick={() => skip('week')}>Skip week</button>
-            <button disabled={blocked} onClick={() => skip('month')}>Skip month</button>
+            {blocked && <span className="hold">A decision on the right needs your answer first.</span>}
+            <button className="go" disabled={blocked} onClick={() => skip('day')}>Next day</button>
+            <button disabled={blocked} onClick={() => skip('week')}>To {shortDate(monday)}</button>
+            <button disabled={blocked} onClick={() => skip('month')}>To {shortDate(firstOfMonth)}</button>
           </>
         )}
       </div>
     </header>
+  );
+}
+
+function Figures({ g }: { g: GameState }) {
+  const head = g.meta.role === 'head';
+  const s = g.stats;
+  const rows: { label: string; value: string; down?: boolean }[] = [
+    { label: head ? 'Approval' : 'Party poll', value: `${s.approval.toFixed(1)}%`, down: s.approval < 40 },
+    { label: 'Party backing', value: s.leadershipSecurity.toFixed(0), down: s.leadershipSecurity < 30 },
+    { label: 'Stability', value: s.stability.toFixed(0), down: s.stability < 40 },
+    ...(head ? [{ label: 'Treasury balance', value: money(s.treasury), down: s.treasury < 0 }] : []),
+    { label: 'Growth', value: `${g.economy.gdpGrowth.toFixed(1)}%`, down: g.economy.gdpGrowth < 0 },
+    { label: 'Inflation', value: `${g.economy.inflation.toFixed(1)}%`, down: g.economy.inflation > 4 },
+    ...(head ? [{ label: 'Readiness', value: g.defense.readiness.toFixed(0), down: g.defense.readiness < 40 }] : [{ label: 'Street', value: g.powerBases.street.toFixed(0) }]),
+  ];
+  return (
+    <div className="figures" aria-label="Headline figures">
+      {rows.map((r) => (
+        <div key={r.label}>
+          <span>{r.label}</span>
+          <b className={r.down ? 'down' : undefined}>{r.value}</b>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** States that must never disappear from view: an emergency's clock, a war's toll. */
+function Standing({ g, go }: { g: GameState; go: (r: Room) => void }) {
+  const act = useDesk((s) => s.act);
+  const head = g.meta.role === 'head';
+  const left = emergencyDaysLeft(g);
+  const wars = openWars(g);
+  const r = g.regime;
+  if (left === null && wars.length === 0 && r.type === 'democracy' && !r.electionsSuspended) return null;
+  return (
+    <div className="standing" role="status">
+      {left !== null && (
+        <div>
+          <b>State of emergency</b>
+          <span>
+            Lapses in {left} {left === 1 ? 'day' : 'days'} unless extended.{' '}
+            {(r.extensions ?? 0) === 0 ? 'Not yet extended.' : `Extended ${r.extensions} ${r.extensions === 1 ? 'time' : 'times'}.`}
+            {r.electionsSuspended ? ' Elections are suspended.' : ''}
+          </span>
+          {head && (
+            <span className="acts">
+              <button onClick={() => act({ type: 'liftEmergency' })}>Lift it now</button>
+              <button className="dark" onClick={() => act({ type: 'extendEmergency' })}>Extend 90 days ({extensionCost(g)} capital)</button>
+              {r.electionsSuspended && <button onClick={() => act({ type: 'restoreElections' })}>Restore elections (3 capital)</button>}
+            </span>
+          )}
+        </div>
+      )}
+      {(r.type === 'dictatorship' || r.type === 'revolutionary' || r.type === 'junta') && (
+        <div>
+          <b>{r.type === 'junta' ? 'Military rule' : r.type === 'dictatorship' ? 'Rule by decree' : 'Provisional government'}</b>
+          <span>Since day {r.since + 1}. {r.type === 'junta' ? 'The generals will hand back power when the pressure is great enough.' : 'The constitution can be restored at any time.'}</span>
+          {head && r.type !== 'junta' && (
+            <span className="acts">
+              <button onClick={() => act({ type: 'restoreConstitution' })}>Restore the constitution (10 capital)</button>
+            </span>
+          )}
+        </div>
+      )}
+      {wars.map((w) => (
+        <div key={w.id}>
+          <b>At war with {g.nations[w.nationId]?.name}</b>
+          <span>
+            {WAR.levelName[w.level]}, day {g.meta.day - w.startedDay + 1}. {w.casualties.toLocaleString('en-US')} American dead, {money(w.spent)} spent.
+            {w.authorized ? ' Authorised by Congress.' : ' Not authorised by Congress.'}
+            {w.withdrawBy !== null ? ` Congress has ordered withdrawal in ${w.withdrawBy - g.meta.day} days.` : ''}
+          </span>
+          <span className="acts">
+            <button onClick={() => go('situation')}>Open the war room</button>
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -92,7 +196,7 @@ function Notice() {
   return (
     <div className="notice" role="status">
       {notice}
-      <button onClick={dismiss} aria-label="Dismiss">Dismiss</button>
+      <button onClick={dismiss}>Dismiss</button>
     </div>
   );
 }
@@ -100,16 +204,23 @@ function Notice() {
 export function Desk() {
   const g = useDesk((s) => s.game)!;
   const [room, setRoom] = useState<Room>('desk');
+  const flagged: Partial<Record<Room, boolean>> = {
+    situation: openWars(g).length > 0 || Object.values(g.crises).some((c) => c.outcome === null),
+    congress: (g.removals ?? []).some((x) => x.outcome === null) || Object.values(g.bills).some((b) => b.stage === 'president'),
+  };
   return (
     <>
-      <Rail g={g} />
+      <Bar g={g} />
+      <Figures g={g} />
       <nav className="rooms" aria-label="Rooms">
         {ROOMS.map((r) => (
           <button key={r.id} className={room === r.id ? 'room on' : 'room'} aria-current={room === r.id ? 'page' : undefined} onClick={() => setRoom(r.id)}>
             {r.label}
+            {flagged[r.id] && <span className="flag" aria-label="needs attention" />}
           </button>
         ))}
       </nav>
+      <Standing g={g} go={setRoom} />
       <Notice />
       {g.meta.ended && (
         <div className="epilogue-wrap">
@@ -143,9 +254,9 @@ export function Desk() {
             <SituationRoom g={g} />
           ) : room === 'congress' ? (
             <CongressRoom g={g} />
-          ) : room === 'campaign' ? (
+          ) : (
             <CampaignRoom g={g} />
-          ) : null}
+          )}
         </div>
         <aside className="col-right">
           <Telex g={g} />

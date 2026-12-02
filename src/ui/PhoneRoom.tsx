@@ -1,9 +1,9 @@
-/** The phone: every foreign leader one call away, and how they feel about you. */
-import { nationLeader, opinion, type GameState, type Nation } from '../engine';
-import { signed } from './format';
+/** The world: each country's government, strength, stakes and leader, and every lever you have on it. */
+import { nationLeader, nationProfile, opinion, type GameState, type Nation } from '../engine';
+import { money, signed } from './format';
 import { useDesk } from './store';
 
-const STANCE: Record<Nation['stance'], string> = { ally: 'ALLY', partner: 'PARTNER', neutral: 'NEUTRAL', rival: 'RIVAL', adversary: 'ADVERSARY' };
+const STANCE: Record<Nation['stance'], string> = { ally: 'Treaty ally', partner: 'Partner', neutral: 'Non-aligned', rival: 'Rival', adversary: 'Adversary' };
 const ORDER: Nation['stance'][] = ['ally', 'partner', 'neutral', 'rival', 'adversary'];
 
 export function PhoneRoom({ g }: { g: GameState }) {
@@ -15,37 +15,57 @@ export function PhoneRoom({ g }: { g: GameState }) {
   return (
     <div className="room-phone">
       <p className="room-note">
-        {head ? 'Every call costs an hour of your week. Leaders remember compliments for weeks and humiliations for years.' : 'As opposition leader you can build relationships for later, but only a head of government can make demands.'}
+        {head
+          ? 'A call takes one agenda slot. Leaders remember compliments for weeks and humiliations for years. Trade deals and sanctions take two slots and some capital; a strike starts a war you will then have to run.'
+          : 'As opposition leader you can build relationships for later. Only the President can make demands, trade or strike.'}
       </p>
       <div className="rolodex">
         {nations.map((n) => {
           const l = nationLeader(g, n);
+          const p = nationProfile(g, n.id);
           const o = l ? opinion(g, l.id, g.meta.playerId) : 0;
           return (
             <article key={n.id} className={`rcard ${n.stance}`}>
               <header>
                 <h3>{n.name}</h3>
-                <span className="chit neg">{STANCE[n.stance]}</span>
+                <span className={n.stance === 'adversary' || n.stance === 'rival' ? 'tagline red' : 'tagline'}>{STANCE[n.stance]}</span>
               </header>
               {l && (
                 <button className="inline who-line" onClick={() => select(l.id)}>
                   {l.name}, {l.title}
                 </button>
               )}
+              {l?.archetype && <p className="meta" style={{ margin: '0 0 8px' }}>{l.archetype}.</p>}
+              <div className="facts">
+                <p>
+                  <b>{p.government}</b>, military strength {p.power}
+                  {p.nuclear ? ', nuclear-armed' : ''}, trade with you {p.trade ? `${money(p.trade)} a year` : 'none'}.
+                </p>
+                {p.interests && (
+                  <p>
+                    <b>Wants:</b> {p.interests}
+                  </p>
+                )}
+                {p.leverage && (
+                  <p>
+                    <b>Leverage:</b> {p.leverage}
+                  </p>
+                )}
+              </div>
               <div className="gauge">
                 <span>Warmth</span>
-                <i style={{ width: `${(o + 1) * 50}%`, background: o >= 0 ? '#3e6b3a' : 'var(--stamp)' }} />
+                <i style={{ width: `${(o + 1) * 50}%`, background: o >= 0 ? 'var(--good)' : 'var(--void)' }} />
                 <b>{signed(o, 1)}</b>
               </div>
               <div className="gauge">
                 <span>Tension</span>
-                <i style={{ width: `${n.tension}%`, background: n.tension > 70 ? 'var(--stamp)' : 'var(--carbon)' }} />
+                <i style={{ width: `${n.tension}%`, background: n.tension > 70 ? 'var(--void)' : 'var(--ink)' }} />
                 <b>{Math.round(n.tension)}</b>
               </div>
               <p className="flags">
-                {n.atWar && <span className="stamp small">AT WAR</span>}
-                {n.trade && <span className="tagline">Trade deal</span>}
-                {n.sanctioned && <span className="tagline red">Under sanctions</span>}
+                {n.atWar && <span className="tagline red">At war with you</span>}
+                {n.trade && <span className="tagline">Trade deal in force</span>}
+                {n.sanctioned && <span className="tagline red">Under your sanctions</span>}
               </p>
               <div className="calls">
                 <button onClick={() => callIt(n, 'compliment')}>Compliment</button>
@@ -58,13 +78,11 @@ export function PhoneRoom({ g }: { g: GameState }) {
               </div>
               {head && (
                 <div className="calls">
-                  {!n.trade && !n.sanctioned && <button onClick={() => act({ type: 'tradeDeal', params: { nationId: n.id } })}>Trade deal</button>}
-                  <button onClick={() => act({ type: 'toggleSanctions', params: { nationId: n.id } })}>{n.sanctioned ? 'Lift sanctions' : 'Sanctions'}</button>
-                  {n.atWar ? (
-                    <button onClick={() => act({ type: 'seekCeasefire', params: { nationId: n.id } })}>Seek ceasefire</button>
-                  ) : (
+                  {!n.trade && !n.sanctioned && !n.atWar && <button onClick={() => act({ type: 'tradeDeal', params: { nationId: n.id } })}>Offer a trade deal</button>}
+                  <button onClick={() => act({ type: 'toggleSanctions', params: { nationId: n.id } })}>{n.sanctioned ? 'Lift sanctions' : 'Impose sanctions'}</button>
+                  {!n.atWar && (
                     <button className="dark" onClick={() => act({ type: 'militaryStrike', params: { nationId: n.id } })}>
-                      Strike
+                      Order a strike
                     </button>
                   )}
                 </div>
