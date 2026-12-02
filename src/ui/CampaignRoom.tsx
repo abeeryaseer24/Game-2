@@ -31,9 +31,9 @@ const GROUP_KIND: Record<string, string> = {
 
 function tint(colour: string, margin: number): string {
   // Safe seats in full colour, leaners lighter, toss-ups in manila.
-  if (margin < 2) return 'var(--manila)';
+  if (margin < 2) return 'var(--tossup)';
   const alpha = margin > 15 ? 1 : margin > 7 ? 0.78 : 0.5;
-  return `color-mix(in srgb, ${colour} ${Math.round(alpha * 100)}%, var(--paper))`;
+  return `color-mix(in srgb, ${colour} ${Math.round(alpha * 100)}%, var(--field))`;
 }
 
 function EvBar({ g, ev, label }: { g: GameState; ev: Record<string, number>; label: string }) {
@@ -87,7 +87,7 @@ function ElectionNight({ g, result }: { g: GameState; result: ElectionResult }) 
         onSelect={() => undefined}
         colourOf={(u) => {
           const res = result.units[u.id];
-          if (!res || res.calledAt > hour) return '#cfc5ad';
+          if (!res || res.calledAt > hour) return 'var(--rule-soft)';
           return tint(g.parties[res.winner]!.colour, Math.abs((res.share[res.winner] ?? 50) - 50) * 2);
         }}
       />

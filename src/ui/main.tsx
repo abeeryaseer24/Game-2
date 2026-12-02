@@ -11,9 +11,13 @@ import { createRoot } from 'react-dom/client';
 import { ensureActions } from '../engine';
 import { registerPacks } from '../packs';
 import { App } from './App';
+import { useDesk } from './store';
 
 registerPacks();
 ensureActions();
+// Paint the right colours before the first frame, so night mode never flashes white.
+document.documentElement.dataset.country = 'us';
+document.documentElement.dataset.mode = useDesk.getState().mode;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

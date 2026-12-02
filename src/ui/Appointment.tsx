@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { getPack, parseNameFile } from '../engine';
 import { listSlots } from '../persist/saves';
 import { useDesk } from './store';
+import { ModeSwitch } from './Desk';
 
 const randomSeed = () => Math.random().toString(36).slice(2, 8);
 
@@ -37,6 +38,7 @@ export function Appointment() {
     <main className="appointment">
       <article className="letter">
         <h1>Mandate</h1>
+        <ModeSwitch />
         <p className="lede">
           {pack.name}, {pack.startDate.slice(0, 4)}. You lead a party for the whole run. What office you hold depends on how that party is doing.
         </p>
@@ -56,18 +58,25 @@ export function Appointment() {
           })}
         </fieldset>
 
-        <div className="row">
-          <label className="field-in">
-            <span>Run seed</span>
-            <input value={seed} onChange={(e) => setSeed(e.target.value)} spellCheck={false} />
-          </label>
-          <label className="field-in">
-            <span>Name file (optional, stays on this computer)</span>
-            <input type="file" accept="application/json,.json" onChange={(e) => onNameFile(e.target.files?.[0])} />
-            {names && <small>{Object.keys(names).length} names will be applied.</small>}
-            {nameError && <small className="err">{nameError}</small>}
-          </label>
-        </div>
+        <details className="advanced">
+          <summary>Replay a world, or use your own names</summary>
+          <p>
+            Every run is generated from a seed. A new one is drawn each time; type one in to replay exactly the same world. A names file is a small text file you keep on this computer that
+            swaps the fictional names for ones you choose. It never leaves your machine.
+          </p>
+          <div className="row">
+            <label className="field-in">
+              <span>Seed</span>
+              <input value={seed} onChange={(e) => setSeed(e.target.value)} spellCheck={false} />
+            </label>
+            <label className="field-in">
+              <span>Names file</span>
+              <input type="file" accept="application/json,.json" onChange={(e) => onNameFile(e.target.files?.[0])} />
+              {names && <small>{Object.keys(names).length} names will be applied.</small>}
+              {nameError && <small className="err">{nameError}</small>}
+            </label>
+          </div>
+        </details>
 
         <div className="sign">
           <button className="primary" onClick={() => start({ countryId: 'us', partyId, mode: 'presentDay', seed, ...(names ? { nameOverrides: names } : {}) })}>

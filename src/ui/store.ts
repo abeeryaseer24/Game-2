@@ -5,8 +5,24 @@ import { loadSlot, saveSlot } from '../persist/saves';
 
 const AUTOSAVE = 'autosave';
 
+export type Mode = 'light' | 'dark';
+
+const MODE_KEY = 'mandate-mode';
+
+function initialMode(): Mode {
+  try {
+    const saved = localStorage.getItem(MODE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
 interface DeskState {
   game: GameState | null;
+  mode: Mode;
+  toggleMode: () => void;
   selectedId: string | null;
   notice: string | null;
   /** Debug view: show secrets the player does not know. */
@@ -29,6 +45,17 @@ function persist(g: GameState): void {
 
 export const useDesk = create<DeskState>((set, get) => ({
   game: null,
+  mode: initialMode(),
+  toggleMode: () =>
+    set((s) => {
+      const mode: Mode = s.mode === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem(MODE_KEY, mode);
+      } catch {
+        /* private browsing: the choice lasts for this visit */
+      }
+      return { mode };
+    }),
   selectedId: null,
   notice: null,
   reveal: false,

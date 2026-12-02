@@ -77,7 +77,7 @@ export function SocietyRoom({ g }: { g: GameState }) {
                 {a.nickname && <p className="nick-line">“{a.nickname}”</p>}
                 <div className="gauge">
                   <span>On you</span>
-                  <i style={{ width: `${(o + 1) * 50}%`, background: o >= 0 ? '#3e6b3a' : 'var(--stamp)' }} />
+                  <i style={{ width: `${(o + 1) * 50}%`, background: o >= 0 ? 'var(--good)' : 'var(--void)' }} />
                   <b>{signed(o, 1)}</b>
                 </div>
                 <div className="calls">

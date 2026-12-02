@@ -56,6 +56,16 @@ function Week({ g }: { g: GameState }) {
   );
 }
 
+export function ModeSwitch() {
+  const mode = useDesk((s) => s.mode);
+  const toggle = useDesk((s) => s.toggleMode);
+  return (
+    <button className="mode" onClick={toggle} aria-pressed={mode === 'dark'}>
+      {mode === 'dark' ? 'Day colours' : 'Night colours'}
+    </button>
+  );
+}
+
 function Bar({ g }: { g: GameState }) {
   const skip = useDesk((s) => s.skip);
   const quit = useDesk((s) => s.quit);
@@ -75,6 +85,7 @@ function Bar({ g }: { g: GameState }) {
       </div>
       <Week g={g} />
       <div className="controls">
+        <ModeSwitch />
         {ended ? (
           <>
             <span className="hold">{ENDING_LABEL[ended.reason] ?? ended.reason}</span>
