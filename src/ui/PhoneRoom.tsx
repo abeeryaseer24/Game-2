@@ -1,5 +1,5 @@
 /** The world: each country's government, strength, stakes and leader, and every lever you have on it. */
-import { nationLeader, nationProfile, opinion, type GameState, type Nation } from '../engine';
+import { COVERT, covertOdds, nationLeader, nationProfile, opinion, type CovertOp, type GameState, type Nation } from '../engine';
 import { money, signed } from './format';
 import { useDesk } from './store';
 
@@ -66,6 +66,7 @@ export function PhoneRoom({ g }: { g: GameState }) {
                 {n.atWar && <span className="tagline red">At war with you</span>}
                 {n.trade && <span className="tagline">Trade deal in force</span>}
                 {n.sanctioned && <span className="tagline red">Under your sanctions</span>}
+                {n.treaty && <span className="tagline">Treaty ally</span>}
               </p>
               <div className="calls">
                 <button onClick={() => callIt(n, 'compliment')}>Compliment</button>
@@ -85,6 +86,20 @@ export function PhoneRoom({ g }: { g: GameState }) {
                       Order a strike
                     </button>
                   )}
+                </div>
+              )}
+              {head && (
+                <div className="calls">
+                  {n.treaty && <button onClick={() => act({ type: 'reaffirmAlliance', params: { nationId: n.id } })}>Reaffirm the treaty</button>}
+                  {(n.stance === 'ally' || n.stance === 'partner' || n.stance === 'neutral') && !n.sanctioned && (
+                    <button onClick={() => act({ type: 'armsSale', params: { nationId: n.id } })}>Sell them arms</button>
+                  )}
+                  {n.stance !== 'ally' &&
+                    (Object.keys(COVERT) as CovertOp[]).map((op) => (
+                      <button key={op} className="dark" title={COVERT[op].text} onClick={() => act({ type: 'covertOp', params: { nationId: n.id, op } })}>
+                        {COVERT[op].label} ({Math.round(covertOdds(g, n, op) * 100)}%)
+                      </button>
+                    ))}
                 </div>
               )}
             </article>

@@ -8,6 +8,7 @@ import { reassignCabinet } from './agencies';
 import { replaceMember, syncChambers } from './members';
 import { blocCrosstabs, nationalBlocSwing, unitBlocSwing } from './electorate';
 import { bounceFor, managerOf, mateStateSwing, rememberIncomingDeputy } from './trail';
+import { electGovernors } from './governors';
 import { deputyPost, holder, rotateChamberLeaders } from './succession';
 import { log } from './log';
 import { clamp, opinion } from './memory';
@@ -359,6 +360,8 @@ export function resolveElection(s: GameState, r: Rng): ElectionResult {
     result.popular[right] = (result.popular[right] ?? 0) + (u.votes * rs) / 100;
     result.popular[left] = (result.popular[left] ?? 0) + (u.votes * (100 - rs)) / 100;
   }
+
+  electGovernors(s, r, kind, (st) => result.units[st]?.share[right]);
 
   const members = s.legislature.members;
   const freshName = () => {

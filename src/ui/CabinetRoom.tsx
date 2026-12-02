@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { deputyPost, lineOfSuccession, opinion, type Character, type GameState } from '../engine';
 import { GOAL_LABEL, signed } from './format';
 import { useDesk } from './store';
+import { Personal } from './Personal';
 
 export function CabinetRoom({ g }: { g: GameState }) {
   const act = useDesk((s) => s.act);
@@ -58,6 +59,7 @@ export function CabinetRoom({ g }: { g: GameState }) {
 
   return (
     <div className="room-cabinet">
+      <Personal g={g} />
       <section className="sheet">
         <h3>{g.meta.role === 'head' ? 'The Cabinet' : 'Your leadership team'}</h3>
         <table className="ledger">

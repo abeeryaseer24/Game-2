@@ -134,7 +134,7 @@ export function ceasefire(s: GameState, n: Nation): void {
   log(s, 'world', `A ceasefire with ${n.name} takes hold.`, { tags: ['world', 'war'], refs: [n.id] });
 }
 
-function replaceLeader(s: GameState, n: Nation, r: Rng): void {
+export function replaceLeader(s: GameState, n: Nation, r: Rng): void {
   const pack = getPack(s.meta.countryId);
   const seed = pack.nations.find((x) => x.id === n.id);
   const old = leader(s, n);

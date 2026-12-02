@@ -15,15 +15,17 @@ import { PressRoom } from './PressRoom';
 import { SituationRoom } from './SituationRoom';
 import { SocietyRoom } from './SocietyRoom';
 import { TreasuryRoom } from './TreasuryRoom';
+import { StatesRoom } from './StatesRoom';
 import { useDesk } from './store';
 
-export type Room = 'desk' | 'cabinet' | 'congress' | 'treasury' | 'agencies' | 'society' | 'press' | 'phone' | 'situation' | 'campaign';
+export type Room = 'desk' | 'cabinet' | 'congress' | 'treasury' | 'agencies' | 'society' | 'press' | 'phone' | 'situation' | 'campaign' | 'states';
 
 const ROOMS: { id: Room; label: string }[] = [
   { id: 'desk', label: 'Desk' },
   { id: 'situation', label: 'Situation Room' },
   { id: 'treasury', label: 'Treasury' },
   { id: 'congress', label: 'Congress' },
+  { id: 'states', label: 'States' },
   { id: 'cabinet', label: 'Cabinet' },
   { id: 'phone', label: 'World' },
   { id: 'agencies', label: 'Agencies' },
@@ -203,6 +205,7 @@ export function Desk() {
     situation: openWars(g).length > 0 || Object.values(g.crises).some((c) => c.outcome === null),
     congress: (g.removals ?? []).some((x) => x.outcome === null) || Object.values(g.bills).some((b) => b.stage === 'president'),
     campaign: g.campaign.debate !== null,
+    states: g.aidRequests.some((a) => a.status === 'open'),
   };
   return (
     <>
@@ -250,6 +253,8 @@ export function Desk() {
             <SituationRoom g={g} />
           ) : room === 'congress' ? (
             <CongressRoom g={g} />
+          ) : room === 'states' ? (
+            <StatesRoom g={g} />
           ) : (
             <CampaignRoom g={g} />
           )}

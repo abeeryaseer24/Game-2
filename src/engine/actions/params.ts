@@ -4,7 +4,7 @@
  */
 import type { CharacterKind } from '../types';
 
-export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach' | 'member' | 'line' | 'agency' | 'bloc' | 'issue' | 'war' | 'programme' | 'route' | 'programmeState' | 'manager' | 'debateApproach';
+export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach' | 'member' | 'line' | 'agency' | 'bloc' | 'issue' | 'war' | 'programme' | 'route' | 'programmeState' | 'manager' | 'debateApproach' | 'aid' | 'covertOp' | 'state';
 
 export interface ParamSpec {
   key: string;
@@ -108,6 +108,13 @@ export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec
   pickRunningMate: { group: 'campaign', hidden: true, params: [{ key: 'targetId', kind: 'character', label: 'Running mate' }] },
   hireManager: { group: 'campaign', hidden: true, params: [{ key: 'style', kind: 'manager', label: 'Manager' }] },
   answerDebate: { group: 'campaign', hidden: true, params: [{ key: 'approach', kind: 'debateApproach', label: 'How to answer' }] },
+  grantAid: { group: 'state', params: [{ key: 'aidId', kind: 'aid', label: 'Which request' }] },
+  deployGuard: { group: 'state', params: [{ key: 'unitId', kind: 'state', label: 'Which state' }] },
+  covertOp: { group: 'covert', params: [{ key: 'nationId', kind: 'nation', label: 'Against' }, { key: 'op', kind: 'covertOp', label: 'Operation' }] },
+  armsSale: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'To' }] },
+  reaffirmAlliance: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which ally' }] },
+  takeTimeOff: { group: 'people', params: [] },
+  releaseRecords: { group: 'media', params: [] },
   courtBloc: { group: 'campaign', params: [{ key: 'blocId', kind: 'bloc', label: 'Which bloc' }] },
   setAgenda: { group: 'campaign', params: [{ key: 'issueId', kind: 'issue', label: 'Which issue' }] },
   phoneLeader: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }, { key: 'approach', kind: 'approach', label: 'How to play it' }] },

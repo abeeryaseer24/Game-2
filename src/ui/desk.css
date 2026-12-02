@@ -369,8 +369,8 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
 .fine { font-size: var(--t-xs); color: var(--ink-soft); margin: 22px 0 0; }
 
 /* ── Rooms ─────────────────────────────────────────────────────── */
-.room-campaign, .room-congress, .room-treasury, .room-agencies, .room-society, .room-cabinet, .room-press, .room-phone, .room-situation { display: grid; gap: 18px; }
-.room-campaign > *, .room-congress > *, .room-treasury > *, .room-agencies > *, .room-society > *, .room-cabinet > *,
+.room-states, .room-campaign, .room-congress, .room-treasury, .room-agencies, .room-society, .room-cabinet, .room-press, .room-phone, .room-situation { display: grid; gap: 18px; }
+.room-states > *, .room-campaign > *, .room-congress > *, .room-treasury > *, .room-agencies > *, .room-society > *, .room-cabinet > *,
 .room-press > *, .room-phone > *, .room-situation > *, .war-cols > *, .stack > * { min-width: 0; }
 .room-note { font-size: var(--t-s); color: var(--ink-soft); margin: 0; }
 .war-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -683,3 +683,7 @@ details.advanced p { font-size: var(--t-xs); color: var(--ink-soft); margin: 8px
 .answers button:hover b { text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 700px) { .answers { grid-template-columns: 1fr; } .answers button { border-right: 0; border-bottom: 1px solid var(--rule); } }
 .sheet > .war-head:first-child .countdown { color: var(--bar-ink); }
+
+.personal .fields { margin-top: 0; }
+.health { height: 8px; background: var(--rule-soft); margin-top: 4px; }
+.health i { display: block; height: 100%; }

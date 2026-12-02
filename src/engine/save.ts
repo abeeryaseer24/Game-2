@@ -8,7 +8,7 @@ import { getPack, hasPack } from './pack';
 import { defaultRegime, DEFAULT_POWER_BASES } from './regime';
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 export const SAVE_FORMAT = 'mandate-save';
 
 export interface SaveEnvelope {
@@ -132,6 +132,15 @@ export const MIGRATIONS: Record<number, Migration> = {
       c.debates ??= [];
       c.managers ??= {};
     }
+  },
+  // v14 added governors, disaster aid, national metrics, treaties and the player's health.
+  13: (env) => {
+    const st = env.state as Record<string, any>;
+    const pack = hasPack(st.meta.countryId) ? getPack(st.meta.countryId) : null;
+    st.governors ??= {};
+    st.aidRequests ??= [];
+    st.metrics ??= { ...(pack?.metrics ?? { petrol: 3.1, crime: 380, crossings: 60, uninsured: 8, emissions: 4800 }) };
+    st.personal ??= { health: 70, stress: 20, spouse: '', recordsPublic: false };
   },
 };
 

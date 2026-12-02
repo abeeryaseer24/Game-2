@@ -408,6 +408,8 @@ export interface Nation {
   sanctioned: boolean;
   atWar: boolean;
   crisisId: string | null;
+  /** A mutual-defence treaty with the player's country. */
+  treaty?: boolean;
 }
 
 export interface Fact {
@@ -632,6 +634,48 @@ export interface War {
   endedDay: number | null;
 }
 
+export interface Governor {
+  state: string;
+  name: string;
+  party: string;
+  /** −1 … 1: how they get on with the player. */
+  relation: number;
+  since: number;
+}
+
+export interface AidRequest {
+  id: string;
+  state: string;
+  crisisId: string;
+  day: number;
+  status: 'open' | 'granted' | 'refused';
+}
+
+/** Numbers people feel. */
+export interface Metrics {
+  /** Dollars a gallon. */
+  petrol: number;
+  /** Violent crimes per 100,000 people a year. */
+  crime: number;
+  /** Border encounters a month, thousands. */
+  crossings: number;
+  /** Per cent without health insurance. */
+  uninsured: number;
+  /** Million tonnes of CO2 a year. */
+  emissions: number;
+}
+
+/** The player as a person. */
+export interface Personal {
+  /** 0–100. */
+  health: number;
+  /** 0–100. */
+  stress: number;
+  spouse: string;
+  /** Health records released to the public. */
+  recordsPublic: boolean;
+}
+
 export interface PendingDecision {
   id: string;
   storyletId: string;
@@ -709,6 +753,10 @@ export interface GameState {
   budget: Budget | null;
   agencies: Record<string, Agency>;
   defense: Defense;
+  governors: Record<string, Governor>;
+  aidRequests: AidRequest[];
+  metrics: Metrics;
+  personal: Personal;
   programmes: Record<string, Programme>;
   wars: Record<string, War>;
   /** Issues and voter blocs; absent for packs that do not model them. */

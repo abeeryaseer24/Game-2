@@ -6,6 +6,8 @@ import { ensureActions, performAction, type PlayerAction } from './actions';
 import { reviewGoals } from './ai';
 import { initCampaign, twoParties } from './elections';
 import { initElectorate } from './electorate';
+import { initGovernors } from './governors';
+import { initPersonal } from './personal';
 import { assignDonors, generateMembers, seatNotables } from './members';
 import { linkHeads } from './agencies';
 import { applyNameOverrides } from './names';
@@ -149,12 +151,16 @@ export function createGame(opts: NewGameOptions): GameState {
     crises: {},
     bills: {},
     nations: Object.fromEntries(
-      pack.nations.map((n) => [n.id, { id: n.id, name: n.name, leaderId: n.leader.id, stance: n.stance, tension: n.tension, trade: false, sanctioned: false, atWar: false, crisisId: null }]),
+      pack.nations.map((n) => [n.id, { id: n.id, name: n.name, leaderId: n.leader.id, stance: n.stance, tension: n.tension, trade: false, sanctioned: false, atWar: false, crisisId: null, treaty: n.stance === 'ally' }]),
     ),
     orders: {},
     removals: [],
     defense: { ...(pack.defense ?? { readiness: 60, munitions: 50, border: 50 }) },
     programmes: {},
+    governors: {},
+    aidRequests: [],
+    metrics: { ...(pack.metrics ?? { petrol: 3.1, crime: 380, crossings: 60, uninsured: 8, emissions: 4800 }) },
+    personal: initPersonal(undefined, ''),
     wars: {},
     electorate: initElectorate(pack),
     agencies: Object.fromEntries(pack.agencies.map((a) => [a.id, { ...a, headId: null, morale: 70 }])),
@@ -180,6 +186,7 @@ export function createGame(opts: NewGameOptions): GameState {
     Object.values(s.characters).filter((c) => c.kind === 'legislator' || /Senate|House Minority|Senator/.test(c.post ?? c.title)),
   );
   s.campaign = initCampaign(s, pack);
+  s.governors = initGovernors(s, pack, r, name);
   assignDonors(s, r);
   linkHeads(s);
   if (s.meta.role === 'head') s.meta.termStart = pack.presentDay.termStart;
@@ -193,6 +200,7 @@ export function createGame(opts: NewGameOptions): GameState {
   }
   const player = s.characters[s.meta.playerId]!;
   player.kind = 'player';
+  s.personal = initPersonal(player.age, name());
   reviewGoals(s);
   return opts.nameOverrides ? applyNameOverrides(s, opts.nameOverrides).state : s;
 }

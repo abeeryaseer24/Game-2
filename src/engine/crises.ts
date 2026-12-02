@@ -4,6 +4,7 @@
  * choices move the response; the ending is judged handled or botched.
  */
 import { crisisOpened } from './electorate';
+import { requestAid } from './governors';
 import { addPolicy } from './economy';
 import { addStat } from './effects';
 import { addFact } from './facts';
@@ -39,6 +40,7 @@ export function openCrisis(s: GameState, spec: CrisisSpec, ministerId: string | 
   }
   log(s, 'crisis', spec.title, { tags: ['crisis', spec.kind], refs: [c.id] });
   crisisOpened(s, spec.kind, spec.severity);
+  requestAid(s, spec.kind, c.id, r);
   return c;
 }
 

@@ -74,6 +74,12 @@ export interface CountryPack {
   fiscal: { yearStart: string; firstDeadline: string; blockingChamber: string; blockingSeats: number; majorityChamber: string } | null;
   storylets: Storylet[];
   programmes?: ProgrammeDef[];
+  /** Starting values of the numbers people feel. */
+  metrics?: import('./types').Metrics;
+  /** States each kind of disaster tends to hit. */
+  hazardStates?: Record<string, string[]>;
+  /** Governors' signature laws by side (the right party first). */
+  stateLaws?: { right: { text: string; issue: string }[]; left: { text: string; issue: string }[] };
   /** Conventions, debates and running mates for presidential years. */
   trail?: TrailDef;
   /** Starting readiness, munitions and border capacity. */

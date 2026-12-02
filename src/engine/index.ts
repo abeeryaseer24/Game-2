@@ -28,3 +28,7 @@ export { identityOf, backingOf, disposition, type Identity, type Disposition } f
 export { programmeDef, routeBlocked, activeProgramme, appropriationVote, atWar, PROGRAMMES } from './programmes';
 export { openWars, warWith, balanceOfForces, ceasefireChance, profile as nationProfile, WAR } from './war';
 export { APPROACH, MANAGER, TRAIL, bounceFor, managerOf, mateProfile, mateShortlist } from './trail';
+export { stateName } from './governors';
+export { metricTargets } from './metrics';
+export { COVERT, covertOdds, treatyAllies, type CovertOp } from './intel';
+export { STAFF_POSTS, staff, stressNow } from './personal';

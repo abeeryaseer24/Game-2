@@ -90,6 +90,12 @@ function options(g: GameState, p: ParamSpec): { id: string; label: string }[] {
       return Object.values(g.programmes)
         .filter((x) => x.status === 'building')
         .map((x) => ({ id: x.id, label: programmeDef(g, x.defId)?.title ?? x.defId }));
+    case 'aid':
+      return g.aidRequests.filter((a) => a.status === 'open').map((a) => ({ id: a.id, label: `${a.state}, asked on day ${a.day + 1}` }));
+    case 'state':
+      return Object.values(g.governors).sort((a, b) => a.state.localeCompare(b.state)).map((x) => ({ id: x.state, label: `${x.state}, Governor ${x.name}` }));
+    case 'covertOp':
+      return [['cyber', 'Cyber operation'], ['sabotage', 'Sabotage'], ['armRebels', 'Arm the opposition'], ['regimeChange', 'Topple the government']].map(([id, label]) => ({ id: id!, label: label! }));
     case 'promise':
       return g.promises.filter((x) => !x.fulfilled).map((x) => ({ id: x.id, label: `${x.key}, to ${g.characters[x.to]?.name ?? 'someone'}` }));
     default:

@@ -232,6 +232,13 @@ export function courtReview(s: GameState, billStateId: string): void {
 
 /** A new government names its own people to every political post. */
 export function reassignCabinet(s: GameState, toParty: string): void {
+  // The White House staff leave with their President.
+  for (const c of Object.values(s.characters)) {
+    if ((c.post === 'White House Chief of Staff' || c.post === 'White House Press Secretary') && c.partyId !== toParty) {
+      c.title = `Former ${c.post}`;
+      c.post = null;
+    }
+  }
   const political = Object.values(s.agencies).filter((a) => a.independence < 0.6);
   const bench = Object.values(s.characters)
     .filter((c) => c.status === 'active' && c.partyId === toParty && (c.kind === 'minister' || c.kind === 'partyFigure') && c.title !== 'Former President' && c.id !== s.meta.playerId)

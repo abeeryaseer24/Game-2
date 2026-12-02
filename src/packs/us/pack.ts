@@ -15,6 +15,7 @@ import { US_BLOCS, US_CRISIS_ISSUES, US_ISSUES } from './electorate';
 import { US_PROGRAMMES } from './programmes';
 import { US_IDENTITIES } from './identities';
 import { US_TRAIL, US_TRAIL_STORYLETS } from './trail';
+import { US_HAZARD_STATES, US_METRICS, US_STATE_LAWS } from './homefront';
 import { senateClassUp, US_UNITS } from './states';
 import { US_STORYLETS } from './storylets';
 
@@ -82,6 +83,8 @@ export const US_PACK: CountryPack = {
     rep('rep-ag', 'Teresa Valdane', 'Attorney General', 'rep-populist', { traits: { ambition: 0.8 } }),
     rep('rep-chief', 'Grant Sowell', 'White House Chief of Staff', 'rep-populist', { traits: { loyalty: 0.85 } }),
     rep('rep-homeland', 'Lyle Brannock', 'Secretary of Homeland Security', 'rep-populist'),
+    rep('rep-press', 'Tessa Varga', 'White House Press Secretary', 'rep-populist', { traits: { loyalty: 0.8, competence: 0.7 }, nickname: 'the Podium',
+      bio: 'Thirty-one, a former campaign spokeswoman who has never once said \'no comment\'. Briefs the press like she is cross-examining it.' }),
 
     dem('dem-whip', 'Naomi Feldt', 'Senate Minority Whip', 'dem-moderate'),
     dem('dem-house', 'Curtis Okafor', 'House Minority Leader', 'dem-progressive', { traits: { ambition: 0.85 } }),
@@ -294,6 +297,9 @@ export const US_PACK: CountryPack = {
   fiscal: { yearStart: '10-01', firstDeadline: '2027-01-30', blockingChamber: 'senate', blockingSeats: 41, majorityChamber: 'house' },
   storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS, ...US_LAW_STORYLETS, ...US_SOCIETY_STORYLETS, ...US_REMOVAL_STORYLETS, ...US_TRAIL_STORYLETS],
   trail: US_TRAIL,
+  metrics: US_METRICS,
+  hazardStates: US_HAZARD_STATES,
+  stateLaws: US_STATE_LAWS,
   programmes: US_PROGRAMMES,
   defense: { readiness: 62, munitions: 45, border: 48 },
   issues: US_ISSUES,

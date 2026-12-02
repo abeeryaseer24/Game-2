@@ -13,6 +13,7 @@ export const US_IDENTITIES: Record<string, { archetype: string; agenda: string }
   'rep-defense': { archetype: 'Former cable-news commentator turned Pentagon chief', agenda: 'A bigger budget, fewer generals he did not pick, and a war he can win quickly.' },
   'rep-ag': { archetype: 'Loyalist prosecutor with her own ambitions', agenda: 'Investigate your enemies, and be remembered as more than your lawyer.' },
   'rep-chief': { archetype: 'Gatekeeper who controls who gets into the room', agenda: 'Protect the President from bad news and from his own cabinet.' },
+  'rep-press': { archetype: 'Combative young press secretary', agenda: 'Win every news cycle, and never be the story herself.' },
   'rep-homeland': { archetype: 'Border hardliner who measures success in deportations', agenda: 'Money for the wall, agents and detention beds.' },
   'rep-gov': { archetype: 'Combative big-state governor and culture warrior', agenda: 'Run for President the moment the field is open.' },
   'dem-gov': { archetype: 'Polished big-state governor with national ambitions', agenda: 'Run for President, and be seen fighting the White House until then.' },
