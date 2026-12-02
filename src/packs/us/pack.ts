@@ -14,6 +14,7 @@ import { US_REMOVAL_STORYLETS } from './removal';
 import { US_BLOCS, US_CRISIS_ISSUES, US_ISSUES } from './electorate';
 import { US_PROGRAMMES } from './programmes';
 import { US_IDENTITIES } from './identities';
+import { US_TRAIL, US_TRAIL_STORYLETS } from './trail';
 import { senateClassUp, US_UNITS } from './states';
 import { US_STORYLETS } from './storylets';
 
@@ -290,7 +291,8 @@ export const US_PACK: CountryPack = {
   orders: US_ORDERS,
   congress: { lowerChamber: 'house', filibusterChamber: 'senate', cloture: 60 },
   fiscal: { yearStart: '10-01', firstDeadline: '2027-01-30', blockingChamber: 'senate', blockingSeats: 41, majorityChamber: 'house' },
-  storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS, ...US_LAW_STORYLETS, ...US_SOCIETY_STORYLETS, ...US_REMOVAL_STORYLETS],
+  storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS, ...US_LAW_STORYLETS, ...US_SOCIETY_STORYLETS, ...US_REMOVAL_STORYLETS, ...US_TRAIL_STORYLETS],
+  trail: US_TRAIL,
   programmes: US_PROGRAMMES,
   defense: { readiness: 62, munitions: 45, border: 48 },
   issues: US_ISSUES,

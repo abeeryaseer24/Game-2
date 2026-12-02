@@ -1,5 +1,7 @@
 /** Courting voter blocs and choosing what the campaign is about. */
 import { addFavour, setAgenda } from '../electorate';
+import { answerDebate, hireManager, mateShortlist, pickRunningMate } from '../trail';
+import type { DebateApproach, ManagerStyle } from '../types';
 import { log } from '../log';
 import { getPack } from '../pack';
 import type { GameState } from '../types';
@@ -47,5 +49,46 @@ export function registerElectorateActions(): void {
       return null;
     },
     resolve: (s, p) => setAgenda(s, p.issueId as string),
+  });
+
+  registerAction<{ targetId?: string }>({
+    id: 'pickRunningMate',
+    label: 'Choose a running mate',
+    roles: '*',
+    cooldown: 0,
+    cost: () => ({ ap: 0, pc: 0 }),
+    validate: (s, p) => {
+      const me = s.meta.playerPartyId;
+      if (s.campaign.nominees[me] !== s.meta.playerId) return 'Only once the nomination is yours.';
+      if (s.flags['trail:conventionHeld']) return 'The ticket was locked at the convention.';
+      if (!mateShortlist(s, me).some((c) => c.id === p.targetId)) return 'Choose someone from the shortlist.';
+      return null;
+    },
+    resolve: (s, p, r) => pickRunningMate(s, s.meta.playerPartyId, p.targetId as string, r),
+  });
+
+  registerAction<{ style?: ManagerStyle }>({
+    id: 'hireManager',
+    label: 'Hire a campaign manager',
+    roles: '*',
+    cooldown: 60,
+    cost: () => ({ ap: 0, pc: 0 }),
+    validate: (s, p) => (p.style === 'data' || p.style === 'field' || p.style === 'message' ? null : 'Choose a kind of manager.'),
+    resolve: (s, p) => hireManager(s, s.meta.playerPartyId, p.style as ManagerStyle),
+  });
+
+  registerAction<{ approach?: DebateApproach }>({
+    id: 'answerDebate',
+    label: 'Answer the moderator',
+    roles: '*',
+    cooldown: 0,
+    cost: () => ({ ap: 0, pc: 0 }),
+    validate: (s, p) => {
+      if (!s.campaign.debate) return 'There is no debate tonight.';
+      return ['record', 'attack', 'pivot', 'zinger'].includes(p.approach as string) ? null : 'Choose how to answer.';
+    },
+    resolve: (s, p, r) => {
+      answerDebate(s, p.approach as DebateApproach, r);
+    },
   });
 }

@@ -13,6 +13,7 @@ import { scheduleItem } from './queue';
 import { setRegime } from './regime';
 import { applyRemovalChoice } from './removal';
 import { bumpSalience } from './electorate';
+import { applyConvention } from './trail';
 import { renderTemplate } from './templates';
 import type { Rng } from './rng';
 import type { Effect, GameState, Stats } from './types';
@@ -171,6 +172,10 @@ function applyEffect(s: GameState, e: Effect, ctx: EffectCtx): void {
   }
   if ('fiscal' in e) {
     applyFiscal(s, e.fiscal, ctx.r);
+    return;
+  }
+  if ('convention' in e) {
+    applyConvention(s, e.convention);
     return;
   }
   if ('issue' in e) {

@@ -9,6 +9,7 @@
  * right-wing of the two big parties, like a seat's lean.
  */
 import { log } from './log';
+import { mateBlocSwing } from './trail';
 import { clamp } from './memory';
 import { getPack, type BlocDef, type CountryPack, type IssueDef } from './pack';
 import type { Electorate, ElectoralUnit, GameState } from './types';
@@ -124,7 +125,7 @@ export function moodTargets(s: GameState): Record<string, number> {
 export function blocSwing(s: GameState, blocId: string): number {
   const el = s.electorate;
   if (!el) return 0;
-  return (el.mood[blocId] ?? 0) + (el.favour[blocId] ?? 0);
+  return (el.mood[blocId] ?? 0) + (el.favour[blocId] ?? 0) + mateBlocSwing(s, blocId);
 }
 
 function shareIn(b: BlocDef, state: string): number {

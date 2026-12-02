@@ -71,7 +71,8 @@ function Bar({ g }: { g: GameState }) {
   const quit = useDesk((s) => s.quit);
   const me = g.characters[g.meta.playerId]!;
   const party = g.parties[g.meta.playerPartyId]!;
-  const blocked = g.pending.some((p) => p.interrupt);
+  const debating = g.campaign.debate !== null;
+  const blocked = g.pending.some((p) => p.interrupt) || debating;
   const ended = g.meta.ended;
   const monday = addDays(g.meta.date, spanDays('week', g.meta.date));
   const firstOfMonth = addDays(g.meta.date, spanDays('month', g.meta.date));
@@ -93,7 +94,7 @@ function Bar({ g }: { g: GameState }) {
           </>
         ) : (
           <>
-            {blocked && <span className="hold">A decision on the right needs your answer first.</span>}
+            {blocked && <span className="hold">{debating ? 'You are on the debate stage: answer in the Campaign room.' : 'A decision on the right needs your answer first.'}</span>}
             <button className="go" disabled={blocked} onClick={() => skip('day')}>Next day</button>
             <button disabled={blocked} onClick={() => skip('week')}>To {shortDate(monday)}</button>
             <button disabled={blocked} onClick={() => skip('month')}>To {shortDate(firstOfMonth)}</button>
@@ -201,6 +202,7 @@ export function Desk() {
   const flagged: Partial<Record<Room, boolean>> = {
     situation: openWars(g).length > 0 || Object.values(g.crises).some((c) => c.outcome === null),
     congress: (g.removals ?? []).some((x) => x.outcome === null) || Object.values(g.bills).some((b) => b.stage === 'president'),
+    campaign: g.campaign.debate !== null,
   };
   return (
     <>

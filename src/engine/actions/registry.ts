@@ -110,6 +110,7 @@ export function listActions(s: GameState) {
       group: meta.group,
       params: meta.params,
       cooldown: cooldownDays(s, def, {}),
+      hidden: meta.hidden ?? false,
       available: reason === null,
       reason,
     };

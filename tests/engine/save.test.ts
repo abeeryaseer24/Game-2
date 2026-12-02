@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { advance, createGame } from '../../src/engine';
+import { advance, createGame, step } from '../../src/engine';
 import { deserialize, SAVE_FORMAT, SAVE_VERSION, SaveError, serialize } from '../../src/engine/save';
 import type { GameState } from '../../src/engine/types';
 import { registerPacks } from '../../src/packs';
@@ -11,6 +11,7 @@ function play(s: GameState, days: number): GameState {
   let cur = s;
   let played = 0;
   while (played < days && !cur.meta.ended) {
+    while (cur.campaign.debate) cur = step(cur, { type: 'answerDebate', params: { approach: 'record' } }).state;
     const res = advance(cur.pending.some((p) => p.interrupt) ? { ...cur, pending: cur.pending.map((p) => ({ ...p, interrupt: false })) } : cur, 'day');
     cur = res.state;
     played += res.daysAdvanced;

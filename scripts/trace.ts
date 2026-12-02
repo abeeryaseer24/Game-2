@@ -5,7 +5,7 @@ const party = process.argv[2] ?? 'rep';
 let s = createGame({ countryId: 'us', partyId: party, mode: 'presentDay', seed: process.argv[3] ?? 't1' });
 for (let m = 0; m < 26 && !s.meta.ended; m++) {
   for (let d = 0; d < 30 && !s.meta.ended; d++) {
-    s = { ...s, pending: s.pending.map((p) => ({ ...p, interrupt: false })) };
+    s = { ...s, pending: s.pending.map((p) => ({ ...p, interrupt: false })), campaign: { ...s.campaign, debate: null } };
     s = advance(s, 'day').state;
   }
   const open = Object.values(s.crises).filter((c) => !c.outcome).map((c) => c.kind).join(',');

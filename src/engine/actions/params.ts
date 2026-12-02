@@ -4,7 +4,7 @@
  */
 import type { CharacterKind } from '../types';
 
-export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach' | 'member' | 'line' | 'agency' | 'bloc' | 'issue' | 'war' | 'programme' | 'route' | 'programmeState';
+export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach' | 'member' | 'line' | 'agency' | 'bloc' | 'issue' | 'war' | 'programme' | 'route' | 'programmeState' | 'manager' | 'debateApproach';
 
 export interface ParamSpec {
   key: string;
@@ -22,7 +22,8 @@ export interface ParamSpec {
 
 export type ActionGroup = 'people' | 'media' | 'money' | 'covert' | 'street' | 'state' | 'campaign' | 'congress' | 'world' | 'war';
 
-export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec[] }> = {
+/** `hidden` actions have their own place on screen and stay out of the order lists. */
+export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec[]; hidden?: boolean }> = {
   praise: { group: 'people', params: [{ key: 'targetId', kind: 'character', label: 'Who' }] },
   rebuke: {
     group: 'people',
@@ -104,6 +105,9 @@ export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec
   pushImpeachment: { group: 'congress', params: [] },
   resignOffice: { group: 'state', params: [] },
   nominateDeputy: { group: 'state', params: [{ key: 'targetId', kind: 'character', label: 'Nominee' }] },
+  pickRunningMate: { group: 'campaign', hidden: true, params: [{ key: 'targetId', kind: 'character', label: 'Running mate' }] },
+  hireManager: { group: 'campaign', hidden: true, params: [{ key: 'style', kind: 'manager', label: 'Manager' }] },
+  answerDebate: { group: 'campaign', hidden: true, params: [{ key: 'approach', kind: 'debateApproach', label: 'How to answer' }] },
   courtBloc: { group: 'campaign', params: [{ key: 'blocId', kind: 'bloc', label: 'Which bloc' }] },
   setAgenda: { group: 'campaign', params: [{ key: 'issueId', kind: 'issue', label: 'Which issue' }] },
   phoneLeader: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }, { key: 'approach', kind: 'approach', label: 'How to play it' }] },

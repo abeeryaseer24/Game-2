@@ -272,6 +272,40 @@ export interface ElectionResult {
   senateAfter: Record<string, number>;
 }
 
+/** A temporary lift in the national vote (a convention, a debate win) that fades to nothing over `days`. */
+export interface Bounce {
+  partyId: string;
+  points: number;
+  day: number;
+  days: number;
+  source: string;
+}
+
+export type DebateApproach = 'record' | 'attack' | 'pivot' | 'zinger';
+
+export interface DebateRound {
+  issue: string;
+  question: string;
+  approach: DebateApproach | null;
+  mine: number;
+  theirs: number;
+  text: string;
+}
+
+export interface Debate {
+  label: string;
+  date: string;
+  /** Character ids on stage, the player's side first. */
+  speakers: [string, string];
+  rounds: DebateRound[];
+  /** Index of the round waiting for an answer. */
+  round: number;
+  /** Margin for the player's side, and the share of viewers who said the player's side won. */
+  result: null | { margin: number; snap: number };
+}
+
+export type ManagerStyle = 'data' | 'field' | 'message';
+
 export interface Campaign {
   /** $M in each party's war chest. */
   funds: Record<string, number>;
@@ -286,6 +320,15 @@ export interface Campaign {
   nextElection: { date: string; kind: 'presidential' | 'midterm' };
   /** Senate holder by "STATE:class". */
   senate: Record<string, string>;
+  /** Each nominee's running mate this cycle. */
+  runningMates: Record<string, string>;
+  bounces: Bounce[];
+  /** The debate on stage now, waiting for the player's answers. */
+  debate: Debate | null;
+  /** Debates finished this cycle. */
+  debates: Debate[];
+  /** Each party's campaign manager this cycle. */
+  managers: Record<string, ManagerStyle>;
 }
 
 export interface Crisis {
@@ -487,6 +530,7 @@ export type Effect =
   | { regime: RegimeType }
   | { removal: RemovalChoice }
   | { issue: string; salience: number }
+  | { convention: 'unity' | 'base' | 'middle' }
   | { log: string; tags?: string[] };
 
 export type RemovalKind = 'impeachment' | 'twentyFifth';

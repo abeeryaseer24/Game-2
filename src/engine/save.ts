@@ -8,7 +8,7 @@ import { getPack, hasPack } from './pack';
 import { defaultRegime, DEFAULT_POWER_BASES } from './regime';
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 export const SAVE_FORMAT = 'mandate-save';
 
 export interface SaveEnvelope {
@@ -120,6 +120,17 @@ export const MIGRATIONS: Record<number, Migration> = {
     if (st.regime?.type === 'emergency' && st.regime.until == null) {
       st.regime.until = st.meta.day + 90;
       st.regime.extensions = 0;
+    }
+  },
+  // v13 added running mates, conventions, debates and campaign managers.
+  12: (env) => {
+    const c = (env.state as Record<string, any>).campaign;
+    if (c) {
+      c.runningMates ??= {};
+      c.bounces ??= [];
+      c.debate ??= null;
+      c.debates ??= [];
+      c.managers ??= {};
     }
   },
 };

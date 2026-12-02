@@ -22,6 +22,7 @@ function playTo(s: GameState, date: string): GameState {
   let cur = s;
   while (cur.meta.date < date && !cur.meta.ended) {
     cur = { ...cur, pending: cur.pending.map((p) => ({ ...p, interrupt: false })) };
+    while (cur.campaign.debate) cur = step(cur, { type: 'answerDebate', params: { approach: 'record' } }).state;
     cur = advance(cur, 'day').state;
   }
   return cur;

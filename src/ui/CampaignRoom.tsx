@@ -21,6 +21,7 @@ import {
 import { longDate } from './format';
 import { useDesk } from './store';
 import { UsMap } from './UsMap';
+import { DebateStage, Manager, Ticket } from './Trail';
 
 const GROUP_KIND: Record<string, string> = {
   committee: 'Party committee',
@@ -224,6 +225,7 @@ export function CampaignRoom({ g }: { g: GameState }) {
 
   return (
     <div className="room-campaign">
+      <DebateStage g={g} />
       <section className="war sheet">
         <div className="war-head">
           <h2>
@@ -338,6 +340,8 @@ export function CampaignRoom({ g }: { g: GameState }) {
         </section>
       )}
 
+      <Ticket g={g} />
+      <Manager g={g} />
       {g.electorate && <Electorate g={g} />}
 
       <div className="war-cols">

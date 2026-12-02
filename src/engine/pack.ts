@@ -74,12 +74,24 @@ export interface CountryPack {
   fiscal: { yearStart: string; firstDeadline: string; blockingChamber: string; blockingSeats: number; majorityChamber: string } | null;
   storylets: Storylet[];
   programmes?: ProgrammeDef[];
+  /** Conventions, debates and running mates for presidential years. */
+  trail?: TrailDef;
   /** Starting readiness, munitions and border capacity. */
   defense?: { readiness: number; munitions: number; border: number };
   issues?: IssueDef[];
   blocs?: BlocDef[];
   /** Which issue each crisis kind makes people care about. */
   crisisIssues?: Record<string, string>;
+}
+
+export interface TrailDef {
+  /** Month-days: the party out of power holds its convention first. */
+  conventions: { outParty: string; inParty: string };
+  debates: { monthDay: string; label: string; deputies?: boolean }[];
+  /** Moderator questions by issue. */
+  questions: Record<string, string[]>;
+  /** What a possible running mate brings: a home state and the blocs that like them. */
+  mates: Record<string, { state?: string; blocs?: Record<string, number> }>;
 }
 
 export type ProgrammeCategory = 'border' | 'defense' | 'infrastructure' | 'energy' | 'industry' | 'relief';

@@ -149,6 +149,7 @@ function isDarkChoice(effects: readonly unknown[]): boolean {
 
 function answerDecisions(s: GameState, r: Rng, careful = false): GameState {
   let cur = s;
+  while (cur.campaign.debate) cur = step(cur, { type: 'answerDebate', params: { approach: r.pick(['record', 'attack', 'pivot', careful ? 'record' : 'zinger']) } }).state;
   const library = getPack(cur.meta.countryId).storylets;
   for (const p of [...cur.pending]) {
     const st = findStorylet(library, p.storyletId);

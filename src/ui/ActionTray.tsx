@@ -107,7 +107,7 @@ export function ActionTray({ g }: { g: GameState }) {
   const [values, setValues] = useState<Record<string, unknown>>({});
 
   const current = actions.find((a) => a.id === actionId);
-  const inGroup = actions.filter((a) => a.group === group && a.reason !== 'Not available in your current role.');
+  const inGroup = actions.filter((a) => a.group === group && !a.hidden && a.reason !== 'Not available in your current role.');
 
   const pick = (id: string) => {
     setActionId(id);

@@ -7,6 +7,7 @@ import { addStat } from './effects';
 import { reassignCabinet } from './agencies';
 import { replaceMember, syncChambers } from './members';
 import { blocCrosstabs, nationalBlocSwing, unitBlocSwing } from './electorate';
+import { bounceFor, managerOf, mateStateSwing, rememberIncomingDeputy } from './trail';
 import { deputyPost, holder, rotateChamberLeaders } from './succession';
 import { log } from './log';
 import { clamp, opinion } from './memory';
@@ -43,22 +44,25 @@ export function nationalShare(s: GameState): Record<string, number> {
   const governing = s.meta.role === 'head' || s.meta.role === 'juniorPartner';
   const raw = governing ? 50 + 0.45 * (s.stats.approval - 45) : 50 + 0.6 * (s.stats.approval - 37);
   const blocs = nationalBlocSwing(s) * (me === twoParties(s)[0] ? 1 : -1);
-  const mine = clamp(30, 70, raw + blocs);
+  const mine = clamp(30, 70, raw + blocs + bounceFor(s, me));
   return { [me]: mine, [otherParty(s, me)]: 100 - mine };
 }
 
-export function effortScore(e: UnitEffort | undefined, partyId: string, unit: ElectoralUnit): number {
+export function effortScore(e: UnitEffort | undefined, partyId: string, unit: ElectoralUnit, style?: string): number {
   if (!e) return 0;
   const voters = Math.max(0.2, unit.votes || unit.districtTurnout || 0.3);
-  return 1.4 * Math.log1p((e.ads[partyId] ?? 0) / (voters * 1.2)) + 0.7 * Math.log1p(e.offices[partyId] ?? 0) + 0.5 * Math.log1p(e.rallies[partyId] ?? 0);
+  // A data operation stretches ad money; a field organiser makes offices and rallies count for more.
+  const ads = style === 'data' ? 1.25 : 1;
+  const ground = style === 'field' ? 1.4 : 1;
+  return 1.4 * Math.log1p(((e.ads[partyId] ?? 0) * ads) / (voters * 1.2)) + ground * (0.7 * Math.log1p(e.offices[partyId] ?? 0) + 0.5 * Math.log1p(e.rallies[partyId] ?? 0));
 }
 
 /** Expected two-party share in a unit (no election-day noise). */
 export function unitShare(s: GameState, unit: ElectoralUnit, national = nationalShare(s)): Record<string, number> {
   const [right, left] = twoParties(s);
   const e = s.campaign.effort[unit.id] ?? s.campaign.effort[unit.state];
-  const effort = clamp(-6, 6, effortScore(e, right, unit) - effortScore(e, left, unit));
-  const r = clamp(3, 97, (national[right] ?? 50) + unit.lean + effort + unitBlocSwing(s, unit));
+  const effort = clamp(-6, 6, effortScore(e, right, unit, managerOf(s, right)) - effortScore(e, left, unit, managerOf(s, left)));
+  const r = clamp(3, 97, (national[right] ?? 50) + unit.lean + effort + unitBlocSwing(s, unit) + mateStateSwing(s, unit.state));
   return { [right]: r, [left]: 100 - r };
 }
 
@@ -448,7 +452,13 @@ export function applyElection(s: GameState, result: ElectionResult): string | nu
   // The calendar moves on.
   const next = pack.electionCalendar.find((x) => x.date > s.meta.date);
   if (next) c.nextElection = { date: next.date, kind: next.kind };
+  if (result.kind === 'presidential') rememberIncomingDeputy(s, result.winner);
   c.effort = {};
+  c.runningMates = {};
+  c.bounces = [];
+  c.debates = [];
+  c.debate = null;
+  c.managers = {};
   c.primary = null;
   c.nominees = {};
   for (const p of [right, left]) c.funds[p] = (c.funds[p] ?? 0) * 0.3;
@@ -539,5 +549,10 @@ export function initCampaign(s: GameState, pack: CountryPack): Campaign {
     results: [],
     nextElection: { date: next.date, kind: next.kind },
     senate,
+    runningMates: {},
+    bounces: [],
+    debate: null,
+    debates: [],
+    managers: {},
   };
 }

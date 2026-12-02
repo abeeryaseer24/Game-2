@@ -29,6 +29,7 @@ import { tickRemovals } from './removal';
 import { tickEmergency } from './emergency';
 import { tickDefenseMonthly, tickProgrammesMonthly } from './programmes';
 import { tickWars } from './war';
+import { tickTrail } from './trail';
 import { daysToMonday, daysToNextMonth } from './agenda';
 import { tickSuccessionMonthly } from './succession';
 import { expirePending, rollStorylets, type Storylet } from './storylets';
@@ -99,6 +100,7 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
 
   if (isMonday(s.meta.date) && daysToElection(s) < 400) publishPoll(s, r);
   const electionEnd = runElectionDay(s, r, interrupts);
+  tickTrail(s, r, interrupts);
   if (electionEnd && !s.meta.ended) s.meta.ended = { reason: electionEnd, day: s.meta.day };
 
   tickEmergency(s, r, isFirstOfMonth(s.meta.date));
@@ -152,7 +154,7 @@ export function newEntries(after: GameState, marker: LogEntry | undefined): LogE
 
 export function advance(state: GameState, span: Span): AdvanceResult {
   if (state.meta.ended) return { state, log: [], daysAdvanced: 0, stoppedBy: 'ended', interrupts: [] };
-  if (state.pending.some((p) => p.interrupt)) {
+  if (state.pending.some((p) => p.interrupt) || state.campaign.debate) {
     return { state, log: [], daysAdvanced: 0, stoppedBy: 'pendingDecision', interrupts: [] };
   }
   const s = structuredClone(state);

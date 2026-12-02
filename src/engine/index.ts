@@ -27,3 +27,4 @@ export { blocCrosstabs, blocSwing, issueTable, issueDynamics } from './electorat
 export { identityOf, backingOf, disposition, type Identity, type Disposition } from './identity';
 export { programmeDef, routeBlocked, activeProgramme, appropriationVote, atWar, PROGRAMMES } from './programmes';
 export { openWars, warWith, balanceOfForces, ceasefireChance, profile as nationProfile, WAR } from './war';
+export { APPROACH, MANAGER, TRAIL, bounceFor, managerOf, mateProfile, mateShortlist } from './trail';
