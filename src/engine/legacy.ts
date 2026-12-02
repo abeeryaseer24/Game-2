@@ -17,6 +17,7 @@ export const L = {
   crises: 'legacy:crises',
   wars: 'legacy:wars',
   emergency: 'legacy:emergency',
+  emergencyDays: 'legacy:emergencyDays',
 } as const;
 
 export function bump(s: GameState, key: string, by: number): void {
@@ -103,7 +104,12 @@ export function computeLegacy(s: GameState): Legacy {
   add('What came out', -6 * dark.filter((f) => f.public).length);
   add('What stayed buried', -1 * dark.filter((f) => !f.public).length);
 
-  if (s.flags[L.emergency]) add('Rule by emergency', -15);
+  if (s.flags[L.emergency]) {
+    // Short emergencies, lifted on time, are forgiven more than long ones.
+    const days = num(s, L.emergencyDays);
+    add('Rule by emergency', -Math.min(30, 3 + days / 20));
+  }
+  if (s.flags['legacy:restored']) add('Gave power back', 12);
   if (s.regime.electionsSuspended && s.regime.type !== 'democracy') add('Elections suspended', -20);
   if (s.meta.role === 'head') add('Standing at the end', (s.stats.approval - 50) * 0.5);
   if (s.meta.ended) add('How it ended', ENDING_POINTS[s.meta.ended.reason] ?? 0);

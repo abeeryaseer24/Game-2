@@ -55,7 +55,7 @@ export const STORYLET_DAILY_CHANCE = 0.12;
 export const MAX_OPEN_DECISIONS = 2;
 export const DEFAULT_EXPIRY_DAYS = 7;
 export const DEFAULT_COOLDOWN_DAYS = 30;
-export const PC_FLOOR = -50;
+export const PC_FLOOR = 0;
 
 const active = (c: Character) => c.status === 'active';
 const playerParty = (s: GameState) => s.characters[s.meta.playerId]?.partyId ?? null;
@@ -159,9 +159,8 @@ export function rollStorylets(s: GameState, r: Rng, library: readonly Storylet[]
 }
 
 export function choiceCost(s: GameState, ch: Choice): { ap: number; pc: number } {
-  const ap = ch.cost?.ap ?? 0;
-  const surcharge = s.stats.politicalCapital < 0 && ap > 0 ? 1 : 0;
-  return { ap: ap + surcharge, pc: ch.cost?.pc ?? 0 };
+  void s;
+  return { ap: ch.cost?.ap ?? 0, pc: ch.cost?.pc ?? 0 };
 }
 
 export type Result = { ok: true } | { ok: false; reason: string };

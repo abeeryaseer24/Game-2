@@ -8,7 +8,7 @@ import { getPack, hasPack } from './pack';
 import { defaultRegime, DEFAULT_POWER_BASES } from './regime';
 import type { GameState } from './types';
 
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 export const SAVE_FORMAT = 'mandate-save';
 
 export interface SaveEnvelope {
@@ -93,6 +93,34 @@ export const MIGRATIONS: Record<number, Migration> = {
   10: (env) => {
     const st = env.state as Record<string, any>;
     if (st.electorate === undefined) st.electorate = hasPack(st.meta.countryId) ? initElectorate(getPack(st.meta.countryId)) : null;
+  },
+  // v12 added defence, spending programmes, wars as campaigns and emergency expiry.
+  11: (env) => {
+    const st = env.state as Record<string, any>;
+    const pack = hasPack(st.meta.countryId) ? getPack(st.meta.countryId) : null;
+    st.defense ??= { ...(pack?.defense ?? { readiness: 60, munitions: 50, border: 50 }) };
+    st.programmes ??= {};
+    if (!st.wars) {
+      st.wars = {};
+      for (const n of Object.values(st.nations ?? {}) as Record<string, any>[]) {
+        if (!n.atWar) continue;
+        const id = `war-${n.id}`;
+        st.wars[id] = { id, nationId: n.id, startedDay: st.meta.day, level: 1, momentum: 0, casualties: 0, weariness: 10, authorized: false, talks: 0, blockade: false, coalition: [], spent: 0, withdrawBy: null, outcome: null, endedDay: null };
+      }
+    }
+    if (pack) {
+      const seeds = [...pack.people, ...pack.nations.map((n) => n.leader)];
+      for (const sd of seeds) {
+        const c = st.characters?.[sd.id];
+        if (!c) continue;
+        if (sd.archetype) c.archetype ??= sd.archetype;
+        if (sd.agenda) c.agenda ??= sd.agenda;
+      }
+    }
+    if (st.regime?.type === 'emergency' && st.regime.until == null) {
+      st.regime.until = st.meta.day + 90;
+      st.regime.extensions = 0;
+    }
   },
 };
 

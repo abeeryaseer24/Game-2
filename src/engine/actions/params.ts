@@ -4,7 +4,7 @@
  */
 import type { CharacterKind } from '../types';
 
-export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach' | 'member' | 'line' | 'agency' | 'bloc' | 'issue';
+export type ParamKind = 'character' | 'fact' | 'scandal' | 'company' | 'outlet' | 'promise' | 'text' | 'days' | 'toggle' | 'unit' | 'group' | 'money' | 'bill' | 'billState' | 'order' | 'nation' | 'approach' | 'member' | 'line' | 'agency' | 'bloc' | 'issue' | 'war' | 'programme' | 'route' | 'programmeState';
 
 export interface ParamSpec {
   key: string;
@@ -20,7 +20,7 @@ export interface ParamSpec {
   ownOpen?: boolean;
 }
 
-export type ActionGroup = 'people' | 'media' | 'money' | 'covert' | 'street' | 'state' | 'campaign' | 'congress' | 'world';
+export type ActionGroup = 'people' | 'media' | 'money' | 'covert' | 'street' | 'state' | 'campaign' | 'congress' | 'world' | 'war';
 
 export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec[] }> = {
   praise: { group: 'people', params: [{ key: 'targetId', kind: 'character', label: 'Who' }] },
@@ -65,6 +65,10 @@ export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec
   shutOutlet: { group: 'state', params: [{ key: 'outletId', kind: 'outlet', label: 'Which outlet' }] },
   purgeCourts: { group: 'state', params: [] },
   suspendElections: { group: 'state', params: [] },
+  extendEmergency: { group: 'state', params: [] },
+  liftEmergency: { group: 'state', params: [] },
+  restoreElections: { group: 'state', params: [] },
+  restoreConstitution: { group: 'state', params: [] },
   proclaimRule: { group: 'state', params: [] },
   runAds: {
     group: 'campaign',
@@ -106,5 +110,17 @@ export const ACTION_META: Record<string, { group: ActionGroup; params: ParamSpec
   tradeDeal: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },
   toggleSanctions: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },
   militaryStrike: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },
-  seekCeasefire: { group: 'world', params: [{ key: 'nationId', kind: 'nation', label: 'Which country' }] },
+  seekCeasefire: { group: 'war', params: [{ key: 'nationId', kind: 'war', label: 'Which war' }] },
+  escalateWar: { group: 'war', params: [{ key: 'nationId', kind: 'war', label: 'Which war' }] },
+  deescalateWar: { group: 'war', params: [{ key: 'nationId', kind: 'war', label: 'Which war' }] },
+  seekWarAuthorization: { group: 'war', params: [{ key: 'nationId', kind: 'war', label: 'Which war' }] },
+  toggleBlockade: { group: 'war', params: [{ key: 'nationId', kind: 'war', label: 'Which war' }] },
+  rallyCoalition: { group: 'war', params: [{ key: 'nationId', kind: 'war', label: 'Which war' }] },
+  backchannel: { group: 'war', params: [{ key: 'nationId', kind: 'war', label: 'Which war' }] },
+  withdrawForces: { group: 'war', params: [{ key: 'nationId', kind: 'war', label: 'Which war' }] },
+  censorWar: { group: 'war', params: [{ key: 'nationId', kind: 'war', label: 'Which war' }] },
+  warBonds: { group: 'war', params: [] },
+  forceWarPowersVote: { group: 'war', params: [{ key: 'nationId', kind: 'war', label: 'Which war' }] },
+  fundProgramme: { group: 'money', params: [{ key: 'programmeId', kind: 'programme', label: 'Programme' }, { key: 'route', kind: 'route', label: 'Paid for by' }] },
+  cancelProgramme: { group: 'money', params: [{ key: 'programmeStateId', kind: 'programmeState', label: 'Programme under way' }] },
 };

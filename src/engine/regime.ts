@@ -89,6 +89,7 @@ export function tickRegimeMonthly(s: GameState, r: Rng): string | null {
 
   // In opposition the army may still move against the government.
   if (s.regime.type !== 'junta' && unstable && r.chance(Math.max(0, (40 - s.stats.stability) / 100) * 0.1)) {
+    s.flags['junta:previousGov'] = Object.values(s.parties).find((p) => p.inGovernment)?.id ?? '';
     setRegime(s, 'junta');
     for (const p of Object.values(s.parties)) p.inGovernment = false;
     s.regime.pressFreedom = clamp(0, 100, s.regime.pressFreedom - 30);

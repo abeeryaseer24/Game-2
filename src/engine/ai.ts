@@ -84,6 +84,4 @@ export function tickLeadershipMonthly(s: GameState): void {
   const mood = own.length ? own.reduce((a, f) => a + f.mood, 0) / own.length : 0;
   const target = clamp(0, 100, 40 + s.stats.approval * 0.5 + mood * 20);
   addStat(s, 'leadershipSecurity', 0.2 * (target - s.stats.leadershipSecurity));
-  const income = clamp(0, 8, 2 + (s.stats.approval - 50) / 10 + mood * 4);
-  addStat(s, 'politicalCapital', income);
 }

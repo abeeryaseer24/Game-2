@@ -64,7 +64,7 @@ describe('advance', () => {
     throw new Error('no decision fired in 60 weeks');
   });
 
-  it('resets AP to 10 every Monday', () => {
+  it('refills the week on Monday, carrying up to three unused slots', () => {
     let s = newRep('ap');
     s = step(s, { type: 'speech' }).state;
     expect(s.stats.ap).toBe(8);
@@ -74,7 +74,18 @@ describe('advance', () => {
     expect(s.stats.ap).toBe(8);
     s = forceDays(s, 1);
     expect(s.meta.date).toBe('2026-12-07');
-    expect(s.stats.ap).toBe(10);
+    expect(s.stats.ap).toBe(13);
+    s = { ...s, stats: { ...s.stats, ap: 1 } };
+    s = forceDays(s, 7);
+    expect(s.stats.ap).toBe(11);
+  });
+
+  it('skips land on Monday and on the first of the month', () => {
+    let s = newRep('skip');
+    s = advance(s, 'week').state;
+    if (!s.pending.some((p) => p.interrupt)) expect(s.meta.date).toBe('2026-12-07');
+    const m = advance(newRep('skip2'), 'month');
+    if (m.stoppedBy === null) expect(m.state.meta.date).toBe('2027-01-01');
   });
 
   it('ends the run when the party removes you', () => {

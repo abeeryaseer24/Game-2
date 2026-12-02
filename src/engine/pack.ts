@@ -18,6 +18,8 @@ export interface PersonSeed {
   post?: string | null;
   bio?: string;
   nickname?: string;
+  archetype?: string;
+  agenda?: string;
   age?: number;
   traits?: Partial<Traits>;
   ideology?: number;
@@ -71,10 +73,42 @@ export interface CountryPack {
   congress: { lowerChamber: string; filibusterChamber: string; cloture: number };
   fiscal: { yearStart: string; firstDeadline: string; blockingChamber: string; blockingSeats: number; majorityChamber: string } | null;
   storylets: Storylet[];
+  programmes?: ProgrammeDef[];
+  /** Starting readiness, munitions and border capacity. */
+  defense?: { readiness: number; munitions: number; border: number };
   issues?: IssueDef[];
   blocs?: BlocDef[];
   /** Which issue each crisis kind makes people care about. */
   crisisIssues?: Record<string, string>;
+}
+
+export type ProgrammeCategory = 'border' | 'defense' | 'infrastructure' | 'energy' | 'industry' | 'relief';
+
+export interface ProgrammeDef {
+  id: string;
+  title: string;
+  category: ProgrammeCategory;
+  summary: string;
+  /** $bn in total. */
+  cost: number;
+  months: number;
+  /** $bn a year once built, added to the budget. */
+  upkeep: number;
+  /** −1 left … +1 right: how Congress reads it when asked to appropriate. */
+  ideology: number;
+  /** Only while at war, or under a state of emergency. */
+  requires?: 'war';
+  defense?: Partial<Record<'readiness' | 'munitions' | 'border', number>>;
+  /** Growth and inflation while the money flows, in points. */
+  stimulus?: { growth: number; inflation: number };
+  /** Lasting effect on the economy once built. */
+  lasting?: { growth: number; inflation: number; years: number };
+  issues?: Record<string, number>;
+  blocs?: Record<string, number>;
+  /** States where the work is: field offices for your party there. */
+  states?: string[];
+  /** Run when it is finished. */
+  effects?: Effect[];
 }
 
 export interface IssueDef {
@@ -145,11 +179,25 @@ export interface OrderDef {
   blocs?: Record<string, number>;
 }
 
+export interface NationProfile {
+  /** Military strength, 0–100 (the United States is about 95). */
+  power: number;
+  nuclear: boolean;
+  /** Annual two-way trade with the player's country, $bn. */
+  trade: number;
+  government: string;
+  /** What they want. */
+  interests: string;
+  /** What they can do to you, and what you can do to them. */
+  leverage: string;
+}
+
 export interface NationSeed {
   id: string;
   name: string;
   stance: Stance;
   tension: number;
+  profile?: NationProfile;
   leader: PersonSeed;
   /** Fictional successors if the leader falls. */
   successors: string[];

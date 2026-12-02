@@ -173,6 +173,13 @@ function toward(s: GameState, partyId: string): number {
   return partyId === rightParty(s) ? 1 : -1;
 }
 
+/** A quiet monthly shift in a party's record on an issue, without making it news. */
+export function nudgeRecord(s: GameState, issue: string, partyId: string, v: number): void {
+  const el = s.electorate;
+  if (!el || el.record[issue] === undefined) return;
+  el.record[issue] = clamp(-1, 1, (el.record[issue] ?? 0) + toward(s, partyId) * v);
+}
+
 /** Goodwill for a party with a bloc, in points. */
 export function addFavour(s: GameState, partyId: string, blocId: string, points: number): void {
   const el = s.electorate;

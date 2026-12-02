@@ -9,6 +9,7 @@ import { addFact } from '../facts';
 import { log } from '../log';
 import { clamp, remember } from '../memory';
 import { resolveUprising, setRegime } from '../regime';
+import { declareEmergency, endEmergency, EMERGENCY, extendEmergency, extensionCost, restoreConstitution } from '../emergency';
 import type { Rng } from '../rng';
 import type { Character, GameState, PowerBases, Role } from '../types';
 import { registerAction, type Params } from './registry';
@@ -38,13 +39,55 @@ export function registerRegimeActions(): void {
       return null;
     },
     resolve: (s) => {
-      setRegime(s, 'emergency');
-      s.regime.pressFreedom = clamp(0, 100, s.regime.pressFreedom - 30);
-      addStat(s, 'stability', 10);
-      base(s, 'foreign', -20);
-      base(s, 'elites', -10);
+      declareEmergency(s);
       base(s, 'street', -5);
     },
+  });
+
+  registerAction({
+    id: 'extendEmergency',
+    label: 'Extend the state of emergency',
+    roles: ['head'],
+    dark: true,
+    cost: (s) => ({ ap: 2, pc: extensionCost(s) }),
+    validate: (s) => {
+      if (s.regime.type !== 'emergency') return 'There is no emergency to extend.';
+      if ((s.regime.extensions ?? 0) >= EMERGENCY.maxExtensions) return 'The courts and Congress will not accept another extension. Lift it or let it lapse.';
+      if ((s.regime.extensions ?? 0) >= 2 && s.powerBases.army < 55) return 'The generals will not back a third extension.';
+      return null;
+    },
+    resolve: (s) => extendEmergency(s),
+  });
+
+  registerAction({
+    id: 'liftEmergency',
+    label: 'Lift the state of emergency',
+    roles: ['head'],
+    cost: () => ({ ap: 1, pc: 0 }),
+    validate: (s) => (s.regime.type === 'emergency' ? null : 'There is no emergency to lift.'),
+    resolve: (s) => endEmergency(s, 'lifted'),
+  });
+
+  registerAction({
+    id: 'restoreElections',
+    label: 'Restore the election calendar',
+    roles: ['head'],
+    cost: () => ({ ap: 1, pc: 3 }),
+    validate: (s) => (s.regime.electionsSuspended && s.regime.type === 'emergency' ? null : 'Elections are not suspended under an emergency.'),
+    resolve: (s) => {
+      s.regime.electionsSuspended = false;
+      base(s, 'foreign', 10);
+      log(s, 'action', 'The election calendar is restored. The next vote goes ahead on its date.', { tags: ['action', 'regime'] });
+    },
+  });
+
+  registerAction({
+    id: 'restoreConstitution',
+    label: 'Restore the constitution',
+    roles: ['head'],
+    cost: () => ({ ap: 3, pc: 10 }),
+    validate: (s) => (s.regime.type === 'dictatorship' || s.regime.type === 'revolutionary' ? null : 'The constitution is in force.'),
+    resolve: (s) => restoreConstitution(s),
   });
 
   registerAction<{ outletId?: string }>({

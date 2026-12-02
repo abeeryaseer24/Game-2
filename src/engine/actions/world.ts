@@ -1,5 +1,5 @@
 /** Diplomacy: calls, trade, sanctions, strikes and ceasefires. */
-import { call, ceasefire, setSanctions, setTrade, strike, type Approach } from '../diplomacy';
+import { call, setSanctions, setTrade, strike, type Approach } from '../diplomacy';
 import { log } from '../log';
 import { opinion } from '../memory';
 import type { GameState, Nation } from '../types';
@@ -79,16 +79,4 @@ export function registerWorldActions(): void {
     resolve: (s, p, r) => strike(s, nation(s, p) as Nation, r),
   });
 
-  registerAction<{ nationId?: string }>({
-    id: 'seekCeasefire',
-    label: 'Seek a ceasefire',
-    roles: ['head'],
-    cost: () => ({ ap: 2, pc: 5 }),
-    validate: (s, p) => {
-      const n = nation(s, p);
-      if (typeof n === 'string') return n;
-      return n.atWar ? null : 'You are not at war with them.';
-    },
-    resolve: (s, p) => ceasefire(s, nation(s, p) as Nation),
-  });
 }

@@ -33,12 +33,12 @@ describe('refusals leave state untouched', () => {
   it('rejects when AP is short', () => {
     const s = world();
     s.stats.ap = 1;
-    expectRefused(s, { type: 'speech' }, /time/);
+    expectRefused(s, { type: 'speech' }, /agenda slots?; 1 left/);
   });
   it('rejects when PC would breach the floor', () => {
     const s = world();
-    s.stats.politicalCapital = -45;
-    expectRefused(s, { type: 'orderArrest', params: { targetId: 'rival' } }, /political capital/);
+    s.stats.politicalCapital = 3;
+    expectRefused(s, { type: 'orderArrest', params: { targetId: 'rival' } }, /capital; you have 3/);
   });
   it('rejects a missing or inactive target', () => {
     const s = world();
@@ -60,12 +60,12 @@ describe('refusals leave state untouched', () => {
 });
 
 describe('costs', () => {
-  it('charges one extra AP while PC is negative', () => {
+  it('charges exactly the listed cost, with no hidden surcharge', () => {
     const s = world();
-    s.stats.politicalCapital = -1;
+    s.stats.politicalCapital = 0;
+    expect(listActions(s).find((a) => a.id === 'speech')!.cost.ap).toBe(2);
     expect(act(s, { type: 'speech' })).toBeNull();
-    expect(s.stats.ap).toBe(7);
-    expect(listActions(s).find((a) => a.id === 'speech')!.cost.ap).toBe(3);
+    expect(s.stats.ap).toBe(8);
   });
 });
 

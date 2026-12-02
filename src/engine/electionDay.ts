@@ -1,6 +1,7 @@
 /** The electoral calendar, run once a day from the pipeline. */
 import { applyElection, chooseAiNominee, otherParty, resolveElection, setupPrimary, tickInauguration, tickPrimary } from './elections';
 import { opinion } from './memory';
+import { log } from './log';
 import { getPack } from './pack';
 import { daysBetween } from './time';
 import type { Interrupt } from './pipeline';
@@ -19,7 +20,7 @@ export function runElectionDay(s: GameState, r: Rng, interrupts: Interrupt[]): s
   tickInauguration(s);
 
   // Nominations open on 2 January of a presidential year.
-  if (presidentialYear && s.meta.date === `${year}-01-02` && !c.primary) {
+  if (presidentialYear && s.meta.date === `${year}-01-02` && !c.primary && !s.regime.electionsSuspended) {
     const rivals = Object.values(s.characters)
       .filter((x) => x.partyId === me && x.status === 'active' && x.id !== s.meta.playerId && (x.kind === 'partyFigure' || x.kind === 'legislator' || x.post === 'Vice President'))
       .filter((x) => x.title !== 'Former President')
@@ -49,6 +50,14 @@ export function runElectionDay(s: GameState, r: Rng, interrupts: Interrupt[]): s
   if (primary) interrupts.push({ kind: 'election', refId: null, text: primary === 'won' ? 'You have the nomination.' : 'You lost the nomination.' });
   if (primary === 'lost') return 'lostPrimary';
 
+  if (s.meta.date === c.nextElection.date && s.regime.electionsSuspended) {
+    const next = pack.electionCalendar.find((x) => x.date > s.meta.date);
+    if (next) c.nextElection = { date: next.date, kind: next.kind };
+    log(s, 'election', 'Election day passes without a vote. The polling places stay locked.', { tags: ['election', 'suspended'] });
+    s.powerBases.foreign = Math.max(0, s.powerBases.foreign - 10);
+    s.powerBases.street = Math.min(100, s.powerBases.street + (s.meta.role === 'head' ? 0 : 10));
+    return null;
+  }
   if (s.meta.date === c.nextElection.date) {
     if (c.nextElection.kind === 'presidential') {
       c.nominees[me] ??= s.meta.playerId;

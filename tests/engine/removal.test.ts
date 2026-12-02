@@ -132,7 +132,7 @@ describe('impeachment', () => {
     expect(res.error).toBeNull();
     s = res.state;
     expect(activeRemoval(s)?.side).toBe('prosecute');
-    for (let i = 0; i < 20 && activeRemoval(s); i++) s = answerAll(advance(flush(s), 'week').state);
+    for (let i = 0; i < 80 && activeRemoval(s); i++) s = answerAll(advance(flush(s), 'week').state);
     expect(s.removals.at(-1)!.outcome).toBe('convicted');
     expect(presidentId(s)).toBe('rep-vp');
     expect(s.meta.ended).toBeNull();

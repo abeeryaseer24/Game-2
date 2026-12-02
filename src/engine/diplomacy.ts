@@ -5,6 +5,7 @@
  */
 import { closeCrisis, openCrisis } from './crises';
 import { addPolicy } from './economy';
+import { beginWar, warWith } from './war';
 import { addStat } from './effects';
 import { bump, L } from './legacy';
 import { log } from './log';
@@ -101,7 +102,7 @@ export function strike(s: GameState, n: Nation, r: Rng): void {
       title: `American forces strike ${n.name}`,
       severity: 0.8,
       days: null,
-      daily: { approval: -0.05, stability: -0.05 },
+      daily: { stability: -0.03 },
       checkInEvery: 14,
       checkInStorylet: 'war-checkin',
       growthHit: 0.3,
@@ -111,6 +112,7 @@ export function strike(s: GameState, n: Nation, r: Rng): void {
     r,
   );
   n.crisisId = c.id;
+  beginWar(s, n);
   for (const other of Object.values(s.nations)) {
     const ol = leader(s, other);
     if (!ol || other.id === n.id) continue;
@@ -120,6 +122,11 @@ export function strike(s: GameState, n: Nation, r: Rng): void {
 }
 
 export function ceasefire(s: GameState, n: Nation): void {
+  const w = warWith(s, n.id);
+  if (w) {
+    w.outcome = 'ceasefire';
+    w.endedDay = s.meta.day;
+  }
   n.atWar = false;
   n.tension = 70;
   if (n.crisisId) closeCrisis(s, n.crisisId, 'ended');

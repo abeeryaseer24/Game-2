@@ -39,10 +39,9 @@ export function allActions(): ActionDef[] {
   return [...registry.values()];
 }
 
-/** PC below zero makes every action that takes time cost one more AP. */
+/** What an action costs right now. */
 export function effectiveCost(s: GameState, def: ActionDef, p: Params): { ap: number; pc: number } {
-  const c = def.cost(s, p);
-  return { ap: c.ap + (s.stats.politicalCapital < 0 && c.ap > 0 ? 1 : 0), pc: c.pc };
+  return def.cost(s, p);
 }
 
 /** Role, run state and affordability: everything except parameter validation. */
@@ -50,8 +49,8 @@ function checkBasics(s: GameState, def: ActionDef, p: Params): string | null {
   if (s.meta.ended) return 'The run has ended.';
   if (def.roles !== '*' && !def.roles.includes(s.meta.role)) return 'Not available in your current role.';
   const cost = effectiveCost(s, def, p);
-  if (s.stats.ap < cost.ap) return 'Not enough time left this week.';
-  if (s.stats.politicalCapital - cost.pc < PC_FLOOR) return 'Not enough political capital.';
+  if (s.stats.ap < cost.ap) return `Needs ${cost.ap} agenda ${cost.ap === 1 ? 'slot' : 'slots'}; ${s.stats.ap} left this week.`;
+  if (s.stats.politicalCapital - cost.pc < PC_FLOOR) return `Needs ${cost.pc} capital; you have ${Math.floor(s.stats.politicalCapital)}.`;
   return null;
 }
 

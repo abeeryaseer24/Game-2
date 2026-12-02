@@ -89,6 +89,8 @@ function makeCharacter(seed: PersonSeed, pack: CountryPack, r: Rng, name: () => 
     bio: seed.bio ?? '',
     nickname: seed.nickname ?? '',
     ...(seed.age ? { age: seed.age } : {}),
+    ...(seed.archetype ? { archetype: seed.archetype } : {}),
+    ...(seed.agenda ? { agenda: seed.agenda } : {}),
     goal: { kind: 'loyal', target: null },
     memory: [],
   };
@@ -151,6 +153,9 @@ export function createGame(opts: NewGameOptions): GameState {
     ),
     orders: {},
     removals: [],
+    defense: { ...(pack.defense ?? { readiness: 60, munitions: 50, border: 50 }) },
+    programmes: {},
+    wars: {},
     electorate: initElectorate(pack),
     agencies: Object.fromEntries(pack.agencies.map((a) => [a.id, { ...a, headId: null, morale: 70 }])),
     budget: pack.budget

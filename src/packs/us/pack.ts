@@ -12,6 +12,8 @@ import { US_HQ, US_LOBBY, US_MORE_COMPANIES, US_SOCIETY_PEOPLE, US_SOCIETY_STORY
 import { US_NATIONS } from './world';
 import { US_REMOVAL_STORYLETS } from './removal';
 import { US_BLOCS, US_CRISIS_ISSUES, US_ISSUES } from './electorate';
+import { US_PROGRAMMES } from './programmes';
+import { US_IDENTITIES } from './identities';
 import { senateClassUp, US_UNITS } from './states';
 import { US_STORYLETS } from './storylets';
 
@@ -21,6 +23,8 @@ const rep = (id: string, name: string, post: string, factionId: string, extra: P
 const dem = (id: string, name: string, post: string, factionId: string, extra: Partial<PersonSeed> = {}): PersonSeed => ({
   id, name, post, kind: 'minister', partyId: 'dem', factionId, ...extra,
 });
+
+const withIdentities = (xs: PersonSeed[]): PersonSeed[] => xs.map((p) => ({ ...p, ...US_IDENTITIES[p.id] }));
 
 export const US_PACK: CountryPack = {
   id: 'us',
@@ -66,7 +70,7 @@ export const US_PACK: CountryPack = {
   ],
   powerBases: { army: 70, police: 65, elites: 55, street: 20, foreign: 70 },
   institutions: { pressFreedom: 85, judicialIndependence: 85 },
-  people: [
+  people: withIdentities([
     // Party leaders. The player takes the chosen party's slot.
     { id: 'rep-leader', nickname: 'the Showman', name: 'Harlan Whitlock', age: 80, kind: 'partyFigure', partyId: 'rep', factionId: 'rep-populist', leaderOf: 'rep' },
     { id: 'dem-leader', nickname: 'the Schoolteacher', name: 'Margaret Ellery', age: 70, kind: 'partyFigure', partyId: 'dem', factionId: 'dem-moderate', leaderOf: 'dem' },
@@ -193,7 +197,7 @@ export const US_PACK: CountryPack = {
     ...US_SOCIETY_PEOPLE,
 
     { id: 'activist-1', name: 'Dana Ruiz-Holt', kind: 'activist', title: 'Organiser, Fair Wages Coalition' },
-  ],
+  ]),
   benchPerFaction: 3,
   economy: {
     gdpGrowth: 2.0,
@@ -282,11 +286,13 @@ export const US_PACK: CountryPack = {
   ],
   courtSeats: 9,
   budget: US_BUDGET,
-  nations: US_NATIONS,
+  nations: US_NATIONS.map((n) => ({ ...n, leader: { ...n.leader, ...US_IDENTITIES[n.leader.id] } })),
   orders: US_ORDERS,
   congress: { lowerChamber: 'house', filibusterChamber: 'senate', cloture: 60 },
   fiscal: { yearStart: '10-01', firstDeadline: '2027-01-30', blockingChamber: 'senate', blockingSeats: 41, majorityChamber: 'house' },
   storylets: [...US_STORYLETS, ...US_CRISIS_STORYLETS, ...US_WORLD_STORYLETS, ...US_FINANCE_STORYLETS, ...US_LAW_STORYLETS, ...US_SOCIETY_STORYLETS, ...US_REMOVAL_STORYLETS],
+  programmes: US_PROGRAMMES,
+  defense: { readiness: 62, munitions: 45, border: 48 },
   issues: US_ISSUES,
   blocs: US_BLOCS,
   crisisIssues: US_CRISIS_ISSUES,

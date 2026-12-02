@@ -26,14 +26,23 @@ import { partyRulesSuspended, termLimitsApply, tickRegimeMonthly } from './regim
 import { tickScandals } from './scandals';
 import { tickElectorateMonthly } from './electorate';
 import { tickRemovals } from './removal';
+import { tickEmergency } from './emergency';
+import { tickDefenseMonthly, tickProgrammesMonthly } from './programmes';
+import { tickWars } from './war';
+import { AGENDA, daysToMonday, daysToNextMonth, startWeek } from './agenda';
 import { tickSuccessionMonthly } from './succession';
 import { expirePending, rollStorylets, type Storylet } from './storylets';
 import { dayToIso, daysBetween, isFirstOfMonth, isMonday } from './time';
 import type { GameState, LogEntry } from './types';
 
-export const AP_PER_WEEK = 10;
+export const AP_PER_WEEK = AGENDA.slotsPerWeek;
 export const SPAN_DAYS = { day: 1, week: 7, month: 30 } as const;
 export type Span = keyof typeof SPAN_DAYS;
+
+/** How far a skip goes from a date: one day, to next Monday, or to the first of next month. */
+export function spanDays(span: Span, iso: string): number {
+  return span === 'day' ? 1 : span === 'week' ? daysToMonday(iso) : daysToNextMonth(iso);
+}
 
 export interface Interrupt {
   kind: 'decision' | 'scandal' | 'election' | 'impeachment' | 'ended' | 'monthlyReport';
@@ -66,7 +75,7 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
   s.meta.day += 1;
   s.meta.date = dayToIso(s.meta.startDate, s.meta.day);
 
-  if (isMonday(s.meta.date)) s.stats.ap = AP_PER_WEEK;
+  if (isMonday(s.meta.date)) startWeek(s);
   recordDay(s, isFirstOfMonth(s.meta.date));
   if (isFirstOfMonth(s.meta.date)) {
     tickEconomyMonthly(s, r);
@@ -76,6 +85,8 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
     tickCampaignMonthly(s, r);
     tickWorldMonthly(s, r);
     tickFinanceMonthly(s, r);
+    tickProgrammesMonthly(s, r);
+    tickDefenseMonthly(s);
     tickCourtMonthly(s, r);
     tickSuccessionMonthly(s, r);
     if (s.meta.date.slice(5) === '04-01' && s.budget) fireBudget(s, r);
@@ -91,6 +102,8 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
   const electionEnd = runElectionDay(s, r, interrupts);
   if (electionEnd && !s.meta.ended) s.meta.ended = { reason: electionEnd, day: s.meta.day };
 
+  tickEmergency(s, r, isFirstOfMonth(s.meta.date));
+  tickWars(s, r, isMonday(s.meta.date), isFirstOfMonth(s.meta.date));
   tickFiscal(s, r);
   tickCongress(s, r);
   tickCrises(s, r);
@@ -150,7 +163,8 @@ export function advance(state: GameState, span: Span): AdvanceResult {
   const all: Interrupt[] = [];
   let days = 0;
   let stoppedBy: AdvanceResult['stoppedBy'] = null;
-  while (days < SPAN_DAYS[span]) {
+  const target = spanDays(span, s.meta.date);
+  while (days < target) {
     const ints = advanceDay(s, r, library);
     days += 1;
     all.push(...ints);

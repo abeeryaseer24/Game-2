@@ -7,6 +7,7 @@ import { registerPeopleActions } from './people';
 import { registerRegimeActions } from './regime';
 import { registerRemovalActions } from './removal';
 import { registerElectorateActions } from './electorate';
+import { registerWarActions } from './war';
 import { registerWorldActions } from './world';
 import { allActions } from './registry';
 
@@ -31,6 +32,7 @@ export function ensureActions(): void {
   registerWorldActions();
   registerRemovalActions();
   registerElectorateActions();
+  registerWarActions();
   registered = true;
 }
 

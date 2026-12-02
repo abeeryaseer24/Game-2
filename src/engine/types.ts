@@ -81,6 +81,10 @@ export interface Character {
   bio: string;
   /** What the papers call them. */
   nickname: string;
+  /** The kind of figure they are, in a phrase. */
+  archetype?: string;
+  /** What they are after right now. */
+  agenda?: string;
   /** Years; only tracked for people whose age matters (judges). */
   age?: number;
   goal: Goal;
@@ -178,6 +182,11 @@ export interface Regime {
   pressFreedom: number;
   judicialIndependence: number;
   electionsSuspended: boolean;
+  /** Day a state of emergency lapses unless extended. */
+  until?: number | null;
+  extensions?: number;
+  /** Press freedom before the emergency, to restore toward when it ends. */
+  pressBefore?: number;
 }
 
 /** Static pack data: one unit that awards electoral votes. */
@@ -521,6 +530,64 @@ export interface Electorate {
   favour: Record<string, number>;
 }
 
+/** The armed forces and the border, 0–100 each. */
+export interface Defense {
+  /** Trained, equipped, deployable forces. */
+  readiness: number;
+  /** Stockpiled munitions; a war burns through them. */
+  munitions: number;
+  /** Border enforcement capacity. */
+  border: number;
+}
+
+export type FundingRoute = 'congress' | 'treasury' | 'emergency';
+
+/** A spending programme under way: money out, something built at the end. */
+export interface Programme {
+  id: string;
+  defId: string;
+  status: 'building' | 'complete' | 'cancelled' | 'frozen';
+  funding: FundingRoute;
+  startedDay: number;
+  months: number;
+  monthsDone: number;
+  /** $bn, after overruns. */
+  cost: number;
+  spent: number;
+  overruns: number;
+  /** Day a court rules on reprogrammed money, if one will. */
+  challengeDay: number | null;
+}
+
+export type WarLevel = 1 | 2 | 3 | 4;
+
+/** A shooting war with one country. */
+export interface War {
+  id: string;
+  nationId: string;
+  startedDay: number;
+  level: WarLevel;
+  /** −100 (losing) … +100 (winning). */
+  momentum: number;
+  /** American dead. */
+  casualties: number;
+  /** 0–100: how tired the country is of it. */
+  weariness: number;
+  /** Has Congress authorised it? */
+  authorized: boolean;
+  /** 0–100: progress toward a negotiated end. */
+  talks: number;
+  blockade: boolean;
+  /** Nations fighting alongside. */
+  coalition: string[];
+  /** $bn spent so far. */
+  spent: number;
+  /** Day Congress forces a withdrawal, if it has. */
+  withdrawBy: number | null;
+  outcome: null | 'victory' | 'ceasefire' | 'withdrawal' | 'stalemate';
+  endedDay: number | null;
+}
+
 export interface PendingDecision {
   id: string;
   storyletId: string;
@@ -597,6 +664,9 @@ export interface GameState {
   /** Public finances; absent for packs that do not model them. */
   budget: Budget | null;
   agencies: Record<string, Agency>;
+  defense: Defense;
+  programmes: Record<string, Programme>;
+  wars: Record<string, War>;
   /** Issues and voter blocs; absent for packs that do not model them. */
   electorate: Electorate | null;
   /** Impeachments and 25th Amendment declarations, oldest first; the last may be open. */
