@@ -17,6 +17,8 @@ import { daysBetween } from './time';
 import type { Campaign, ElectionResult, ElectoralUnit, FundingGroup, GameState, Primary, UnitEffort } from './types';
 
 export const MAJORITY_EV = 270;
+/** Share of the player's war chest their campaign staff spend each month in an election year. */
+export const CAMPAIGN_STAFF_SHARE = 0.45;
 export const TOTAL_DELEGATES = 1000;
 
 /** [right, left] party ids. */
@@ -188,9 +190,13 @@ export function tickCampaignMonthly(s: GameState, r: Rng): void {
   tickFundraisingMonthly(s, r);
   const days = daysToElection(s);
   if (days > 0 && days < 240) {
-    const ai = otherParty(s, s.meta.playerPartyId);
-    const budget = Math.max(0, (c.funds[ai] ?? 0) * 0.6);
-    if (budget > 1) allocate(s, ai, budget);
+    // Both campaigns spend their money in the close races. The player's staff
+    // spend a little less on their own, leaving room for the player's choices.
+    const me = s.meta.playerPartyId;
+    for (const p of [otherParty(s, me), me]) {
+      const budget = Math.max(0, (c.funds[p] ?? 0) * (p === me ? CAMPAIGN_STAFF_SHARE : 0.6));
+      if (budget > 1) allocate(s, p, budget);
+    }
   }
 }
 
