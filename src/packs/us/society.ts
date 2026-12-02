@@ -156,7 +156,8 @@ export const US_SOCIETY_STORYLETS: Storylet[] = [
     ],
   },
   {
-    id: 'bailout-request', countries: ['us'], roles: ['head'], cooldownDays: 180,
+    // Needs a recession, which the idle test run may not reach.
+    id: 'bailout-request', rare: true, countries: ['us'], roles: ['head'], cooldownDays: 180,
     when: (s) => s.economy.gdpGrowth < 1.2,
     cast: { ceo: { from: tycoonWith(['airlines', 'finance', 'autos']) } },
     title: '{ceo.name} needs a bailout',

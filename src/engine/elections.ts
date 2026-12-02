@@ -9,7 +9,7 @@ import { replaceMember, syncChambers } from './members';
 import { blocCrosstabs, nationalBlocSwing, unitBlocSwing } from './electorate';
 import { bounceFor, managerOf, mateStateSwing, rememberIncomingDeputy } from './trail';
 import { electGovernors } from './governors';
-import { deputyPost, holder, rotateChamberLeaders } from './succession';
+import { deputyPost, holder, presidentId, rotateChamberLeaders } from './succession';
 import { log } from './log';
 import { clamp, opinion } from './memory';
 import { getPack, type CountryPack } from './pack';
@@ -20,6 +20,8 @@ import type { Campaign, ElectionResult, ElectoralUnit, FundingGroup, GameState, 
 export const MAJORITY_EV = 270;
 /** Share of the player's war chest their campaign staff spend each month in an election year. */
 export const CAMPAIGN_STAFF_SHARE = 0.45;
+/** Points a sitting president running for re-election gains nationally. */
+export const INCUMBENCY = 1.5;
 export const TOTAL_DELEGATES = 1000;
 
 /** [right, left] party ids. */
@@ -47,7 +49,10 @@ export function nationalShare(s: GameState): Record<string, number> {
   const governing = s.meta.role === 'head' || s.meta.role === 'juniorPartner';
   const raw = governing ? 50 + 0.45 * (s.stats.approval - 45) : 50 + 0.6 * (s.stats.approval - 37);
   const blocs = nationalBlocSwing(s) * (me === twoParties(s)[0] ? 1 : -1);
-  const mine = clamp(30, 70, raw + blocs + bounceFor(s, me));
+  // A sitting president running again carries the advantages of incumbency.
+  const sitting = presidentId(s);
+  const incumbency = (party: string) => (sitting && s.campaign.nominees[party] === sitting ? INCUMBENCY : 0);
+  const mine = clamp(30, 70, raw + blocs + bounceFor(s, me) + incumbency(me) - incumbency(otherParty(s, me)));
   return { [me]: mine, [otherParty(s, me)]: 100 - mine };
 }
 

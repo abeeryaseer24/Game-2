@@ -93,7 +93,8 @@ export function tickFiscal(s: GameState, r: Rng): void {
       title: 'The federal government shuts down',
       severity: 1,
       days: null,
-      daily: governing ? { approval: -0.15, stability: -0.05 } : { approval: -0.07 },
+      // Shutdown blame is shared: the President takes more of it, but not all.
+      daily: governing ? { approval: -0.08, stability: -0.05 } : { approval: -0.06 },
       checkInEvery: 7,
       checkInStorylet: governing ? 'shutdown-week-gov' : 'shutdown-week-opp',
       growthHit: 0.4,
