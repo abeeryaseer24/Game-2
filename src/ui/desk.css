@@ -3,11 +3,11 @@
  * structure stays the same: bordered sheets with shaded heading bars, labelled
  * fields, one typeface (Public Sans), party colours only in the data.
  *
- * The United States is navy ink on cool paper with the flag's red as the
- * danger colour and a thin red rule under the masthead. Bangladesh is bottle
- * green on rain-washed paper with the red of the flag's disc. Night modes are
- * deep tinted grounds (never flat black) with softened text, so a long session
- * is easy on the eyes. Selected by data-country and data-mode on <html>.
+ * No pale washes or tints anywhere: surfaces are plain white (by day) or a
+ * deep ground (by night), and every coloured area is a solid colour. The
+ * United States uses navy for headings and the masthead, the flag's red for
+ * danger and alerts. A new country adds its own two blocks here when its pack
+ * is added. Selected by data-country and data-mode on <html>.
  */
 :root {
   --sans: 'Public Sans', 'Helvetica Neue', Arial, sans-serif;
@@ -24,33 +24,33 @@
 /* United States, day: navy ink on cool paper, flag red for danger. */
 :root, html[data-country="us"][data-mode="light"] {
   color-scheme: light;
-  --stock: #edf0f5;
-  --field: #f8f9fb;
+  --stock: #ffffff;
+  --field: #ffffff;
   --input: #ffffff;
-  --bar: #dce3ee;
-  --bar-deep: #c3cfe0;
-  --ink: #18233a;
-  --ink-soft: #4d5a73;
-  --rule: #9aa8c0;
-  --rule-soft: #ccd5e3;
-  --pen: #2045a8;
-  --pen-strong: #183784;
-  --pen-soft: #e2e9f8;
+  --bar: #1f3461;
+  --bar-ink: #ffffff;
+  --bar-ink-soft: #b8c4dc;
+  --ink: #16213a;
+  --ink-soft: #4f5a6e;
+  --rule: #b9c0cc;
+  --rule-soft: #e3e6eb;
+  --pen: #1f45a6;
+  --pen-strong: #16357f;
   --on-pen: #ffffff;
   --void: #b4232f;
-  --void-soft: #f7e1e3;
+  --band: #b4232f;
+  --band-ink: #ffffff;
   --good: #2e6b47;
   --gold: #8a6a1e;
-  --head-bg: #1b2b4b;
-  --head-ink: #eef2f8;
-  --head-soft: #a9b6cf;
-  --head-line: #3a4d72;
+  --head-bg: #14213d;
+  --head-ink: #ffffff;
+  --head-soft: #b8c4dc;
+  --head-line: #34476e;
   --head-faint: #5d6e8f;
-  --head-hover: #24375c;
+  --head-hover: #1f3461;
   --stripe: #b4232f;
-  --tossup: #d8cfb4;
-  --portrait: #d8dde7;
-  --win: #dbe9df;
+  --tossup: #c9c1a6;
+  --portrait: #e3e6eb;
 }
 
 /* United States, night: a deep navy ground, softened text, a warmer red. */
@@ -59,18 +59,19 @@ html[data-country="us"][data-mode="dark"] {
   --stock: #0f1626;
   --field: #151e31;
   --input: #0c1322;
-  --bar: #1c2840;
-  --bar-deep: #26344f;
+  --bar: #1f3461;
+  --bar-ink: #eef2f8;
+  --bar-ink-soft: #a9b6cf;
   --ink: #dfe5f0;
   --ink-soft: #9aa7bd;
   --rule: #33425e;
   --rule-soft: #243149;
   --pen: #8eb0ff;
   --pen-strong: #b4caff;
-  --pen-soft: #1d2b4d;
   --on-pen: #0f1626;
   --void: #ff7b83;
-  --void-soft: #3a1a22;
+  --band: #8e1f2a;
+  --band-ink: #fde9eb;
   --good: #74c99a;
   --gold: #d9b45a;
   --head-bg: #0a1020;
@@ -82,71 +83,6 @@ html[data-country="us"][data-mode="dark"] {
   --stripe: #c8323f;
   --tossup: #5e5640;
   --portrait: #222d44;
-  --win: #183327;
-}
-
-/* Bangladesh, day: bottle green on rain-washed paper, the flag's red for danger. */
-html[data-country="bd"][data-mode="light"] {
-  color-scheme: light;
-  --stock: #edf3ef;
-  --field: #f8fbf9;
-  --input: #ffffff;
-  --bar: #d6e7dd;
-  --bar-deep: #bcd7c8;
-  --ink: #10261c;
-  --ink-soft: #4a6357;
-  --rule: #93b0a1;
-  --rule-soft: #c9ddd1;
-  --pen: #0b6b4f;
-  --pen-strong: #085339;
-  --pen-soft: #dcefe6;
-  --on-pen: #ffffff;
-  --void: #d1293d;
-  --void-soft: #f9e0e3;
-  --good: #1f7a4d;
-  --gold: #8a6a1e;
-  --head-bg: #0c3d2e;
-  --head-ink: #eef6f1;
-  --head-soft: #a5c4b5;
-  --head-line: #2a5c4a;
-  --head-faint: #4e7a68;
-  --head-hover: #134a39;
-  --stripe: #d1293d;
-  --tossup: #d8cfb4;
-  --portrait: #d3e3d9;
-  --win: #dcefe6;
-}
-
-/* Bangladesh, night: a deep forest ground and a soft red. */
-html[data-country="bd"][data-mode="dark"] {
-  color-scheme: dark;
-  --stock: #0b1712;
-  --field: #11211a;
-  --input: #0a140f;
-  --bar: #183026;
-  --bar-deep: #213d31;
-  --ink: #dcebe3;
-  --ink-soft: #93ae9f;
-  --rule: #2e4a3d;
-  --rule-soft: #1f362c;
-  --pen: #6fd2a6;
-  --pen-strong: #9fe6c4;
-  --pen-soft: #173a2d;
-  --on-pen: #0b1712;
-  --void: #ff7584;
-  --void-soft: #3b1a20;
-  --good: #7fd3a4;
-  --gold: #d9b45a;
-  --head-bg: #07110d;
-  --head-ink: #e5f1ea;
-  --head-soft: #86a596;
-  --head-line: #234236;
-  --head-faint: #3f6152;
-  --head-hover: #10221a;
-  --stripe: #e03a4d;
-  --tossup: #5a5340;
-  --portrait: #1c3329;
-  --win: #173a2d;
 }
 
 * { box-sizing: border-box; }
@@ -170,17 +106,17 @@ h1, h2, h3, h4 { margin: 0; font-weight: 700; line-height: 1.2; }
   cursor: pointer; font: 600 var(--t-s) var(--sans); padding: 7px 12px;
   background: var(--field); color: var(--pen); border: 1px solid var(--rule); border-radius: 2px;
 }
-.quick button:hover:not(:disabled), .calls button:hover:not(:disabled), .secondary:hover:not(:disabled), .telex button:hover:not(:disabled) { background: var(--pen-soft); border-color: var(--pen); }
+.quick button:hover:not(:disabled), .calls button:hover:not(:disabled), .secondary:hover:not(:disabled), .telex button:hover:not(:disabled) { background: var(--pen); border-color: var(--pen); color: var(--on-pen); }
 /* The commit: solid signature blue. */
 .primary, .tray-form .primary {
   cursor: pointer; font: 700 var(--t-s) var(--sans); padding: 8px 16px;
   background: var(--pen); color: var(--on-pen); border: 1px solid var(--pen); border-radius: 2px;
 }
 .primary:hover:not(:disabled) { background: var(--pen-strong); border-color: var(--pen-strong); }
-.primary:disabled { background: var(--bar-deep); border-color: var(--bar-deep); }
+.primary:disabled { background: var(--rule); border-color: var(--rule); }
 /* Dark deeds and danger: red ink. */
 .quick button.dark, .calls button.dark, .dark-btn, .danger, button.dark { color: var(--void); border-color: var(--void); }
-.quick button.dark:hover:not(:disabled), .calls button.dark:hover:not(:disabled), .dark-btn:hover:not(:disabled) { background: var(--void-soft); }
+.quick button.dark:hover:not(:disabled), .calls button.dark:hover:not(:disabled), .dark-btn:hover:not(:disabled) { background: var(--band); border-color: var(--band); color: var(--band-ink); }
 button:disabled { opacity: .5; }
 .inline { background: none; border: 0; padding: 0; color: var(--pen); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font: inherit; }
 .inline:disabled { color: var(--ink-soft); text-decoration: none; opacity: 1; }
@@ -217,7 +153,7 @@ button:disabled { opacity: .5; }
 .controls .hold { font-size: var(--t-xs); color: var(--void); margin-right: 6px; max-width: 16em; }
 
 /* Headline figures: a single ruled line of fields, no boxes. */
-.figures { display: flex; flex-wrap: wrap; background: var(--bar); border-bottom: 1px solid var(--rule); padding: 0 24px; }
+.figures { display: flex; flex-wrap: wrap; background: var(--field); border-bottom: 2px solid var(--ink); padding: 0 24px; }
 .figures div { padding: 7px 18px 7px 0; margin-right: 18px; border-right: 1px solid var(--rule-soft); }
 .figures div:last-child { border-right: 0; }
 .figures span { display: block; font-size: var(--t-xs); color: var(--ink-soft); }
@@ -232,23 +168,23 @@ button:disabled { opacity: .5; }
   background: none; border: 0; border-bottom: 3px solid transparent; white-space: nowrap;
 }
 .room:hover { color: var(--ink); }
-.room.on { color: var(--ink); border-bottom-color: var(--ink); }
+.room.on { color: var(--ink); border-bottom-color: var(--stripe); }
 .room .flag { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--void); margin-left: 6px; vertical-align: middle; }
 
 .notice {
-  margin: 14px 24px 0; padding: 9px 14px; background: var(--void-soft); border-left: 4px solid var(--void);
+  margin: 14px 24px 0; padding: 9px 14px; background: var(--band); color: var(--band-ink); border-left: 4px solid var(--band);
   display: flex; justify-content: space-between; gap: 16px; align-items: center; font-size: var(--t-s);
 }
-.notice button { cursor: pointer; font: 600 var(--t-xs) var(--sans); background: none; border: 1px solid var(--void); color: var(--void); padding: 3px 8px; border-radius: 2px; }
+.notice button { cursor: pointer; font: 600 var(--t-xs) var(--sans); background: none; border: 1px solid var(--band-ink); color: var(--band-ink); padding: 3px 8px; border-radius: 2px; }
 
 /* An emergency or a war is never hidden: a standing band under the rooms. */
 .standing { margin: 14px 24px 0; display: grid; gap: 6px; }
-.standing > div { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 9px 14px; background: var(--field); border: 1px solid var(--void); border-left-width: 6px; }
-.standing b { font-weight: 800; color: var(--void); }
+.standing > div { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 9px 14px; background: var(--band); color: var(--band-ink); }
+.standing b { font-weight: 800; color: var(--band-ink); }
 .standing span { font-size: var(--t-s); }
 .standing .acts { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
-.standing .acts button { cursor: pointer; font: 600 var(--t-xs) var(--sans); padding: 5px 10px; background: var(--stock); color: var(--pen); border: 1px solid var(--rule); border-radius: 2px; }
-.standing .acts button.dark { color: var(--void); border-color: var(--void); }
+.standing .acts button { cursor: pointer; font: 600 var(--t-xs) var(--sans); padding: 5px 10px; background: transparent; color: var(--band-ink); border: 1px solid var(--band-ink); border-radius: 2px; }
+.standing .acts button.dark { font-weight: 800; }
 
 /* ── Layout ───────────────────────────────────────────────────── */
 .desk {
@@ -257,14 +193,14 @@ button:disabled { opacity: .5; }
 }
 .col-left, .col-right, .col-mid { display: grid; gap: 18px; min-width: 0; }
 .col-right h2, .cards h2, .roll h2, .telex h2, .slip h2 {
-  font: 700 var(--t-s) var(--sans); margin: -12px -14px 10px; padding: 6px 14px; background: var(--bar); color: var(--ink);
+  font: 700 var(--t-s) var(--sans); margin: -12px -14px 10px; padding: 6px 14px; background: var(--bar); color: var(--bar-ink);
 }
 .empty, .empty-ink { font-size: var(--t-s); color: var(--ink-soft); margin: 0; }
 
 /* A sheet: one section of the form, with its heading on a shaded bar. */
 .sheet { position: relative; background: var(--field); border: 1px solid var(--rule); padding: 0 18px 18px; }
 .sheet > h3:first-child, .sheet > h2:first-child, .sheet > .war-head:first-child, .sheet > .members-head:first-child {
-  margin: 0 -18px 14px; padding: 8px 18px; background: var(--bar); border-bottom: 1px solid var(--rule);
+  margin: 0 -18px 14px; padding: 8px 18px; background: var(--bar); color: var(--bar-ink); border-bottom: 0;
   font: 700 var(--t-m) var(--sans);
 }
 .sheet > :first-child:not(h3):not(h2):not(.war-head):not(.members-head) { margin-top: 18px; }
@@ -292,7 +228,7 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
 .gauge b { font: 700 var(--t-xs) var(--sans); color: var(--ink); text-align: right; }
 .gauge.wide { grid-template-columns: 150px 1fr 40px; }
 .gauge.out { opacity: .45; text-decoration: line-through; }
-.lean { display: block; position: relative; height: 4px; width: 90px; margin: 4px 0 2px; background: linear-gradient(90deg, #1f3f8c, var(--bar) 50%, #b5121b); }
+.lean { display: block; position: relative; height: 4px; width: 90px; margin: 4px 0 2px; background: linear-gradient(90deg, #1f3f8c 50%, #b5121b 50%); }
 .lean i { position: absolute; top: -3px; width: 2px; height: 10px; background: var(--ink); }
 
 /* ── Left column: the wire and the card index ──────────────────── */
@@ -305,7 +241,8 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
 .roll .k-world { border-left-color: var(--gold); }
 .roll .k-election, .roll .k-campaign, .roll .k-congress, .roll .k-money { border-left-color: var(--pen); }
 .cards { display: grid; gap: 2px; }
-.cards-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: -12px -14px 6px; padding: 6px 14px; background: var(--bar); }
+.cards-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: -12px -14px 6px; padding: 6px 14px; background: var(--bar); color: var(--bar-ink); }
+.cards-head .reveal { color: var(--bar-ink-soft); }
 .cards-head h2 { margin: 0; padding: 0; background: none; white-space: nowrap; }
 .reveal { font-size: var(--t-xs); color: var(--ink-soft); display: flex; gap: 5px; align-items: center; }
 .card-group h3 { font: 600 var(--t-xs) var(--sans); color: var(--ink-soft); margin: 10px 0 2px; }
@@ -313,7 +250,7 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
   display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; cursor: pointer;
   padding: 4px 6px; font: 400 var(--t-s) var(--sans); color: var(--ink); background: none; border: 0; border-radius: 2px;
 }
-.card:hover { background: var(--stock); }
+.card:hover { text-decoration: underline; text-underline-offset: 2px; }
 .card.on { background: var(--head-bg); color: var(--head-ink); }
 .card.gone { color: var(--ink-soft); text-decoration: line-through; }
 .card .tab { width: 3px; height: 14px; flex: none; }
@@ -349,16 +286,16 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
 
 /* ── Orders: every action as a row with its exact cost ─────────── */
 .tray { background: var(--field); border: 1px solid var(--rule); }
-.tray-tabs { display: flex; flex-wrap: wrap; background: var(--bar); border-bottom: 1px solid var(--rule); }
-.tray-tabs button { cursor: pointer; padding: 8px 14px; font: 600 var(--t-s) var(--sans); color: var(--ink-soft); background: none; border: 0; border-bottom: 3px solid transparent; }
-.tray-tabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
+.tray-tabs { display: flex; flex-wrap: wrap; background: var(--bar); }
+.tray-tabs button { cursor: pointer; padding: 8px 14px; font: 600 var(--t-s) var(--sans); color: var(--bar-ink-soft); background: none; border: 0; border-bottom: 3px solid transparent; }
+.tray-tabs button.on { color: var(--bar-ink); border-bottom-color: var(--stripe); }
 .tray-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0; }
 .orders { list-style: none; margin: 0; padding: 0; border-right: 1px solid var(--rule); }
 .order {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; width: 100%; text-align: left; cursor: pointer;
   padding: 9px 14px; background: none; border: 0; border-bottom: 1px solid var(--rule-soft); font: inherit; color: var(--ink);
 }
-.order:hover:not(:disabled) { background: var(--pen-soft); }
+.order:hover:not(:disabled) .what { text-decoration: underline; text-underline-offset: 2px; }
 .order.on { background: var(--head-bg); color: var(--head-ink); }
 .order.on .why, .order.on .cost { color: var(--head-soft); }
 .order .what { font-weight: 600; }
@@ -382,7 +319,7 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
 
 /* ── Right column ───────────────────────────────────────────────── */
 .telex { border-color: var(--void); border-top-width: 4px; }
-.telex h2 { background: var(--void-soft); }
+.telex h2 { background: var(--band); color: var(--band-ink); }
 .telex .pin { display: none; }
 .telex p { margin: 0 0 12px; font-size: var(--t-s); }
 .telex ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
@@ -512,7 +449,7 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
 .bill .summary { font-size: var(--t-s); margin: 4px 0 6px; }
 .bill .sponsor { color: var(--ink-soft); }
 .bill .quick { margin-top: 8px; }
-.bill.focus { background: var(--pen-soft); box-shadow: inset 4px 0 0 var(--pen); padding-left: 10px; }
+.bill.focus { box-shadow: inset 4px 0 0 var(--pen); padding-left: 12px; }
 .counts { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--t-xs); font-weight: 600; }
 .counts .pass { color: var(--good); }
 .counts .fail { color: var(--void); }
@@ -584,7 +521,7 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
 .paper.banned { display: grid; place-items: center; text-align: center; }
 .leak { display: flex; gap: 8px; margin-top: 12px; }
 .leak select { flex: 1; }
-.crisis.big { background: var(--stock); border-left: 4px solid var(--void); padding: 10px 12px; margin-bottom: 8px; }
+.crisis.big { background: var(--field); border: 1px solid var(--rule); border-left: 4px solid var(--void); padding: 10px 12px; margin-bottom: 8px; }
 .crisis.big h4 { font: 700 var(--t-m) var(--sans); margin: 0 0 6px; }
 
 /* Treasury */
@@ -612,8 +549,9 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
 .routes button:last-child { border-right: 0; }
 .routes button b { font: 600 var(--t-s) var(--sans); color: var(--pen); }
 .routes button small { font-size: var(--t-xs); color: var(--ink-soft); }
-.routes button:hover:not(:disabled) { background: var(--pen-soft); }
-.routes button:disabled { background: var(--stock); opacity: 1; }
+.routes button:hover:not(:disabled) { background: var(--pen); }
+.routes button:hover:not(:disabled) b, .routes button:hover:not(:disabled) small { color: var(--on-pen); }
+.routes button:disabled { background: var(--field); opacity: 1; }
 .routes button:disabled b { color: var(--ink-soft); }
 .routes button:disabled small { color: var(--void); }
 .bar-progress { height: 6px; background: var(--rule-soft); margin-top: 6px; }
@@ -634,14 +572,14 @@ table.ledger { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
 .theatre header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .theatre header h3 { margin: 0; font: 800 var(--t-xl) var(--sans); }
 .theatre header span { font: 700 var(--t-s) var(--sans); color: var(--void); }
-.front { position: relative; height: 22px; background: linear-gradient(90deg, var(--void-soft), var(--field) 50%, var(--win)); border: 1px solid var(--rule); margin: 4px 0 4px; }
+.front { position: relative; height: 22px; background: var(--field); border: 1px solid var(--rule); margin: 4px 0 4px; }
 .front i { position: absolute; top: -4px; bottom: -4px; width: 4px; background: var(--ink); transform: translateX(-2px); }
 .front-legend { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--ink-soft); margin-bottom: 12px; }
 .levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 10px 0 12px; border: 1px solid var(--rule); }
 .levels span { padding: 6px 8px; font: 600 var(--t-xs) var(--sans); color: var(--ink-soft); border-right: 1px solid var(--rule); }
 .levels span:last-child { border-right: 0; }
-.levels span.on { background: var(--void); color: var(--on-pen); }
-.levels span.past { background: var(--void-soft); color: var(--void); }
+.levels span.on { background: var(--band); color: var(--band-ink); }
+.levels span.past { color: var(--void); }
 .orders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 6px; margin-top: 12px; }
 .orders-grid button { text-align: left; display: grid; gap: 2px; }
 .orders-grid button small { font-weight: 400; color: var(--ink-soft); font-size: var(--t-xs); }
