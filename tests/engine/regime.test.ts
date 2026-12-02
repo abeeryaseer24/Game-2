@@ -36,7 +36,9 @@ describe('the road to dictatorship', () => {
   it('reaches dictatorship through emergency, purge and suspension', () => {
     let s = president();
     s = { ...s, powerBases: { ...s.powerBases, army: 80 } };
-    s = doAll(s, [['declareEmergency'], ['shutOutlet', { outletId: 'review' }], ['purgeCourts'], ['purgeCourts'], ['suspendElections']]);
+    s = doAll(s, [['declareEmergency'], ['shutOutlet', { outletId: 'review' }], ['purgeCourts']]);
+    s = { ...s, meta: { ...s.meta, day: s.meta.day + 30 } };
+    s = doAll(s, [['purgeCourts'], ['suspendElections']]);
     s = { ...s, powerBases: { ...s.powerBases, army: 80 } };
     s = doAll(s, [['proclaimRule']]);
     expect(s.regime.type).toBe('dictatorship');

@@ -94,26 +94,25 @@ describe('templates', () => {
 });
 
 describe('pending decisions', () => {
-  it('resolving a choice pays its cost and applies effects', () => {
+  it('resolving a choice applies its effects and costs no time', () => {
     const s = makeState('t', ministers());
     const r = rng(s.meta.rng);
     fireStorylet(s, sackable, { minister: 'm1' }, r);
     const p = s.pending[0]!;
     expect(p.title).toBe('Ruth Calder is briefing against you');
     expect(resolveChoice(s, p.id, 0, r, [sackable])).toEqual({ ok: true });
-    expect(s.stats.ap).toBe(8);
+    expect(s.stats.ap).toBe(10);
     expect(s.characters.m1!.memory[0]!.kind).toBe('insulted');
     expect(s.pending).toHaveLength(0);
   });
 
-  it('refuses an unaffordable choice and leaves the decision open', () => {
+  it('lets any choice be taken with no time or capital left', () => {
     const s = makeState('t', ministers());
-    s.stats.ap = 1;
+    s.stats.ap = 0;
+    s.stats.politicalCapital = 0;
     const r = rng(s.meta.rng);
     fireStorylet(s, sackable, { minister: 'm1' }, r);
-    const res = resolveChoice(s, s.pending[0]!.id, 0, r, [sackable]);
-    expect(res.ok).toBe(false);
-    expect(s.pending).toHaveLength(1);
+    expect(resolveChoice(s, s.pending[0]!.id, 0, r, [sackable]).ok).toBe(true);
   });
 
   it('an ignored decision expires into its default choice', () => {

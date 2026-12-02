@@ -1,9 +1,8 @@
 /** Public engine API. The UI imports from here and nowhere deeper. */
 export { createGame, deriveRole, step, STATE_VERSION, type NewGameOptions, type StepResult } from './game';
 export { advance, AP_PER_WEEK, SPAN_DAYS, spanDays, type AdvanceResult, type Interrupt, type Span } from './pipeline';
-export { AGENDA, capitalIncome, type IncomePart } from './agenda';
 export { EMERGENCY, emergencyDaysLeft, extensionCost, inEmergency } from './emergency';
-export { ensureActions, listActions, checkAction, getAction, ACTION_META, type PlayerAction, type ActionGroup, type ParamKind, type ParamSpec } from './actions';
+export { ensureActions, listActions, checkAction, getAction, readyIn, cooldownDays, ACTION_META, type PlayerAction, type ActionGroup, type ParamKind, type ParamSpec } from './actions';
 export { opinion, baseline, decayedWeight, MEMORY_DEFAULTS } from './memory';
 export { uprisingChance } from './regime';
 export { choiceCost, PC_FLOOR } from './storylets';

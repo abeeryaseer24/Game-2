@@ -10,6 +10,7 @@ export function registerPeopleActions(): void {
   registerAction<{ targetId?: string }>({
     id: 'praise',
     label: 'Praise someone',
+    cooldown: 7,
     roles: '*',
     cost: () => ({ ap: 1, pc: 0 }),
     validate: (s, p) => targetError(s, p),
@@ -23,6 +24,7 @@ export function registerPeopleActions(): void {
   registerAction<{ targetId?: string; publicly?: boolean }>({
     id: 'rebuke',
     label: 'Rebuke someone',
+    cooldown: 3,
     roles: '*',
     cost: () => ({ ap: 1, pc: 0 }),
     validate: (s, p) => targetError(s, p),

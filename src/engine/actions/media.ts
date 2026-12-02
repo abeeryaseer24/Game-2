@@ -9,6 +9,7 @@ export function registerMediaActions(): void {
   registerAction({
     id: 'speech',
     label: 'Give a speech',
+    cooldown: 7,
     roles: '*',
     cost: () => ({ ap: 2, pc: 0 }),
     resolve: (s, _p, r) => {

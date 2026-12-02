@@ -121,7 +121,7 @@ function paramsFor(s: GameState, id: string, r: Rng, careful = false): PlayerAct
 
 function spendWeek(s: GameState, r: Rng, careful: boolean): GameState {
   let cur = s;
-  for (let attempt = 0; attempt < 12 && cur.stats.ap > 0; attempt++) {
+  for (let attempt = 0; attempt < 8; attempt++) {
     const options = listActions(cur).filter((a) => a.available);
     if (options.length === 0) break;
     const a = r.pick(options);

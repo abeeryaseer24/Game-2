@@ -64,20 +64,12 @@ describe('advance', () => {
     throw new Error('no decision fired in 60 weeks');
   });
 
-  it('refills the week on Monday, carrying up to three unused slots', () => {
+  it('lets a speech be given again once its cooldown has passed', () => {
     let s = newRep('ap');
     s = step(s, { type: 'speech' }).state;
-    expect(s.stats.ap).toBe(8);
-    expect(s.meta.date).toBe('2026-12-01');
-    s = forceDays(s, 5);
-    expect(s.meta.date).toBe('2026-12-06');
-    expect(s.stats.ap).toBe(8);
-    s = forceDays(s, 1);
-    expect(s.meta.date).toBe('2026-12-07');
-    expect(s.stats.ap).toBe(13);
-    s = { ...s, stats: { ...s.stats, ap: 1 } };
+    expect(step(s, { type: 'speech' }).error).toMatch(/Ready again/);
     s = forceDays(s, 7);
-    expect(s.stats.ap).toBe(11);
+    expect(step(s, { type: 'speech' }).error).toBeNull();
   });
 
   it('skips land on Monday and on the first of the month', () => {

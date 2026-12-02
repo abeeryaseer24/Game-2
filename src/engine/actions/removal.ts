@@ -23,6 +23,7 @@ export function registerRemovalActions(): void {
   registerAction({
     id: 'whipRemoval',
     label: 'Work the removal count',
+    cooldown: 5,
     roles: '*',
     cost: () => ({ ap: 1, pc: 4 }),
     validate: (s) => workable(s),
@@ -78,6 +79,7 @@ export function registerRemovalActions(): void {
   registerAction({
     id: 'resignOffice',
     label: 'Resign the presidency',
+    cooldown: 0,
     roles: ['head'],
     cost: () => ({ ap: 0, pc: 0 }),
     validate: (s) => (activeRemoval(s)?.targetId === s.meta.playerId ? null : 'Only with removal proceedings against you.'),

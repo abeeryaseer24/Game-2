@@ -1,6 +1,6 @@
 /** Desk furniture: wire roll, card index, telex, files, docket, treasury slip. */
 import { useMemo } from 'react';
-import { choiceCost, findStorylet, getPack, PC_FLOOR, renderTemplate, type Character, type GameState } from '../engine';
+import { findStorylet, getPack, renderTemplate, type Character, type GameState } from '../engine';
 import { KIND_LABEL, MEMORY_LABEL, money, shortDate, STAGE_LABEL, STAGES } from './format';
 import { useDesk } from './store';
 
@@ -68,22 +68,15 @@ export function Telex({ g }: { g: GameState }) {
       <p>{p.text}</p>
       <ol>
         {st?.choices.map((ch, i) => {
-          const cost = choiceCost(g, ch);
           const allowed = !ch.requires || ch.requires(g, p.cast);
-          const affordable = g.stats.ap >= cost.ap && g.stats.politicalCapital - cost.pc >= PC_FLOOR;
           const label = renderTemplate(ch.label, g, p.cast);
-          const costText = [cost.ap ? `${cost.ap} ${cost.ap === 1 ? 'slot' : 'slots'}` : '', cost.pc ? `${cost.pc} capital` : ''].filter(Boolean).join(', ');
           const isDefault = i === (st.defaultChoice ?? st.choices.length - 1);
           if (!allowed) return null;
           return (
             <li key={i}>
-              <button disabled={!affordable} onClick={() => choose(p.id, i)}>
-                {label}{' '}
-                <small>
-                  {costText || 'Free'}
-                  {isDefault ? `. Happens by default in ${Math.max(0, p.expiresDay - g.meta.day)} days` : ''}
-                  {!affordable ? `. You cannot afford it: ${g.stats.ap} slots and ${Math.floor(g.stats.politicalCapital)} capital left` : ''}
-                </small>
+              <button onClick={() => choose(p.id, i)}>
+                {label}
+                {isDefault && <small>Happens by default in {Math.max(0, p.expiresDay - g.meta.day)} days.</small>}
               </button>
             </li>
           );

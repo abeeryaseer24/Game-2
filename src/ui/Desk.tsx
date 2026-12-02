@@ -1,6 +1,6 @@
 /** The form: the bar (date, week, time, capital, clock), headline figures, rooms, and the standing band for emergencies and wars. */
 import { useState } from 'react';
-import { AGENDA, capitalIncome, emergencyDaysLeft, extensionCost, openWars, spanDays, WAR, type GameState } from '../engine';
+import { emergencyDaysLeft, openWars, spanDays, WAR, type GameState } from '../engine';
 import { ActionTray } from './ActionTray';
 import { AgenciesRoom } from './AgenciesRoom';
 import { CabinetRoom } from './CabinetRoom';
@@ -40,12 +40,9 @@ function addDays(iso: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Monday to Sunday with today marked, and the week's agenda slots as squares. */
+/** Monday to Sunday with today marked. */
 function Week({ g }: { g: GameState }) {
   const dow = (new Date(`${g.meta.date}T00:00:00Z`).getUTCDay() + 6) % 7;
-  const slots = g.stats.ap;
-  const total = Math.max(AGENDA.slotsPerWeek, slots);
-  const inc = capitalIncome(g);
   return (
     <div className="week">
       <div className="days" aria-label={`Day ${dow + 1} of the week`}>
@@ -54,20 +51,6 @@ function Week({ g }: { g: GameState }) {
             {d}
           </span>
         ))}
-      </div>
-      <div className="slots" aria-label={`${slots} agenda slots left this week`}>
-        <div className="boxes">
-          {Array.from({ length: total }, (_, i) => (
-            <i key={i} className={`${i < slots ? 'full' : ''}${i >= AGENDA.slotsPerWeek ? ' extra' : ''}`} />
-          ))}
-        </div>
-        <small>
-          {slots} of {AGENDA.slotsPerWeek} slots left, refill Monday (up to {AGENDA.carryOver} carry over)
-        </small>
-      </div>
-      <div className="capital" title={inc.parts.map((p) => `${p.label} ${p.value >= 0 ? '+' : ''}${p.value}`).join('\n')}>
-        <b>{Math.floor(g.stats.politicalCapital)} capital</b>
-        <small>+{inc.total} next Monday</small>
       </div>
     </div>
   );
@@ -155,8 +138,8 @@ function Standing({ g, go }: { g: GameState; go: (r: Room) => void }) {
           {head && (
             <span className="acts">
               <button onClick={() => act({ type: 'liftEmergency' })}>Lift it now</button>
-              <button className="dark" onClick={() => act({ type: 'extendEmergency' })}>Extend 90 days ({extensionCost(g)} capital)</button>
-              {r.electionsSuspended && <button onClick={() => act({ type: 'restoreElections' })}>Restore elections (3 capital)</button>}
+              <button className="dark" onClick={() => act({ type: 'extendEmergency' })}>Extend 90 days</button>
+              {r.electionsSuspended && <button onClick={() => act({ type: 'restoreElections' })}>Restore elections</button>}
             </span>
           )}
         </div>
@@ -167,7 +150,7 @@ function Standing({ g, go }: { g: GameState; go: (r: Room) => void }) {
           <span>Since day {r.since + 1}. {r.type === 'junta' ? 'The generals will hand back power when the pressure is great enough.' : 'The constitution can be restored at any time.'}</span>
           {head && r.type !== 'junta' && (
             <span className="acts">
-              <button onClick={() => act({ type: 'restoreConstitution' })}>Restore the constitution (10 capital)</button>
+              <button onClick={() => act({ type: 'restoreConstitution' })}>Restore the constitution</button>
             </span>
           )}
         </div>

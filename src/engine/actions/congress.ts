@@ -41,6 +41,7 @@ export function registerCongressActions(): void {
   registerAction<{ billStateId?: string }>({
     id: 'whipVotes',
     label: 'Whip your own side',
+    cooldown: 5,
     roles: '*',
     cost: () => ({ ap: 1, pc: 3 }),
     validate: (s, p) => openBill(s, p),
@@ -54,6 +55,7 @@ export function registerCongressActions(): void {
   registerAction<{ billStateId?: string }>({
     id: 'cutDeal',
     label: 'Cut a deal across the aisle',
+    cooldown: 7,
     roles: '*',
     cost: () => ({ ap: 1, pc: 5 }),
     validate: (s, p) => openBill(s, p),
@@ -70,6 +72,7 @@ export function registerCongressActions(): void {
   registerAction<{ billStateId?: string; sign?: boolean }>({
     id: 'decideBill',
     label: 'Sign or veto a bill',
+    cooldown: 0,
     roles: ['head'],
     cost: () => ({ ap: 1, pc: 0 }),
     validate: (s, p) => (typeof p.billStateId === 'string' && s.bills[p.billStateId]?.stage === 'president' ? null : 'Nothing is waiting for your signature.'),

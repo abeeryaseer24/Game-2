@@ -15,9 +15,9 @@ const CATS: { id: ProgrammeCategory | 'all'; label: string }[] = [
 ];
 
 const ROUTES: { id: FundingRoute; label: string; cost: string }[] = [
-  { id: 'congress', label: 'Ask Congress', cost: '2 slots, 4 capital' },
-  { id: 'treasury', label: 'Pay from the balance', cost: '2 slots, 2 capital' },
-  { id: 'emergency', label: 'Use emergency powers', cost: '2 slots, 8 capital' },
+  { id: 'congress', label: 'Ask Congress', cost: 'A vote; the money is borrowed' },
+  { id: 'treasury', label: 'Pay from the balance', cost: 'No vote; up to the limit' },
+  { id: 'emergency', label: 'Use emergency powers', cost: 'No vote; courts may freeze it' },
 ];
 
 const FUNDING_TEXT: Record<FundingRoute, string> = { congress: 'appropriated by Congress', treasury: 'paid from the balance', emergency: 'reprogrammed under emergency powers' };
@@ -64,7 +64,7 @@ export function Programmes({ g }: { g: GameState }) {
                   {head && p.status === 'building' && (
                     <div className="quick" style={{ marginTop: 8 }}>
                       <button className="dark" onClick={() => act({ type: 'cancelProgramme', params: { programmeStateId: p.id } })}>
-                        Cancel it: 1 slot, 2 capital
+                        Cancel it
                       </button>
                     </div>
                   )}

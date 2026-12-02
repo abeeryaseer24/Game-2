@@ -160,7 +160,8 @@ export function rollStorylets(s: GameState, r: Rng, library: readonly Storylet[]
 
 export function choiceCost(s: GameState, ch: Choice): { ap: number; pc: number } {
   void s;
-  return { ap: ch.cost?.ap ?? 0, pc: ch.cost?.pc ?? 0 };
+  void ch;
+  return { ap: 0, pc: 0 };
 }
 
 export type Result = { ok: true } | { ok: false; reason: string };
@@ -180,16 +181,13 @@ export function resolveChoice(
   if (!ch) return { ok: false, reason: 'No such option.' };
   if (ch.requires && !ch.requires(s, p.cast)) return { ok: false, reason: 'That option is not open to you.' };
   const cost = choiceCost(s, ch);
-  if (s.stats.ap < cost.ap) return { ok: false, reason: 'Not enough time left this week.' };
-  if (s.stats.politicalCapital - cost.pc < PC_FLOOR) return { ok: false, reason: 'Not enough political capital.' };
   applyChoice(s, p, ch, r, cost);
   return { ok: true };
 }
 
 function applyChoice(s: GameState, p: PendingDecision, ch: Choice, r: Rng, cost: { ap: number; pc: number }): void {
   s.pending = s.pending.filter((x) => x.id !== p.id);
-  s.stats.ap -= cost.ap;
-  s.stats.politicalCapital -= cost.pc;
+  void cost;
   const cast = { ...p.cast };
   applyEffects(s, ch.effects, { r, cast });
   const text = ch.outcome ? renderTemplate(ch.outcome, s, cast) : `${p.title}: ${renderTemplate(ch.label, s, cast)}.`;

@@ -13,6 +13,7 @@ export function registerElectorateActions(): void {
   registerAction<{ blocId?: string }>({
     id: 'courtBloc',
     label: 'Court a voter bloc',
+    cooldown: 14,
     roles: '*',
     cost: () => ({ ap: 2, pc: 1 }),
     validate: (s, p) => {
@@ -37,6 +38,7 @@ export function registerElectorateActions(): void {
   registerAction<{ issueId?: string }>({
     id: 'setAgenda',
     label: 'Make it about one issue',
+    cooldown: 21,
     roles: '*',
     cost: () => ({ ap: 2, pc: 2 }),
     validate: (s, p) => {

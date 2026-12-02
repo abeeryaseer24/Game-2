@@ -30,15 +30,16 @@ function expectRefused(s: GameState, a: PlayerAction, msg: RegExp) {
 }
 
 describe('refusals leave state untouched', () => {
-  it('rejects when AP is short', () => {
+  it('rejects repeating an action on the same target before its cooldown', () => {
     const s = world();
-    s.stats.ap = 1;
-    expectRefused(s, { type: 'speech' }, /agenda slots?; 1 left/);
+    expect(act(s, { type: 'speech' })).toBeNull();
+    expectRefused(s, { type: 'speech' }, /Ready again in 7 days/);
   });
-  it('rejects when PC would breach the floor', () => {
+  it('needs no time or capital: it works with both at zero', () => {
     const s = world();
-    s.stats.politicalCapital = 3;
-    expectRefused(s, { type: 'orderArrest', params: { targetId: 'rival' } }, /capital; you have 3/);
+    s.stats.ap = 0;
+    s.stats.politicalCapital = 0;
+    expect(act(s, { type: 'orderArrest', params: { targetId: 'rival' } })).toBeNull();
   });
   it('rejects a missing or inactive target', () => {
     const s = world();
@@ -59,13 +60,19 @@ describe('refusals leave state untouched', () => {
   });
 });
 
-describe('costs', () => {
-  it('charges exactly the listed cost, with no hidden surcharge', () => {
+describe('cooldowns', () => {
+  it('are per target: praising one person does not stop you praising another', () => {
     const s = world();
-    s.stats.politicalCapital = 0;
-    expect(listActions(s).find((a) => a.id === 'speech')!.cost.ap).toBe(2);
+    expect(listActions(s).find((a) => a.id === 'praise')!.cooldown).toBe(7);
+    expect(act(s, { type: 'praise', params: { targetId: 'rival' } })).toBeNull();
+    expect(act(s, { type: 'praise', params: { targetId: 'rival' } })).toMatch(/Ready again/);
+    expect(act(s, { type: 'praise', params: { targetId: 'spy' } })).toBeNull();
+  });
+  it('run out with time', () => {
+    const s = world();
     expect(act(s, { type: 'speech' })).toBeNull();
-    expect(s.stats.ap).toBe(8);
+    s.meta.day += 7;
+    expect(act(s, { type: 'speech' })).toBeNull();
   });
 });
 

@@ -18,6 +18,7 @@ export function registerBusinessActions(): void {
   registerAction<{ targetId?: string }>({
     id: 'courtTycoon',
     label: 'Court a tycoon',
+    cooldown: 21,
     roles: '*',
     cost: () => ({ ap: 2, pc: 0 }),
     validate: (s, p) => {

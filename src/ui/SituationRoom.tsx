@@ -1,5 +1,5 @@
 /** The Situation Room: wars in progress, live crises, the world's flashpoints, and emergency powers. */
-import { balanceOfForces, ceasefireChance, emergencyDaysLeft, extensionCost, nationLeader, nationProfile, openWars, WAR, type GameState, type War } from '../engine';
+import { balanceOfForces, ceasefireChance, emergencyDaysLeft, nationLeader, nationProfile, openWars, WAR, type GameState, type War } from '../engine';
 import { money } from './format';
 import { OrderButton } from './OrderButton';
 
@@ -186,7 +186,7 @@ export function SituationRoom({ g }: { g: GameState }) {
           {head ? (
             <>
               <p className="meta" style={{ marginTop: 10 }}>
-                A declaration runs 90 days and lapses unless you extend it (each extension costs more: next {extensionCost(g)} capital). Congress can end it over your veto with two-thirds, and the courts can strike it down.
+                A declaration runs 90 days and lapses unless you extend it, at most four times; every extension costs you approval abroad and at home, and makes the courts likelier to strike it down. Congress can end it over your veto with two-thirds.
               </p>
               <div className="orders-grid">
                 {r.type === 'democracy' && <OrderButton g={g} id="declareEmergency" />}

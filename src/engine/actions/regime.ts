@@ -62,6 +62,7 @@ export function registerRegimeActions(): void {
   registerAction({
     id: 'liftEmergency',
     label: 'Lift the state of emergency',
+    cooldown: 0,
     roles: ['head'],
     cost: () => ({ ap: 1, pc: 0 }),
     validate: (s) => (s.regime.type === 'emergency' ? null : 'There is no emergency to lift.'),
@@ -187,6 +188,7 @@ export function registerRegimeActions(): void {
   registerAction({
     id: 'organiseRally',
     label: 'Organise a rally',
+    cooldown: 14,
     roles: OPPOSITION,
     cost: () => ({ ap: 2, pc: 0 }),
     resolve: (s) => {
@@ -201,6 +203,7 @@ export function registerRegimeActions(): void {
   registerAction({
     id: 'buildNetwork',
     label: 'Build an underground network',
+    cooldown: 14,
     roles: OPPOSITION,
     dark: true,
     cost: () => ({ ap: 2, pc: 2 }),
@@ -223,6 +226,7 @@ export function registerRegimeActions(): void {
   registerAction({
     id: 'courtOfficers',
     label: 'Sound out army officers',
+    cooldown: 21,
     roles: OPPOSITION,
     dark: true,
     cost: () => ({ ap: 3, pc: 5 }),

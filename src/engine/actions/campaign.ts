@@ -53,6 +53,7 @@ export function registerCampaignActions(): void {
   registerAction<{ unitId?: string; amount?: number }>({
     id: 'runAds',
     label: 'Buy advertising in a state',
+    cooldown: 0,
     roles: '*',
     cost: () => ({ ap: 1, pc: 0 }),
     validate: (s, p) => {
@@ -72,6 +73,7 @@ export function registerCampaignActions(): void {
   registerAction<{ unitId?: string }>({
     id: 'holdRally',
     label: 'Hold a rally',
+    cooldown: 7,
     roles: '*',
     cost: () => ({ ap: 2, pc: 0 }),
     validate: (s, p) => unitError(s, p),
@@ -87,6 +89,7 @@ export function registerCampaignActions(): void {
   registerAction<{ unitId?: string }>({
     id: 'openOffice',
     label: 'Open field offices',
+    cooldown: 0,
     roles: '*',
     cost: () => ({ ap: 1, pc: 0 }),
     validate: (s, p) => unitError(s, p) ?? (chest(s) < 2 ? 'Field offices cost $2M.' : null),
@@ -103,6 +106,7 @@ export function registerCampaignActions(): void {
   registerAction({
     id: 'fundraiser',
     label: 'Host a fundraiser',
+    cooldown: 14,
     roles: '*',
     cost: () => ({ ap: 2, pc: 0 }),
     resolve: (s, _p, r) => {
@@ -117,6 +121,7 @@ export function registerCampaignActions(): void {
   registerAction<{ groupId?: string }>({
     id: 'courtGroup',
     label: 'Court an interest group',
+    cooldown: 21,
     roles: '*',
     cost: () => ({ ap: 1, pc: 1 }),
     validate: (s, p) => (typeof p.groupId === 'string' && s.campaign.groups[p.groupId] ? null : 'Choose a group.'),
@@ -130,6 +135,7 @@ export function registerCampaignActions(): void {
   registerAction<{ amount?: number }>({
     id: 'autoCampaign',
     label: 'Let the campaign manager spend',
+    cooldown: 0,
     roles: '*',
     cost: () => ({ ap: 1, pc: 0 }),
     validate: (s, p) => {

@@ -29,13 +29,13 @@ import { tickRemovals } from './removal';
 import { tickEmergency } from './emergency';
 import { tickDefenseMonthly, tickProgrammesMonthly } from './programmes';
 import { tickWars } from './war';
-import { AGENDA, daysToMonday, daysToNextMonth, startWeek } from './agenda';
+import { daysToMonday, daysToNextMonth } from './agenda';
 import { tickSuccessionMonthly } from './succession';
 import { expirePending, rollStorylets, type Storylet } from './storylets';
 import { dayToIso, daysBetween, isFirstOfMonth, isMonday } from './time';
 import type { GameState, LogEntry } from './types';
 
-export const AP_PER_WEEK = AGENDA.slotsPerWeek;
+export const AP_PER_WEEK = 10;
 export const SPAN_DAYS = { day: 1, week: 7, month: 30 } as const;
 export type Span = keyof typeof SPAN_DAYS;
 
@@ -75,7 +75,6 @@ export function advanceDay(s: GameState, r: Rng, library: readonly Storylet[]): 
   s.meta.day += 1;
   s.meta.date = dayToIso(s.meta.startDate, s.meta.day);
 
-  if (isMonday(s.meta.date)) startWeek(s);
   recordDay(s, isFirstOfMonth(s.meta.date));
   if (isFirstOfMonth(s.meta.date)) {
     tickEconomyMonthly(s, r);

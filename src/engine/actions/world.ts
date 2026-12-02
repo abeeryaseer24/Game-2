@@ -22,6 +22,7 @@ export function registerWorldActions(): void {
   registerAction<{ nationId?: string; approach?: Approach }>({
     id: 'phoneLeader',
     label: 'Call a foreign leader',
+    cooldown: 3,
     roles: '*',
     cost: () => ({ ap: 1, pc: 0 }),
     validate: (s, p) => {

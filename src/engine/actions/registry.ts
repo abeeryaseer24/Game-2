@@ -1,10 +1,14 @@
 /**
  * Player actions. Each action is static data plus a resolver; the registry
- * validates role, cost and target before anything changes.
+ * checks role and target before anything changes.
+ *
+ * There is no pool of time or capital to spend. Instead each action, aimed at
+ * a given target, can be repeated only after a short cooldown: a speech every
+ * week, the same senator every few days. Everything else stays open at once.
+ * The real price of an action is what it does: money, memories, facts, votes.
  */
 import type { Rng } from '../rng';
 import { ACTION_META } from './params';
-import { PC_FLOOR } from '../storylets';
 import type { Character, GameState, Role } from '../types';
 
 export type Params = Record<string, unknown>;
@@ -14,7 +18,10 @@ export interface ActionDef<P extends Params = Params> {
   label: string;
   roles: Role[] | '*';
   dark?: boolean;
+  /** Legacy weight of the action; sets the default cooldown when none is given. */
   cost: (s: GameState, p: P) => { ap: number; pc: number };
+  /** Days before the same action can be aimed at the same target again. */
+  cooldown?: number | ((s: GameState, p: P) => number);
   validate?: (s: GameState, p: P) => string | null;
   resolve: (s: GameState, p: P, r: Rng) => void;
 }
@@ -39,23 +46,43 @@ export function allActions(): ActionDef[] {
   return [...registry.values()];
 }
 
-/** What an action costs right now. */
-export function effectiveCost(s: GameState, def: ActionDef, p: Params): { ap: number; pc: number } {
-  return def.cost(s, p);
+/** Parameters that name what an action is aimed at; the cooldown is per target. */
+const TARGET_KEYS = ['targetId', 'nationId', 'memberId', 'billStateId', 'billId', 'unitId', 'blocId', 'issueId', 'programmeId', 'programmeStateId', 'groupId', 'companyId', 'outletId', 'agencyId', 'orderId', 'scandalId', 'factId', 'line'];
+
+export function cooldownDays(s: GameState, def: ActionDef, p: Params): number {
+  if (def.cooldown !== undefined) return typeof def.cooldown === 'number' ? def.cooldown : def.cooldown(s, p);
+  const c = def.cost(s, p);
+  return c.ap * 2 + Math.round(c.pc / 2);
 }
 
-/** Role, run state and affordability: everything except parameter validation. */
+function cooldownKey(def: ActionDef, p: Params): string {
+  const k = TARGET_KEYS.find((key) => typeof p[key] === 'string');
+  return k ? `cd:${def.id}:${p[k] as string}` : `cd:${def.id}`;
+}
+
+/** Days until this action can be taken again against this target (0 = now). */
+export function readyIn(s: GameState, def: ActionDef, p: Params): number {
+  const last = s.flags[cooldownKey(def, p)];
+  if (typeof last !== 'number') return 0;
+  return Math.max(0, last + cooldownDays(s, def, p) - s.meta.day);
+}
+
+/** Kept for callers that still ask: actions cost nothing to take. */
+export function effectiveCost(_s: GameState, _def: ActionDef, _p: Params): { ap: number; pc: number } {
+  return { ap: 0, pc: 0 };
+}
+
 function checkBasics(s: GameState, def: ActionDef, p: Params): string | null {
   if (s.meta.ended) return 'The run has ended.';
   if (def.roles !== '*' && !def.roles.includes(s.meta.role)) return 'Not available in your current role.';
-  const cost = effectiveCost(s, def, p);
-  if (s.stats.ap < cost.ap) return `Needs ${cost.ap} agenda ${cost.ap === 1 ? 'slot' : 'slots'}; ${s.stats.ap} left this week.`;
-  if (s.stats.politicalCapital - cost.pc < PC_FLOOR) return `Needs ${cost.pc} capital; you have ${Math.floor(s.stats.politicalCapital)}.`;
+  const wait = readyIn(s, def, p);
+  if (wait > 0) return `Ready again in ${wait} ${wait === 1 ? 'day' : 'days'}.`;
   return null;
 }
 
 export function checkAction(s: GameState, def: ActionDef, p: Params): string | null {
   if (s.meta.ended) return 'The run has ended.';
+  if (def.roles !== '*' && !def.roles.includes(s.meta.role)) return 'Not available in your current role.';
   return def.validate?.(s, p) ?? checkBasics(s, def, p);
 }
 
@@ -66,10 +93,8 @@ export function performAction(s: GameState, a: PlayerAction, r: Rng): string | n
   const p = a.params ?? {};
   const err = checkAction(s, def, p);
   if (err) return err;
-  const cost = effectiveCost(s, def, p);
-  s.stats.ap -= cost.ap;
-  s.stats.politicalCapital -= cost.pc;
   def.resolve(s, p, r);
+  if (cooldownDays(s, def, p) > 0) s.flags[cooldownKey(def, p)] = s.meta.day;
   return null;
 }
 
@@ -84,7 +109,7 @@ export function listActions(s: GameState) {
       dark: def.dark ?? false,
       group: meta.group,
       params: meta.params,
-      cost: effectiveCost(s, def, {}),
+      cooldown: cooldownDays(s, def, {}),
       available: reason === null,
       reason,
     };

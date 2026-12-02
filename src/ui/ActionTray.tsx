@@ -19,12 +19,9 @@ const GROUPS: { id: ActionGroup; label: string }[] = [
 
 const ROUTE_LABEL: Record<string, string> = { congress: 'Ask Congress to appropriate it', treasury: 'Pay from the Treasury balance', emergency: 'Reprogramme under emergency powers' };
 
-/** "2 slots, 6 capital" in words, nothing hidden. */
-export function costText(ap: number, pc: number, extra?: string): string {
-  const parts = [`${ap} ${ap === 1 ? 'slot' : 'slots'}`];
-  if (pc) parts.push(`${pc} capital`);
-  if (extra) parts.push(extra);
-  return ap === 0 && !pc && !extra ? 'Free' : parts.join(', ');
+/** How often an action can be repeated against the same target. */
+export function repeatText(days: number): string {
+  return days <= 0 ? 'Any time' : days === 1 ? 'Daily' : `Every ${days} days`;
 }
 
 function options(g: GameState, p: ParamSpec): { id: string; label: string }[] {
@@ -148,17 +145,17 @@ export function ActionTray({ g }: { g: GameState }) {
             <li key={a.id}>
               <button className={`order${actionId === a.id ? ' on' : ''}${a.dark ? ' dark' : ''}`} disabled={!a.available} onClick={() => pick(a.id)}>
                 <span className="what">{a.label}</span>
-                <span className="cost">{costText(a.cost.ap, a.cost.pc)}</span>
+                <span className="cost">{repeatText(a.cooldown)}</span>
                 {!a.available && a.reason !== role && <span className="why">{a.reason}</span>}
               </button>
             </li>
           ))}
         </ul>
-        {!current && <p className="tray-hint">Choose an order. Each line shows what it costs; red text says what is missing.</p>}
+        {!current && <p className="tray-hint">Choose an order. Each line says how often it can be repeated; red text says why it is not open yet.</p>}
         {current && (
           <form className="tray-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
             <h3>{current.label}</h3>
-            <p className="bill-line">Costs {costText(current.cost.ap, current.cost.pc).toLowerCase()}{current.dark ? '. It will leave a trail.' : '.'}</p>
+            <p className="bill-line">{current.cooldown > 0 ? `Can be repeated against the same target every ${current.cooldown} days` : 'Can be repeated at any time'}{current.dark ? '. It will leave a trail.' : '.'}</p>
             {current.params.map((p) => {
               const set = (v: unknown) => setValues((x) => ({ ...x, [p.key]: v }));
               if (p.kind === 'toggle')

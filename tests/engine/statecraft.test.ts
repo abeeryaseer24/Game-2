@@ -1,6 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { advance, createGame, identityOf, listActions, step } from '../../src/engine';
-import { capitalIncome, startWeek } from '../../src/engine/agenda';
 import { EMERGENCY } from '../../src/engine/emergency';
 import { tickProgrammesMonthly } from '../../src/engine/programmes';
 import { rng } from '../../src/engine/rng';
@@ -27,22 +26,12 @@ function days(s: GameState, n: number): GameState {
   return cur;
 }
 
-describe('time and capital', () => {
-  it('earns capital weekly with a visible breakdown, never above the cap', () => {
+describe('no time or capital', () => {
+  it('lets every order through with no stock of time or capital', () => {
     const s = rep();
-    const inc = capitalIncome(s);
-    expect(inc.parts.length).toBeGreaterThanOrEqual(3);
-    expect(inc.total).toBeGreaterThanOrEqual(0);
-    s.stats.politicalCapital = 99.5;
-    startWeek(s);
-    expect(s.stats.politicalCapital).toBeLessThanOrEqual(100);
-  });
-
-  it('refuses actions that would take capital below zero, saying exactly why', () => {
-    const s = rep();
-    s.stats.politicalCapital = 2;
-    const res = step(s, { type: 'declareEmergency' });
-    expect(res.error).toMatch(/Needs 10 capital; you have 2/);
+    s.stats.ap = 0;
+    s.stats.politicalCapital = 0;
+    expect(step(s, { type: 'declareEmergency' }).error).toBeNull();
   });
 });
 
